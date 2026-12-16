@@ -1,5 +1,5 @@
 extends RefCounted
-const FORMAT := 6
+const FORMAT := 7
 const Equipment = preload("res://systems/inventory/equipment.gd")
 const Sites = preload("res://systems/world/exploration_sites.gd")
 const Storage = preload("res://systems/inventory/regional_storage.gd")
@@ -7,6 +7,7 @@ const Layout = preload("res://systems/world/world_layout.gd")
 static var directory: String = "user://worlds"
 const Inventory = preload("res://systems/inventory/inventory.gd")
 const Needs = preload("res://systems/survival/needs.gd")
+const Build=preload("res://systems/construction/build_layout.gd")
 const Kitchen=preload("res://systems/food/kitchen.gd")
 const Foundry = preload("res://systems/recycling/foundry.gd")
 
@@ -60,13 +61,22 @@ static func valid_region_state(value: Variant) -> bool:
 				return false
 		if absf(float(pos[0]))>Layout.HALF or absf(float(pos[2]))>Layout.HALF or pos[1]<-10 or pos[1]>75:
 			return false
+	var buildings:Variant=value.get("buildings",{})
+	if not Build.valid_records(buildings):
+		return false
+	var containers:Variant=value.get("containers",{})
+	if not containers is Dictionary:
+		return false
+	for id in containers:
+		if str(id).begins_with("build_") and (not buildings.has(id) or buildings[id].kind!="chest"):
+			return false
 	return Storage.valid_containers(value.get("containers",{})) and Storage.valid_slot_overrides(value.get("container_slots",{}),value.get("containers",{})) and Storage.valid_drops(value.get("drops",{}),Layout.HALF)
 
 static func validate(data: Variant, seed_value: int) -> bool:
 	if not data is Dictionary or data.get("seed") != seed_value:
 		return false
 	var format: Variant=data.get("format")
-	if format != 1 and format != 2 and format != 3 and format != 4 and format != 5 and format != FORMAT:
+	if format != 1 and format != 2 and format != 3 and format != 4 and format != 5 and format != 6 and format != FORMAT:
 		return false
 	var pos: Variant = data.get("position")
 	if not pos is Array or pos.size() != 3:
@@ -109,13 +119,13 @@ static func validate(data: Variant, seed_value: int) -> bool:
 		var expected:=inv.contents
 		if not inv.restore_slots(data.get("inventory_slots")) or inv.contents!=expected or not Equipment.new().restore(data.equipment,inv):
 			return false
-	if format==FORMAT:
+	if format>=6:
 		if not data.get("needs") is Dictionary:
 			return false
 		for key in ["oxygen","wetness","body_temperature","sleep_debt"]:
 			if not data.needs.has(key):
 				return false
-	if format==FORMAT and not Kitchen.new().restore(data.get("kitchen")):
+	if format>=6 and not Kitchen.new().restore(data.get("kitchen")):
 		return false
 	return data.get("needs") is Dictionary and Needs.new().restore(data.needs) and data.get("foundry") is Dictionary and Foundry.new().restore(data.foundry)
 
@@ -133,6 +143,7 @@ static func upgrade(data: Dictionary) -> Dictionary:
 		result.regions[key]["containers"]=result.regions[key].get("containers",{})
 		result.regions[key]["drops"]=result.regions[key].get("drops",{})
 		result.regions[key]["container_slots"]=result.regions[key].get("container_slots",{})
+		result.regions[key]["buildings"]=result.regions[key].get("buildings",{})
 	var inv:=Inventory.new()
 	var eq:=Equipment.new()
 	if data.get("format")>=4:
@@ -147,7 +158,7 @@ static func upgrade(data: Dictionary) -> Dictionary:
 	var migrated_needs:=Needs.new()
 	migrated_needs.restore(result.needs)
 	result.needs=migrated_needs.snapshot()
-	result.kitchen=Kitchen.new().snapshot()
+	result.kitchen=result.get("kitchen",Kitchen.new().snapshot())
 	result.inventory_slots=inv.slots_snapshot()
 	result.equipment=eq.snapshot()
 	return result

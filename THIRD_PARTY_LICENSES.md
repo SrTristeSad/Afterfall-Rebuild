@@ -5,3 +5,5 @@ Os arquivos CC0 originais foram preservados em `licenses/`: Kenney-food, Kenney-
 Não foi copiado código de nenhum jogo comercial de referência. Nenhum addon externo consta desta versão; as licenças de candidatos são inventariadas em ASSET_SOURCES.md. Antes de integrar, registrar versão, autor, licença e arquivos efetivamente incorporados. A licença de distribuição do próprio Afterfall segue decisão autoral futura; não se impôs uma licença ao projeto por conta própria.
 
 0.3.0: os quatro FBX adicionais são do mesmo pacote Quaternius Survival CC0 já documentado. O áudio deriva dos efeitos procedurais originais do Dead Harvest autorizado, convertido para OGG; nenhum novo pacote externo.
+
+0.4.0: nenhum novo material de terceiro; cama e bancada reaproveitam recursos previamente documentados e a construção usa geometria gerada no projeto.

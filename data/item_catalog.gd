@@ -7,13 +7,13 @@ const ITEMS := {
 	"empty_bottle": {"icon":"water","name":"Garrafa vazia","category":"Recipientes","stack":6,"weight":0.08,"model":"res://assets/survival/WaterBottle_2.fbx","use":"Encher mirando água superficial; reaproveitar após beber."},
 	"raw_water": {"icon":"water","name":"Água bruta","category":"Recursos","stack":6,"weight":0.6,"model":"res://assets/survival/WaterBottle_3.fbx","use":"Recurso não potável no jogo. Tratar na cozinha de campo."},
 	"scrap_iron": {"icon":"metal","name": "Sucata de ferro", "category": "Sucata", "stack": 12, "weight": 0.7, "model": "res://assets/car/debris-plate-a.glb", "use": "Fundir na fornalha universal para obter ferro líquido."},
-	"wood": {"icon":"wood","name": "Madeira", "category": "Recursos florestais", "stack": 10, "weight": 1.0, "model": "res://assets/survival/WoodLog.fbx", "use": "Combustível da fornalha inicial."},
-	"iron_bar": {"icon":"metal","name": "Barra de ferro", "category": "Metais recuperados", "stack": 12, "weight": 0.7, "model": "res://assets/items/iron_bar.tscn", "use": "Fabricar e reparar ferramentas e proteção na bancada."},
+	"wood": {"icon":"wood","name": "Madeira", "category": "Recursos florestais", "stack": 10, "weight": 1.0, "model": "res://assets/survival/WoodLog.fbx", "use": "Combustível, construção, fabricação e reparo."},
+	"iron_bar": {"icon":"metal","name": "Barra de ferro", "category": "Metais recuperados", "stack": 12, "weight": 0.7, "model": "res://assets/items/iron_bar.tscn", "use": "Fabricar ferramentas e proteção, construir portas, portões e bancadas."},
 	"bandage": {"icon":"bandage","name":"Curativo","category":"Medicamentos","stack":8,"weight":0.08,"model":"res://assets/survival/Bandages.fbx","heal":18.0,"use":"Tratamento: recupera 18 de vida e reduz um grau de sangramento."},
 	"medkit": {"icon":"medkit","name":"Kit médico","category":"Medicamentos","stack":3,"weight":0.8,"model":"res://assets/survival/FirstAidKit.fbx","heal":50.0,"use":"Tratamento: recupera 50 de vida e encerra sangramento."},
 	"backpack": {"name":"Mochila de expedição","category":"Equipamentos","stack":1,"weight":1.2,"model":"res://assets/survival/Backpack.fbx","equip":"backpack","icon":"backpack","use":"Equipar para aumentar a capacidade de 12 para 20 espaços."},
 	"axe": {"icon":"axe","equip":"hand","name": "Machado recuperado", "category": "Ferramentas", "stack": 1, "durability":100, "weight": 1.4, "model": "res://assets/survival/Axe.fbx", "use": "Cortar árvores e recuperar madeira. Desgasta com o uso e pode ser reparado."},
-	"cloth": {"icon":"cloth","name":"Tecido recuperado","category":"Materiais recuperados","stack":12,"weight":0.15,"model":"res://assets/items/cloth.tscn","use":"Fabricar curativos, proteção e realizar reparos."},
+	"cloth": {"icon":"cloth","name":"Tecido recuperado","category":"Materiais recuperados","stack":12,"weight":0.15,"model":"res://assets/items/cloth.tscn","use":"Fabricar curativos, proteção, cama e realizar reparos."},
 	"vest": {"icon":"vest","name":"Colete improvisado","category":"Equipamentos","stack":1,"weight":2.5,"durability":100,"protection":0.25,"model":"res://assets/items/vest.tscn","equip":"torso","use":"Reduz dano de contato e desgaste progressivo até precisar de reparo."}
 }
 

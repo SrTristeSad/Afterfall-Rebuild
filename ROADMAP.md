@@ -12,7 +12,7 @@ O planejamento e os trinta requisitos de Alfa permanecem integralmente em AGENTS
 | 0.1 Mundo procedural/exploração | 0.1.0–0.1.1: 81 regiões, estradas, pontes, streaming e persistência; 5 tipos adicionais de locais, rampas, recursos contextuais e mapa visitado. Cidades e cavernas pendentes. |
 | 0.2 Inventário/itens/interações | 0.2.0: pilhas físicas independentes, inventário visual, rearranjo/drag-and-drop, transferência, toque por seleção, equipamento e barra rápida. 0.2.1: fabricação, manutenção e desmontagem, tecido, colete e condição individual preservada. Catálogo e validade ainda parciais. |
 | 0.3 Sobrevivência/alimentação/ameaças | 0.3.0: clima/estações, abrigo, umidade, temperatura, sono, oxigênio e mergulho; furtividade, percepção sonora/visual, áudio e ciclo de água. Base funcional; fraturas, infecções, culinária/validade e variedade de ameaças pendentes. |
-| 0.4 Construção/armazenamento/abrigo | Próximo marco; abrigo por telhado existente validado, construção livre pendente. |
+| 0.4 Construção/armazenamento/abrigo | 0.4.0: grade modular de 4 m com fundações, paredes, janelas, portas, telhados, rampas, cercas, portões, baú, cama e bancada. Custos e suporte, abrigo real, integridade, manutenção, armazenamento e persistência. Multiandares e ampliação artística pendentes. |
 | 0.5 Agricultura/animais/ecossistema | Pendente. |
 | 0.6 Reciclagem/indústria | Cadeia inicial ligada ao jogo; expandir materiais, produção e máquinas universais. |
 | 0.7 Automação/eletricidade/hidráulica | Pendente. |

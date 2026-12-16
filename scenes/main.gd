@@ -12,7 +12,7 @@ func _ready() -> void:
 	show_menu()
 
 func setup_input() -> void:
-	var keys := {"move_forward":KEY_W, "move_back":KEY_S, "move_left":KEY_A,"move_right":KEY_D,"sprint":KEY_SHIFT,"jump":KEY_SPACE,"crouch":KEY_CTRL,"interact":KEY_F,"attack":KEY_G,"camera":KEY_V,"inventory":KEY_TAB,"map":KEY_M,"pause":KEY_ESCAPE,"quick_1":KEY_1,"quick_2":KEY_2,"quick_3":KEY_3,"quick_4":KEY_4}
+	var keys := {"move_forward":KEY_W, "move_back":KEY_S, "move_left":KEY_A,"move_right":KEY_D,"sprint":KEY_SHIFT,"jump":KEY_SPACE,"crouch":KEY_CTRL,"build_menu":KEY_B,"build_rotate":KEY_R,"build_manage":KEY_H,"interact":KEY_F,"attack":KEY_G,"camera":KEY_V,"inventory":KEY_TAB,"map":KEY_M,"pause":KEY_ESCAPE,"quick_1":KEY_1,"quick_2":KEY_2,"quick_3":KEY_3,"quick_4":KEY_4}
 	for action in keys:
 		if not InputMap.has_action(action):
 			InputMap.add_action(action)

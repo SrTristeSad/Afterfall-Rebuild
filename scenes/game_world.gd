@@ -13,6 +13,9 @@ const Touch = preload("res://interfaces/touch_controls.gd")
 const Storage = preload("res://systems/inventory/regional_storage.gd")
 const Workbench=preload("res://systems/crafting/workbench.gd")
 const Catalog = preload("res://data/item_catalog.gd")
+const Building=preload("res://systems/construction/build_layout.gd")
+const BuildPlacement=preload("res://systems/construction/build_placement.gd")
+const BuildPiece=preload("res://systems/construction/build_piece.gd")
 const Kitchen=preload("res://systems/food/kitchen.gd")
 const Terrain=preload("res://systems/world/terrain.gd")
 const WorldAudio=preload("res://systems/audio/world_audio.gd")
@@ -39,6 +42,16 @@ var covered:bool=false
 var shelter_timer:float=0.0
 var audio:Node
 var noise_timer:float=0.0
+var build_kind:String=""
+var build_turn:int=0
+var build_owner:Node3D
+var build_candidate:Dictionary={}
+var build_preview:StaticBody3D
+var build_preview_signature:String=""
+var move_id:String=""
+var move_coord:=Vector2i(999,999)
+var management_owner:Node3D
+var management_id:String=""
 
 func setup(world_seed: int, snapshot: Dictionary) -> void:
 	seed_value = world_seed
@@ -70,6 +83,11 @@ func setup(world_seed: int, snapshot: Dictionary) -> void:
 	hud = HUD.new()
 	add_child(hud)
 	hud.close_requested.connect(toggle_pause)
+	hud.build_menu_requested.connect(toggle_build_menu)
+	hud.build_rotate_requested.connect(rotate_build)
+	hud.build_manage_requested.connect(manage_structure)
+	hud.build_selected.connect(select_build)
+	hud.structure_action.connect(structure_action)
 	hud.audio_changed.connect(audio.set_level)
 	hud.selected_consumption.connect(consume)
 	hud.treatment_requested.connect(treat)
@@ -102,6 +120,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("pause"):
 		toggle_pause()
+	elif event.is_action_pressed("build_menu"):
+		toggle_build_menu()
+	elif player.active and event.is_action_pressed("build_rotate"):
+		rotate_build()
+	elif player.active and event.is_action_pressed("build_manage"):
+		manage_structure()
 	elif event.is_action_pressed("inventory"):
 		toggle_inventory()
 	elif event.is_action_pressed("map"):
@@ -167,10 +191,13 @@ func _physics_process(dt: float) -> void:
 			player.velocity = Vector3.ZERO
 		if needs.hp <= 0:
 			player.active = false
+			cancel_build()
 			hud.open_pause(true)
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 			save_world(false)
 		current_target = player.target()
+		if not build_kind.is_empty():
+			refresh_build_preview()
 	else:
 		current_target = null
 	audio.paused=not player.active
@@ -178,11 +205,17 @@ func _physics_process(dt: float) -> void:
 	hud.render(needs, elapsed, player.rotation.y, target_label(),stream.location(),stream.weather,covered,player.crouching)
 
 func target_label() -> String:
+	if not build_kind.is_empty():
+		var title:String=Building.ITEMS[build_kind].title
+		var message:String=build_candidate.get("reason","Mire em uma superfície.")
+		return "%s · %s\nF confirmar · R girar · B catálogo · Esc cancelar" % [title,"Encaixe válido" if message.is_empty() else message]
 	if not is_instance_valid(current_target):
 		if player.active and can_fill_water():
 			return "F · Encher garrafa com água bruta" if inventory.amount("empty_bottle")>0 else "Água superficial • precisa de garrafa vazia"
 		return ""
 	var title := str(current_target.get_meta("title"))
+	if current_target.has_meta("build_id"):
+		title+=" · H gerenciar"
 	match str(current_target.get_meta("action")):
 		"furnace":
 			title += " • %s" % ("%0.1fs restantes" % foundry.remaining if foundry.charge > 0 else "%d fundido | 1 madeira por lote" % foundry.liquid)
@@ -199,6 +232,9 @@ func target_label() -> String:
 func interact() -> void:
 	if not player.active:
 		return
+	if not build_kind.is_empty():
+		confirm_build()
+		return
 	if not is_instance_valid(current_target):
 		if can_fill_water():
 			hud.notice("Garrafa cheia de água bruta." if Kitchen.fill(inventory) else "Precisa de uma garrafa vazia e espaço.")
@@ -212,6 +248,14 @@ func interact() -> void:
 	if owner == null:
 		return
 	match action:
+		"build_door":
+			if current_target.can_toggle():
+				current_target.set_open(not current_target.row.open)
+				hud.notice("Passagem aberta." if current_target.row.open else "Passagem fechada.")
+			else:
+				hud.notice("A passagem está obstruída.")
+		"build_piece":
+			manage_structure()
 		"threat":
 			attack_target()
 		"pickup", "salvage", "harvest_tree", "drop_pickup":
@@ -507,6 +551,8 @@ func set_active(value: bool) -> void:
 		Input.action_release(action)
 
 func toggle_inventory() -> void:
+	if not build_kind.is_empty():
+		cancel_build()
 	if needs.hp <= 0:
 		return
 	if hud.selected_panel in ["inventory","storage"]:
@@ -519,6 +565,8 @@ func toggle_inventory() -> void:
 		set_active(false)
 
 func toggle_map() -> void:
+	if not build_kind.is_empty():
+		cancel_build()
 	if needs.hp<=0:
 		return
 	if hud.selected_panel=="map":
@@ -529,6 +577,9 @@ func toggle_map() -> void:
 		set_active(false)
 
 func toggle_pause() -> void:
+	if not build_kind.is_empty():
+		cancel_build()
+		return
 	if needs.hp <= 0:
 		return
 	if not hud.selected_panel.is_empty():
@@ -558,10 +609,27 @@ func return_to_menu() -> void:
 		hud.notice("Falha ao salvar. A partida continua aberta.")
 
 func attack_target() -> bool:
-	if not player.active or attack_cooldown>0 or needs.hp<=0:
+	if not player.active or attack_cooldown>0 or needs.hp<=0 or not build_kind.is_empty():
 		return false
 	var target:Node3D=player.target()
-	if not is_instance_valid(target) or target.get_meta("action","")!="threat":
+	if not is_instance_valid(target):
+		return false
+	if target.has_meta("build_id"):
+		var owner:Node3D=stream.region_for_target(target)
+		var axe_slot:=inventory.best_usable_slot("axe")
+		if owner!=null and equipment.hand=="axe" and axe_slot>=0 and player.global_position.distance_to(target.global_position)<4.0:
+			var id:String=target.get_meta("build_id")
+			if owner.damage_build(id,24):
+				inventory.wear(axe_slot,4)
+				player.animate_attack(true)
+				audio.effect("impact")
+				attack_cooldown=0.75
+				noise_timer=0.8
+				sync_equipment()
+				hud.notice("Peça danificada.")
+				return true
+		return false
+	if target.get_meta("action","")!="threat":
 		return false
 	if player.global_position.distance_to(target.global_position)>2.3:
 		hud.notice("Aproxime-se para atacar.")
@@ -604,3 +672,154 @@ func can_fill_water()->bool:
 		return false
 	var ray:=PhysicsRayQueryParameters3D.create(origin,surface,1,[player.get_rid()])
 	return get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+
+func toggle_build_menu()->void:
+	if needs.hp<=0:
+		return
+	if hud.selected_panel=="build_catalog":
+		hud.close()
+		set_active(true)
+		return
+	if not hud.selected_panel.is_empty():
+		return
+	cancel_build()
+	hud.open_build_catalog(inventory)
+	set_active(false)
+
+func select_build(kind:String)->void:
+	if hud.selected_panel!="build_catalog" or not Building.ITEMS.has(kind):
+		return
+	cancel_build()
+	build_kind=kind
+	build_turn=0
+	hud.close()
+	set_active(true)
+
+func rotate_build()->void:
+	if player.active and not build_kind.is_empty():
+		build_turn=posmod(build_turn+1,4)
+		refresh_build_preview()
+
+func cancel_build()->void:
+	build_kind=""
+	move_id=""
+	move_coord=Vector2i(999,999)
+	build_candidate={}
+	build_owner=null
+	build_preview_signature=""
+	if is_instance_valid(build_preview):
+		build_preview.queue_free()
+	build_preview=null
+
+func refresh_build_preview()->void:
+	build_candidate={"reason":"Mire em uma superfície dentro do alcance."}
+	build_owner=null
+	var origin:Vector3=player.view.global_position
+	var direction:Vector3=-player.view.global_transform.basis.z
+	var ray:=PhysicsRayQueryParameters3D.create(origin,origin+direction*Building.REACH,1,[player.get_rid()])
+	var hit:=get_world_3d().direct_space_state.intersect_ray(ray)
+	if hit.is_empty():
+		if is_instance_valid(build_preview):
+			build_preview.hide()
+		return
+	var point:Vector3=hit.position
+	var coord:Vector2i=Layout.coord_for(point.x,point.z)
+	var owner:Node3D=stream.regions.get(coord)
+	if owner==null:
+		if is_instance_valid(build_preview):
+			build_preview.hide()
+		return
+	var cell:=Building.cell_at(owner.to_local(point))
+	var body:Node=hit.collider
+	if build_kind!="floor" and body.has_meta("build_id"):
+		var source_id:String=body.get_meta("build_id")
+		if owner.buildings.has(source_id):
+			cell=Building.cell_of(owner.buildings[source_id])
+	var ignored_id:=move_id if coord==move_coord else ""
+	build_candidate=BuildPlacement.candidate(owner,cell,build_kind,build_turn,ignored_id)
+	if not move_id.is_empty() and coord!=move_coord:
+		build_candidate.reason="Reposicione no mesmo setor."
+	elif move_id.is_empty() and build_candidate.reason.is_empty():
+		for item in Building.ITEMS[build_kind].cost:
+			if inventory.amount(item)<Building.ITEMS[build_kind].cost[item]:
+				build_candidate.reason="Materiais insuficientes."
+				break
+	build_owner=owner
+	var row:Dictionary=build_candidate.row
+	var signature:="%s:%d" % [build_kind,build_turn]
+	if not is_instance_valid(build_preview) or build_preview_signature!=signature:
+		if is_instance_valid(build_preview):
+			build_preview.queue_free()
+		build_preview=BuildPiece.new()
+		build_preview.configure(row.duplicate(true),true)
+		add_child(build_preview)
+		build_preview_signature=signature
+	build_preview.global_position=owner.to_global(Building.position_of(row))
+	build_preview.show_valid(build_candidate.reason.is_empty())
+	build_preview.show()
+
+func confirm_build()->bool:
+	if build_kind.is_empty() or not player.active:
+		return false
+	refresh_build_preview()
+	if not is_instance_valid(build_owner) or not build_candidate.get("reason","").is_empty():
+		hud.notice(build_candidate.get("reason","Posição inválida."))
+		return false
+	var moving:=not move_id.is_empty()
+	var ok:bool=build_owner.move_build(move_id,build_candidate.row) if moving else build_owner.place_build(build_candidate.row,inventory)
+	if ok:
+		audio.effect("impact")
+		noise_timer=0.8
+		sync_equipment()
+		hud.notice("Peça reposicionada." if moving else "Peça construída.")
+		if moving:
+			cancel_build()
+		else:
+			refresh_build_preview()
+	else:
+		hud.notice("Não foi possível construir; posição ou materiais mudaram.")
+	return ok
+
+func manage_structure()->void:
+	if not player.active or not build_kind.is_empty():
+		return
+	var target:Node3D=player.target()
+	if not is_instance_valid(target) or not target.has_meta("build_id"):
+		return
+	var owner:Node3D=stream.region_for_target(target)
+	var id:String=target.get_meta("build_id")
+	if owner==null or not owner.buildings.has(id):
+		return
+	management_owner=owner
+	management_id=id
+	hud.open_structure(owner.buildings[id],owner.can_remove_build(id))
+	set_active(false)
+
+func structure_action(action:String)->void:
+	if hud.selected_panel!="structure" or not is_instance_valid(management_owner) or not management_owner.buildings.has(management_id):
+		return
+	var owner:=management_owner
+	var id:=management_id
+	var row:Dictionary=owner.buildings[id]
+	match action:
+		"repair":
+			hud.notice("Reparo concluído." if owner.repair_build(id,inventory) else "Requer madeira e uma peça danificada.")
+			hud.open_structure(row,owner.can_remove_build(id))
+		"demolish":
+			if owner.demolish_build(id,inventory):
+				hud.close()
+				set_active(true)
+				hud.notice("Desmontado. Parte dos recursos recuperada.")
+			else:
+				hud.notice("Esvazie o recipiente, libere espaço ou remova peças dependentes.")
+		"move":
+			if row.kind not in Building.FURNITURE or not owner.can_remove_build(id):
+				return
+			cancel_build()
+			build_kind=row.kind
+			build_turn=int(row.turn)
+			move_id=id
+			move_coord=owner.coord
+			hud.close()
+			set_active(true)
+	sync_equipment()

@@ -1,6 +1,6 @@
-# Estado atual — 0.3.0
+# Estado atual — 0.4.0
 
-**Última implementação:** clima, abrigo, sobrevivência ambiental, furtividade, áudio e ciclo de água reutilizável integrados. Mantidos todos os sistemas de mundo e armazenamento. O documento AGENTS.md contém o prompt autoral original integralmente. Esta é a primeira pré-alfa, não o Alfa 1.
+**Última implementação:** construção modular e móveis utilizáveis, armazenamento, manutenção, suporte e abrigo real integrados à sobrevivência ambiental. Mantidos todos os sistemas de mundo e armazenamento. O documento AGENTS.md contém o prompt autoral original integralmente. Esta é a primeira pré-alfa, não o Alfa 1.
 
 ## Funcional
 - Menu, nova semente, continuar e mundos separados.
@@ -24,16 +24,17 @@
 - Agachar reduz ruído e campo visual efetivo das ameaças. Infectado investiga sons, percebe por cone e contorna obstáculos simples.
 - Áudio procedural do legado em OGG (11 efeitos/ambientes); volume de ambiente/efeitos controlável e persistido à parte. Passos secos/molhados, sons de infectado e combate.
 - Coleta por mira na superfície de água, garrafa vazia conservada após consumo, cozinha de campo com tratamento de 12s, combustível e produto pronto persistentes.
+- Construção: 11 peças modulares, encaixes compartilhados, prévias verdes/vermelhas, custos atômicos, validação de terreno e colisões, portas e portões com folhas móveis, telhados integrados à chuva, baús/camas/bancadas, reparo e desmontagem; estado persistente por região.
 - Testes reais de execução headless e workflow CI configurado.
 
 ## Parcial
 - Controles digitais de toque (não testados no aparelho).
 - Inventário por slots com durabilidade em duas classes; faltam validade, catálogo extenso, reparos e proteção mais abrangentes. Modelos de equipamentos ainda precisam de avaliação visual.
 - Combate e ferimentos integrados em escopo inicial: IA com evasão local mas sem navegação global, infectados de um tipo em locais selecionados; faltam outras ameaças, armas e variedade.
-- Estações fixas na oficina e cozinha, somente ferro e tratamento de água; sem colocação pelo jogador. Fraturas, infecções, alimentos perecíveis, culinária de refeições e proteção térmica diversificada ainda pendentes.
+- Estações fixas de fornalha/recicladora e cozinha, somente ferro e tratamento de água; bancada construível pelo jogador. Fraturas, infecções, alimentos perecíveis, culinária de refeições e proteção térmica diversificada ainda pendentes.
 
 ## Próxima tarefa
-**Próximo: 0.4.0 (construção, armazenamento e abrigo).** Implementar fundações, pisos, paredes, portas e telhados construíveis, prévia/rotação/encaixe, custo e persistência; conectar cobertura real ao clima. Continuar ampliação de sobrevivência e culinária nos marcos seguintes.
+**Próximo: 0.5.0 (agricultura, animais e ecossistema).** Implementar plantio, crescimento, colheita, ciclo de alimentos e fauna inicial, integrando clima, ferramentas, base e inventário. Continuar ampliação de construção e sobrevivência nos marcos seguintes.
 
 A geração regional é a fundação: cidades extensas, fábricas, cavernas e agricultura ativa ainda não existem; a propriedade rural é um abrigo/estoque inicial, não uma fazenda funcional.
 
@@ -52,6 +53,7 @@ Depois, expandir catálogo, inventário, ameaças, construção, agricultura/eco
 - Paleta natural, formas das estações reaproveitadas, cabana de geometria própria.
 - Compatibility renderer; Godot 4.8 disponível neste ambiente.
 - Balanceamento 0.3.0: 5 dias por estação, dia de 720s, oxigênio −7/s submerso, tratamento de água até 2 unidades em 12s por madeira, descanso de 2h virtuais. Valores provisórios.
+- Construção 0.4.0: módulos 4 m × 4 m, pé-direito 2,6 m, 160 peças por setor, 1 móvel por célula, cobertura requer 2 bordas estruturais; custos, reparo e restituição provisórios.
 - Proposta: manter GDScript sem addons inicialmente e testar candidatos no marco necessário.
 
 ## Pendências

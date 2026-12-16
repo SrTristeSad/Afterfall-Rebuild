@@ -1,4 +1,4 @@
-# Receitas atuais — 0.3.0
+# Receitas atuais — 0.4.0
 
 | Estação | Entrada | Tempo | Saída |
 |---|---|---|---|
@@ -21,3 +21,5 @@ As receitas/serviços da bancada são definidos em `systems/crafting/workbench.g
 Não gerar metal de terra, árvores ou eventos repetidos. Estoque cheio rejeita sem perda. Aço, cobre, alumínio, vidro e plástico continuam no planejamento oficial.
 
 O tratamento de água é uma abstração de jogo. A água bruta não é consumível. A cozinha usa recipientes existentes e guarda até 6 produtos/em processamento. A água não cria recipientes nem metais.
+
+As 11 peças e seus custos de construção, reparo e desmontagem estão em [CONSTRUCTION.md](CONSTRUCTION.md).

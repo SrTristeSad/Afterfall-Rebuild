@@ -17,6 +17,8 @@ const Kitchen=preload("res://systems/food/kitchen.gd")
 const Audio=preload("res://systems/audio/world_audio.gd")
 const Clock=preload("res://systems/environment/day_cycle.gd")
 const Wounds = preload("res://systems/survival/wounds.gd")
+const Building=preload("res://systems/construction/build_layout.gd")
+const Placement=preload("res://systems/construction/build_placement.gd")
 var failures := 0
 var checks := 0
 
@@ -503,7 +505,7 @@ func run() -> void:
 	verify(world.region.coord==Vector2i(1,0) and world.region.door_open and not world.region.targets.has("casa_maca"),"door and loot restored after regional unload")
 	verify(world.save_world(false),"save from outside origin")
 	var regional := Save.read(world.seed_value)
-	verify(regional.format==6 and regional.regions.has("0,0") and regional.regions.has("1,0"),"regional format retains both changes")
+	verify(regional.format==7 and regional.regions.has("0,0") and regional.regions.has("1,0"),"regional format retains both changes")
 	verify(regional.position[0]>122.0,"global coordinates saved")
 	var invalid := regional.duplicate(true)
 	invalid.regions["5,0"]={"collected":[],"door_open":false}
@@ -519,7 +521,7 @@ func run() -> void:
 	legacy_file.store_string(JSON.stringify(legacy))
 	legacy_file.close()
 	var upgraded := Save.read_file(Save.path_for(world.seed_value)+".legacy",world.seed_value)
-	verify(upgraded.format==6 and upgraded.regions["0,0"].collected.has(first_tree_id) and upgraded.regions["0,0"].door_open,"v1 file migrates without losing collected tree or door")
+	verify(upgraded.format==7 and upgraded.regions["0,0"].collected.has(first_tree_id) and upgraded.regions["0,0"].door_open,"v1 file migrates without losing collected tree or door")
 	main.leave_world()
 	await settle()
 	main.enter_world(638412,regional)
@@ -671,7 +673,7 @@ func run() -> void:
 		version2.regions[key].erase("drops")
 	verify(Save.validate(version2,world.seed_value),"v2 save accepted")
 	var migrated:=Save.upgrade(version2)
-	verify(migrated.format==6 and migrated.regions["1,0"].collected.has("casa_maca") and migrated.regions["1,0"].containers.is_empty(),"v2 migration preserves visited regional state")
+	verify(migrated.format==7 and migrated.regions["1,0"].collected.has("casa_maca") and migrated.regions["1,0"].containers.is_empty(),"v2 migration preserves visited regional state")
 	# Backpack pickup at rural site via real ray, equipment and quickbar UI.
 	world.player.position=world.stream.ground_at(0,-Layout.SIZE+16)+Vector3.UP*0.15
 	world.player.velocity=Vector3.ZERO
@@ -752,7 +754,7 @@ func run() -> void:
 	v3.erase("inventory_slots")
 	verify(Save.validate(v3,world.seed_value),"v3 counts-only save still valid")
 	var v4:=Save.upgrade(v3)
-	verify(v4.format==6 and v4.inventory_slots.size()==12 and v4.equipment.hand=="axe","v3 migration preserves axe and capacity")
+	verify(v4.format==7 and v4.inventory_slots.size()==12 and v4.equipment.hand=="axe","v3 migration preserves axe and capacity")
 	var legacy_current:=gear_save.duplicate(true)
 	legacy_current.format=5
 	for key in ["oxygen","wetness","body_temperature","sleep_debt"]:
@@ -761,7 +763,7 @@ func run() -> void:
 	var canonical_current:=Inventory.new()
 	canonical_current.capacity=Gear.expected_capacity(gear_save.equipment)
 	canonical_current.restore_slots(gear_save.inventory_slots)
-	verify(Save.validate(legacy_current,world.seed_value) and migrated_current.format==6 and migrated_current.needs.oxygen==100.0 and migrated_current.inventory_slots==canonical_current.slots_snapshot(),"v5 migration preserves exact durable inventory, adds survival defaults")
+	verify(Save.validate(legacy_current,world.seed_value) and migrated_current.format==7 and migrated_current.needs.oxygen==100.0 and migrated_current.inventory_slots==canonical_current.slots_snapshot(),"v5 migration preserves exact durable inventory, adds survival defaults")
 	var legacy4:=gear_save.duplicate(true)
 	legacy4.format=4
 	legacy4.equipment.erase("torso")
@@ -845,8 +847,15 @@ func run() -> void:
 	world.interact()
 	verify(world.kitchen.ready==0 and world.inventory.amount("clean_water")==1,"F collects ready water from kitchen")
 	verify(world.needs.consume(world.inventory,"clean_water") and world.inventory.amount("empty_bottle")==1,"consuming refilled water preserves bottle")
+	# Construction: real collision space, materials, supports and regional save.
+	var v6:=processing_save.duplicate(true)
+	v6.format=6
+	for sector in v6.regions.values():
+		sector.erase("buildings")
+	verify(Save.validate(v6,world.seed_value) and Save.upgrade(v6).kitchen==processing_save.kitchen,"v6 migration preserves active kitchen")
+	await test_construction(world,origin_region)
 	main.queue_free()
-	await settle()
+	await settle(12)
 	var test_dir := DirAccess.open(Save.directory)
 	if test_dir:
 		for file in test_dir.get_files():
@@ -854,4 +863,139 @@ func run() -> void:
 		DirAccess.remove_absolute(Save.directory)
 	DirAccess.remove_absolute(Audio.prefs_path)
 	print("Afterfall: %d verificações, %d falhas." % [checks,failures])
-	quit(1 if failures else 0)
+	call_deferred("quit",1 if failures else 0)
+
+func test_construction(world:Node3D,region:Node3D)->void:
+	verify(Building.key(Vector2i.ZERO,"wall",3)==Building.key(Vector2i(1,0),"door",1),"adjacent cells share the same edge socket")
+	verify(not Building.valid_records({"invalid":Building.record("roof",Vector2i.ZERO,0,4.0)}),"invalid and unsupported structure record rejected")
+	world.inventory=Inventory.new()
+	world.equipment=Gear.new()
+	verify(world.inventory.change({"wood":75,"iron_bar":6,"cloth":4}),"construction supplies fit inventory")
+	world.player.position=region.ground_at(0,0)+Vector3.UP*0.1
+	world.player.velocity=Vector3.ZERO
+	await settle()
+	var cell:=Vector2i(999,999)
+	var next:=Vector2i.ZERO
+	var candidate:Dictionary={}
+	for z in range(-20,20):
+		for x in range(-20,20):
+			var here:=Vector2i(x,z)
+			var trial:=Placement.candidate(region,here,"floor",0)
+			if not trial.reason.is_empty():
+				continue
+			var other:=Placement.candidate(region,here+Vector2i(1,0),"floor",0)
+			if other.reason.is_empty() and absf(float(other.row.y)-float(trial.row.y))<0.08:
+				cell=here
+				next=here+Vector2i(1,0)
+				candidate=trial
+				break
+		if not candidate.is_empty():
+			break
+	verify(not candidate.is_empty(),"locate two adjacent dry, unobstructed building parcels")
+	if candidate.is_empty():
+		return
+	var floor_id:=Building.key(cell,"floor",0)
+	var wood_before:int=world.inventory.amount("wood")
+	verify(not region.place_build(candidate.row,Inventory.new()) and region.buildings.is_empty(),"insufficient resources place nothing")
+	# Player physically standing in the foundation prevents placement.
+	var point:Vector3=region.ground_at(cell.x*Building.CELL,cell.y*Building.CELL)
+	world.player.position=region.to_global(point)+Vector3.UP*0.08
+	world.player.velocity=Vector3.ZERO
+	await settle()
+	verify(not Placement.candidate(region,cell,"floor",0).reason.is_empty(),"player collision blocks placement")
+	world.player.position=region.to_global(region.ground_at(point.x,point.z+7.0))+Vector3.UP*0.08
+	world.player.velocity=Vector3.ZERO
+	var delta:Vector3=region.to_global(point)-(world.player.position+Vector3.UP*1.6)
+	world.player.rotation.y=atan2(-delta.x,-delta.z)
+	world.player.pitch=atan2(delta.y,Vector2(delta.x,delta.z).length())
+	world.player.view.rotation.x=world.player.pitch
+	await settle()
+	world.toggle_build_menu()
+	verify(world.hud.selected_panel=="build_catalog","actual build catalog opened")
+	world.select_build("floor")
+	world.refresh_build_preview()
+	verify(is_instance_valid(world.build_preview) and world.build_preview.collision_layer==0,"ghost has no gameplay collision")
+	var via_preview:bool=world.build_candidate.get("reason","") == "" and Building.cell_of(world.build_candidate.row)==cell and world.confirm_build()
+	verify(via_preview,"confirm foundation through actual preview ray")
+	world.cancel_build()
+	if not via_preview:
+		verify(region.place_build(candidate.row,world.inventory),"fallback direct placement for remaining integration tests")
+	await settle()
+	if not region.buildings.has(floor_id):
+		return
+	verify(world.inventory.amount("wood")==wood_before-6,"foundation cost debited exactly")
+	verify(not region.place_build(candidate.row,world.inventory),"duplicate floor rejected")
+	verify(not Placement.candidate(region,cell,"roof",0).reason.is_empty(),"roof without supports rejected")
+	var adjacent:=Placement.candidate(region,next,"floor",0)
+	verify(region.place_build(adjacent.row,world.inventory),"adjacent foundation snaps to common height")
+	await settle()
+	var y:float=region.buildings[floor_id].y
+	for spec in [["door",0],["wall",1],["window",2],["roof",0],["chest",0]]:
+		var trial:=Placement.candidate(region,cell,spec[0],spec[1])
+		verify(trial.reason.is_empty() and region.place_build(trial.row,world.inventory),"place "+str(spec[0])+" ("+str(trial.reason)+")")
+		await settle()
+	var roof_id:=Building.key(cell,"roof",0)
+	var door_id:=Building.key(cell,"door",0)
+	var chest_id:=Building.key(cell,"chest",0)
+	if not region.buildings.has(roof_id) or not region.buildings.has(door_id) or not region.buildings.has(chest_id):
+		return
+	verify(not region.can_remove_build(floor_id),"occupied foundation cannot be dismantled")
+	verify(world.stream.sheltered_at(region.to_global(Vector3(point.x,y+0.1,point.z))),"constructed roof blocks precipitation in real physics")
+	var door:StaticBody3D=region.build_nodes[door_id]
+	verify(door.can_toggle(),"unobstructed entrance can open")
+	world.current_target=door
+	world.interact()
+	await settle()
+	verify(region.buildings[door_id].open and absf(door.leaf_shape.rotation.y)>1.5,"F opens door and moves real collision")
+	# Fence, gate and ramp are actual selectable structures, not extra catalog entries only.
+	for spec in [["fence",0],["gate",2]]:
+		var border:=Placement.candidate(region,next,spec[0],spec[1])
+		verify(border.reason.is_empty() and region.place_build(border.row,world.inventory),"place "+str(spec[0])+" ("+str(border.reason)+")")
+		await settle()
+	var gate_id:=Building.key(next,"gate",2)
+	if region.buildings.has(gate_id):
+		var gate:StaticBody3D=region.build_nodes[gate_id]
+		verify(gate.can_toggle(),"unobstructed gate swings")
+		gate.set_open(true)
+		await settle()
+		verify(gate.row.open and gate.leaf_shape.rotation.y < -1.5,"gate moves collider")
+		gate.set_open(false)
+		await settle()
+	# The open east side offers an optional access ramp.
+	var ramp:=Placement.candidate(region,next,"ramp",3)
+	verify(ramp.reason.is_empty() and region.place_build(ramp.row,world.inventory),"place access ramp ("+str(ramp.reason)+")")
+	await settle()
+	var chest_inv:RefCounted=region.storage.inventories[chest_id]
+	verify(chest_inv.change({"clean_water":1}) and not region.can_remove_build(chest_id),"filled chest cannot be destroyed or moved")
+	var bed:=Placement.candidate(region,next,"bed",0)
+	verify(bed.reason.is_empty() and region.place_build(bed.row,world.inventory),"place usable bed with model")
+	await settle()
+	var bed_id:=Building.key(next,"bed",0)
+	if region.buildings.has(bed_id):
+		verify(region.move_build(bed_id,Building.record("bed",next,1,y)),"empty furniture rotates without new cost")
+		await settle()
+		verify(region.buildings[bed_id].turn==1,"moved furniture retains rotation")
+		var before:int=world.inventory.amount("wood")
+		verify(region.demolish_build(bed_id,world.inventory) and world.inventory.amount("wood")==before+2,"dismantling refunds half materials")
+		await settle()
+		var bench:=Placement.candidate(region,next,"bench",0)
+		verify(bench.reason.is_empty() and region.place_build(bench.row,world.inventory),"place usable workbench")
+		await settle()
+	verify(region.damage_build(roof_id,55) and region.buildings[roof_id].hp==65,"structure damage reduces integrity")
+	var wood:int=world.inventory.amount("wood")
+	verify(region.repair_build(roof_id,world.inventory) and region.buildings[roof_id].hp==105 and world.inventory.amount("wood")==wood-1,"repair costs wood and restores integrity")
+	var built:Dictionary=world.snapshot()
+	verify(Save.validate(built,world.seed_value) and Building.valid_records(built.regions["0,0"].buildings),"construction save validates")
+	var malformed:=built.duplicate(true)
+	malformed.regions["0,0"].buildings.erase(floor_id)
+	verify(not Save.validate(malformed,world.seed_value),"save cannot contain unsupported buildings")
+	world.stream.unload_region(Vector2i.ZERO)
+	world.stream.load_region(Vector2i.ZERO)
+	await settle()
+	var loaded:Node3D=world.stream.regions[Vector2i.ZERO]
+	verify(loaded.buildings==built.regions["0,0"].buildings,"all structure records survive regional reload")
+	verify(loaded.storage.inventories[chest_id].amount("clean_water")==1,"constructed chest contents survive reload")
+	verify(loaded.build_nodes[door_id].row.open and loaded.buildings[roof_id].hp==105,"door state and damage restored")
+	verify(Save.write(world.seed_value,built),"construction saves to disk")
+	var readback:Dictionary=Save.read(world.seed_value)
+	verify(not readback.is_empty() and readback.regions["0,0"].buildings.keys().size()==built.regions["0,0"].buildings.size(),"construction round-trips through JSON save")

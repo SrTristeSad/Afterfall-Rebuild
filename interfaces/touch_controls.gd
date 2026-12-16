@@ -31,6 +31,9 @@ func setup(p: CharacterBody3D, h: CanvasLayer) -> void:
 	var sprint:=button("Correr", Vector2(-292,-168), true)
 	sprint.button_down.connect(func() -> void: Input.action_press("sprint"))
 	sprint.button_up.connect(func() -> void: Input.action_release("sprint"))
+	button("Construir", Vector2(-380,-96),true).pressed.connect(func()->void:hud.build_menu_requested.emit())
+	button("Girar",Vector2(-380,-168),true).pressed.connect(func()->void:hud.build_rotate_requested.emit())
+	button("Gerir",Vector2(-380,-240),true).pressed.connect(func()->void:hud.build_manage_requested.emit())
 	button("Mapa", Vector2(-205,-240), true).pressed.connect(func() -> void: hud.map_requested.emit())
 	button("Pausa", Vector2(-118,-240), true).pressed.connect(func() -> void: hud.close_requested.emit())
 

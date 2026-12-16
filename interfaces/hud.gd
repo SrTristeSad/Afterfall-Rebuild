@@ -1,4 +1,9 @@
 extends CanvasLayer
+signal build_menu_requested
+signal build_rotate_requested
+signal build_manage_requested
+signal build_selected(kind:String)
+signal structure_action(action:String)
 signal audio_changed(key:String,value:float)
 signal workbench_requested(action: String,id: String,index: int)
 signal selected_consumption(id: String)
@@ -14,6 +19,7 @@ signal menu_requested
 signal interact_requested
 signal camera_requested
 signal inventory_requested
+const Building=preload("res://systems/construction/build_layout.gd")
 const Catalog = preload("res://data/item_catalog.gd")
 const InventoryPanel=preload("res://interfaces/inventory_panel.gd")
 const Layout = preload("res://systems/world/world_layout.gd")
@@ -379,4 +385,46 @@ func open_workbench(inventory: RefCounted) -> void:
 		repair.disabled=not Workbench.service(inventory,i,"repair",false)
 		var dismantle:=action_button("Desmontar → %s" % Workbench.describe(Workbench.DISMANTLE[id]),func() -> void: workbench_requested.emit("dismantle",id,i))
 		dismantle.disabled=not Workbench.service(inventory,i,"dismantle",false)
+	panel.show()
+
+func open_build_catalog(inventory:RefCounted)->void:
+	selected_panel="build_catalog"
+	heading.text="Construção"
+	clear_list()
+	for kind in Building.ITEMS:
+		var definition:Dictionary=Building.ITEMS[kind]
+		var text:PackedStringArray=[]
+		for id in definition.cost:
+			text.append("%d/%d %s" % [inventory.amount(id),definition.cost[id],Catalog.label(id)])
+		var button:=action_button("%s  ·  %s" % [definition.title," + ".join(text)],func()->void:build_selected.emit(kind))
+		# Keep unavailable pieces previewable so costs and dependencies can be inspected.
+		var affordable:=true
+		for id in definition.cost:
+			if inventory.amount(id)<definition.cost[id]:
+				affordable=false
+		if not affordable:
+			button.modulate=Color("#b6aaa0")
+	panel.show()
+
+func open_structure(row_data:Dictionary,can_remove:bool)->void:
+	selected_panel="structure"
+	heading.text=Building.ITEMS[row_data.kind].title
+	clear_list()
+	var label:=Label.new()
+	label.text="Integridade: %d / %d" % [row_data.hp,Building.ITEMS[row_data.kind].hp]
+	list.add_child(label)
+	var repair:=action_button("Reparar +40 · 1 madeira",func()->void:structure_action.emit("repair"))
+	repair.disabled=int(row_data.hp)>=int(Building.ITEMS[row_data.kind].hp)
+	var refund:PackedStringArray=[]
+	for id in Building.cost_delta(row_data.kind,true):
+		refund.append("%d %s" % [Building.cost_delta(row_data.kind,true)[id],Catalog.label(id)])
+	var remove:=action_button("Desmontar · recuperar "+", ".join(refund),func()->void:structure_action.emit("demolish"))
+	remove.disabled=not can_remove
+	if not can_remove:
+		var reason:=Label.new()
+		reason.text="Remova as peças sustentadas ou esvazie o recipiente primeiro."
+		list.add_child(reason)
+	if row_data.kind in Building.FURNITURE:
+		var move:=action_button("Reposicionar",func()->void:structure_action.emit("move"))
+		move.disabled=not can_remove
 	panel.show()

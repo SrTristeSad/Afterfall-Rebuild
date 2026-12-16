@@ -1,4 +1,4 @@
-# Afterfall: Rebuild — 0.3.0
+# Afterfall: Rebuild — 0.4.0
 
 Sobrevivência sandbox pós-apocalíptica 3D, single-player e offline. Projeto autoral de SrTristeSad, construído em Godot 4/GDScript. **Marco pré-alfa**: mundo regional explorável e cadeia inicial de reaproveitamento, não o Alfa 1.
 
@@ -17,6 +17,10 @@ Sobrevivência sandbox pós-apocalíptica 3D, single-player e offline. Projeto a
 | Clique esquerdo / G | Atacar infectado sob a mira a curta distância |
 | Tab | Inventário visual: equipar, dividir, arrastar, consumir, tratar ou soltar |
 | 1–4 | Usar item associado na barra rápida |
+| B | Catálogo de construção; selecione uma peça |
+| R | Girar a prévia em 90° |
+| F (modo construção) | Confirmar encaixe verde; Esc cancela a prévia |
+| H | Gerenciar a peça sob a mira: reparar, desmontar ou reposicionar móvel |
 | M | Mapa dos setores visitados |
 | V | Alternar primeira/terceira pessoa |
 | Esc | Pausar, salvar e retornar ao menu |
@@ -38,11 +42,13 @@ Sobrevivência sandbox pós-apocalíptica 3D, single-player e offline. Projeto a
 - Mergulhe com Ctrl e suba com Espaço; acompanhe oxigênio no HUD. Agachar diminui ruído e velocidade em terra. Infectados investigam sons e têm campo visual.
 - Após beber água potável, mantenha a garrafa vazia. Mire na superfície de rio/lago e use F para encher; leve à cozinha de campo (ao lado da oficina). Trate até duas unidades com 1 madeira em 12 segundos e recolha individualmente com F. Deixe espaço para a garrafa vazia.
 - Use a cama para descansar e avançar duas horas do jogo; ameaças próximas impedem descanso. Ajuste volumes ambiente/efeitos no menu de pausa.
+- Construa uma base: B → fundação; mire em terreno seco e livre, F confirma. Estenda pisos vizinhos, gire paredes, portas, janelas e telhados com R. Duas paredes estruturais sustentam cada telhado, que protege da chuva.
+- Monte baú, cama e bancada sobre pisos; utilize-os com F. H permite manutenção e desmontagem com recuperação parcial de materiais. Móveis vazios podem ser reposicionados. Consulte [CONSTRUCTION.md](CONSTRUCTION.md).
 - Use o mapa (M) para consultar setores já visitados; não revela automaticamente os vizinhos carregados.
 - Solte itens em piso seco a partir da mochila; mire e use F para recuperá-los.
 - Salve, feche e carregue o mundo: recursos recolhidos, árvores cortadas, porta, necessidades e produção persistem.
 
-Nenhuma jazida, mineração, multiplayer, dependência de servidor ou compra. As estações iniciais estão disponíveis na oficina; construção e automação avançadas ainda virão.
+Nenhuma jazida, mineração, multiplayer, dependência de servidor ou compra. As estações iniciais estão disponíveis na oficina; construção modular inicial disponível; estruturas multiandar, automação e veículos virão.
 
 ## Desenvolvimento e testes
 

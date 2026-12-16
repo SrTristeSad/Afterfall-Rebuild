@@ -30,3 +30,5 @@ Existência e licenças acima verificadas em páginas públicas/documentos do pr
 - 0.2.1: modelo animado Zombie_Basic e atlas, derivados do mesmo acervo CC0 (Quaternius Zombie/Ultimate Platformer Pack); GLB compactado com cinco animações utilizadas, malhas e esqueleto preservados. Tecido/colete em geometria low-poly e respectivos ícones criados para Afterfall; composição provisória sujeita a validação visual.
 
 - 0.3.0: Quaternius Survival CC0, do mesmo repositório autorizado: Bonfire, Pot, WaterBottle_2 e WaterBottle_3 (FBX). Onze sons originais procedurais do Dead Harvest, gerados pelos scripts do legado e convertidos com FFmpeg de WAV para OGG mono 22,05 kHz. Sem áudio externo ou música comercial. Chuva/clock, movimento e percepção adaptados do legado e integrados à arquitetura regional.
+
+- 0.4.0: geometria autoral/procedural de tábuas, ferragens, encaixes e mobiliário do Afterfall; cama CC0 e modelo de bancada já presentes no acervo autorizado. Layout compartilhado adaptado da construção do Dead Harvest, sem importação de cenas ou dependências de mineração.

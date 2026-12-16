@@ -9,6 +9,9 @@ const Catalog = preload("res://data/item_catalog.gd")
 const Storage = preload("res://systems/inventory/regional_storage.gd")
 const Sites = preload("res://systems/world/exploration_sites.gd")
 const Zombie=preload("res://actors/threats/zombie.gd")
+const Build=preload("res://systems/construction/build_layout.gd")
+const Piece=preload("res://systems/construction/build_piece.gd")
+const Placement=preload("res://systems/construction/build_placement.gd")
 const Furniture = preload("res://systems/world/furniture_art.gd")
 
 var terrain := Terrain.new()
@@ -27,6 +30,8 @@ var door: StaticBody3D
 var door_open: bool = false
 var tree_instances: Dictionary = {}
 var threat: CharacterBody3D
+var buildings:Dictionary={}
+var build_nodes:Dictionary={}
 
 func material(color: Color) -> StandardMaterial3D:
 	var key := color.to_html()
@@ -87,6 +92,9 @@ func setup(world_seed: int, region_coord: Vector2i, profile: RefCounted, state: 
 	make_shrubs()
 	make_boundary()
 	make_threat(state.get("threat",{}))
+	buildings=state.get("buildings",{}).duplicate(true)
+	for id in buildings:
+		spawn_build(id)
 
 func make_boundary() -> void:
 	if absi(coord.x) == Layout.RADIUS:
@@ -482,9 +490,9 @@ func register_storage(id: String,node: Node3D,title: String,initial: Dictionary)
 func state_snapshot() -> Dictionary:
 	var containers := storage.changes()
 	var container_slots := storage.slot_changes()
-	if collected.is_empty() and not door_open and containers.is_empty() and storage.drops.is_empty() and (not is_instance_valid(threat) or not threat.dirty):
+	if collected.is_empty() and not door_open and containers.is_empty() and storage.drops.is_empty() and buildings.is_empty() and (not is_instance_valid(threat) or not threat.dirty):
 		return {}
-	var snapshot:={"collected":collected.duplicate(),"door_open":door_open,"containers":containers,"container_slots":container_slots,"drops":storage.drops.duplicate(true)}
+	var snapshot:={"collected":collected.duplicate(),"door_open":door_open,"containers":containers,"container_slots":container_slots,"drops":storage.drops.duplicate(true),"buildings":buildings.duplicate(true)}
 	if is_instance_valid(threat) and threat.dirty:
 		snapshot.threat=threat.snapshot()
 	return snapshot
@@ -565,3 +573,101 @@ func remove_threat() -> void:
 	threat.remove_meta("target_id")
 	threat.queue_free()
 	threat=null
+
+func spawn_build(id:String)->void:
+	var row:Dictionary=buildings[id]
+	var piece:=Piece.new()
+	piece.configure(row)
+	add_child(piece)
+	piece.position=Build.position_of(row)
+	build_nodes[id]=piece
+	var kind:String=row.kind
+	var title:String=Build.ITEMS[kind].title
+	match kind:
+		"chest":
+			register_storage(id,piece,title,{})
+		"bed":
+			register_target(piece,id,title,"rest")
+		"bench":
+			register_target(piece,id,title,"bench")
+		"door","gate":
+			register_target(piece,id,title,"build_door")
+		_:
+			register_target(piece,id,title,"build_piece")
+	piece.set_meta("build_id",id)
+
+func place_build(row:Dictionary,inventory:RefCounted)->bool:
+	var cell:=Build.cell_of(row)
+	var kind:String=row.kind
+	var turn:int=row.turn
+	# Recompute and validate at commit time; the preview cannot pay or place.
+	var trial:=Placement.candidate(self,cell,kind,turn)
+	if not trial.reason.is_empty():
+		return false
+	if not inventory.change(Build.cost_delta(kind)):
+		return false
+	var id:=Build.key(cell,kind,turn)
+	buildings[id]=trial.row
+	spawn_build(id)
+	return true
+
+func can_remove_build(id:String)->bool:
+	if not Build.removable(buildings,id):
+		return false
+	if storage.inventories.has(id) and not storage.inventories[id].contents.is_empty():
+		return false
+	return true
+
+func erase_build(id:String)->void:
+	if build_nodes.has(id):
+		var piece:Node3D=build_nodes[id]
+		targets.erase(id)
+		build_nodes.erase(id)
+		remove_child(piece)
+		piece.queue_free()
+	storage.forget(id)
+	buildings.erase(id)
+
+func demolish_build(id:String,inventory:RefCounted)->bool:
+	if not can_remove_build(id):
+		return false
+	# Recovery is transactional, even with a full inventory.
+	if not inventory.change(Build.cost_delta(buildings[id].kind,true)):
+		return false
+	erase_build(id)
+	return true
+
+func repair_build(id:String,inventory:RefCounted)->bool:
+	if not buildings.has(id):
+		return false
+	var row:Dictionary=buildings[id]
+	var max_hp:int=Build.ITEMS[row.kind].hp
+	if int(row.hp)>=max_hp or not inventory.change({"wood":-1}):
+		return false
+	row.hp=mini(max_hp,int(row.hp)+40)
+	return true
+
+func damage_build(id:String,amount:int)->bool:
+	if not buildings.has(id) or amount<=0:
+		return false
+	var row:Dictionary=buildings[id]
+	var left:=int(row.hp)-amount
+	if left<=0 and can_remove_build(id):
+		erase_build(id)
+	else:
+		row.hp=maxi(1,left)
+	return true
+
+func move_build(id:String,row:Dictionary)->bool:
+	if not buildings.has(id) or buildings[id].kind not in Build.FURNITURE or not can_remove_build(id):
+		return false
+	var old:Dictionary=buildings[id].duplicate(true)
+	var trial:=Placement.candidate(self,Build.cell_of(row),old.kind,int(row.turn),id)
+	if not trial.reason.is_empty():
+		return false
+	trial.row.hp=old.hp
+	var new_id:=Build.key(Build.cell_of(row),old.kind,int(row.turn))
+	erase_build(id)
+	buildings[new_id]=trial.row
+	spawn_build(new_id)
+	return true

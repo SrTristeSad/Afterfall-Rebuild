@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 — 16/12/2026
+- Construção de 11 peças, prévia rotativa por mira, grade compartilhada, validação de suporte, terreno seco, inclinação, colisão e custo.
+- Portas e portões articulados, paredes com janelas, rampas de acesso; telhados bloqueiam chuva e protegem o jogador.
+- Baú de 24 slots, cama de descanso e bancada de fabricação colocáveis; manutenção, dano, desmontagem com recuperação parcial e reposicionamento de móveis vazios.
+- Save v7 com peças, altura, rotação, integridade, passagem e armazenamento por setor; migração dos formatos anteriores.
+
 ## 0.3.0 — 16/12/2026
 - Clima determinístico: sol, nuvens, chuva, neblina, vento, umidade, temperatura, dias e quatro estações de cinco dias.
 - Chuva local limitada por colisões de telhado; exposição, secagem, temperatura corporal, oxigênio e sono integrados ao jogo.

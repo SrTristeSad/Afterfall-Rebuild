@@ -32,6 +32,13 @@ func register(id: String, initial: Dictionary) -> RefCounted:
 	inventories[id] = inv
 	return inv
 
+func forget(id:String)->void:
+	inventories.erase(id)
+	defaults.erase(id)
+	default_slots.erase(id)
+	saved.erase(id)
+	saved_slots.erase(id)
+
 func changes() -> Dictionary:
 	# Preserve records for previously generated containers we cannot currently
 	# instantiate; do not discard user stock due to a later layout update.
