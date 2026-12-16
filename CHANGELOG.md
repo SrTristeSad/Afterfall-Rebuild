@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0 — 16/12/2026
+- Inventário por espaços reais, pilhas divisíveis, fusão, troca interna, organização e transferência por destino entre mochila/recipientes.
+- Interface de grades e ícones do legado, arraste e seleção por toque, inspeção, ação e quantidade.
+- Mochila de expedição recuperável/equipável (12 → 20 espaços), proteção contra perda de capacidade/estoque.
+- Equipamento de mão; machado visível apenas quando equipado, acessórios indevidos ocultados; mochila ancorada ao torso.
+- Quatro atalhos configuráveis para consumo, tratamento e ferramenta.
+- Save v4 com slots e equipamento, migração dos formatos anteriores; catálogo gerado automaticamente.
+
 ## 0.1.1 — 16/12/2026
 - Cinco novos destinos: depósito, oficina mecânica, propriedade rural, posto médico e mercearia.
 - Lotes escolhidos em terreno seco, fundações, rampas e acessos; sítios originais preservados.

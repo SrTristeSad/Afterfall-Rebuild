@@ -1,11 +1,17 @@
-# Salvamento — formato 3
+# Salvamento — formato 4
 
-Um JSON por semente em `user://worlds`. Dados globais: semente, posição em coordenadas mundiais, tempo, necessidades, inventário e processo da fornalha. `visited` registra setores efetivamente visitados e o tipo de sítio secundário. `regions` contém somente alterações por chave de coordenada (ex.: `"0,0"`): IDs coletados/cortados, estado da porta, recipientes alterados e itens soltos.
+Um JSON por semente em `user://worlds`. Dados globais: semente, posição em coordenadas mundiais, tempo, necessidades, processo da fornalha, setores visitados e inventário.
 
-Recipientes inicializam com estoque determinístico; um recipiente esvaziado grava explicitamente `{}`, impedindo reposição indevida. Cada drop registra item, quantidade e posição local; recuperação remove o registro em vez de adicionar um ID a coletados, permitindo reutilização segura do ID. Máximo de 32 recipientes e 128 drops por região no esquema. O limite de leitura é 8 MiB; campos e dimensões são validados.
+## Inventário e equipamentos
+- `inventory_slots` é a lista de espaços físicos (12 padrão ou 20 com a mochila equipada); cada entrada é nula ou contém id e quantidade de uma pilha.
+- `inventory` continua como vista agregada de compatibilidade, validada contra a soma dos espaços. Quantidades ou equipamentos sem correspondência são rejeitados.
+- `equipment` contém referência da mão, mochila equipada e quatro atalhos. Nenhum equipamento duplica o item. A mochila em uso não pode ser removida sem desequipar e garantir capacidade suficiente.
+- Recipientes regionais conservam totais em `containers` e a disposição exata em `container_slots`. Um recipiente esvaziado continua explicitamente vazio; reorganizações sem alteração de quantidade também são salvas.
+- Drops em `drops` conservam item, quantidade e posição local; recuperação remove o registro.
 
-Os saves de formato 1 e 2 são aceitos e migrados automaticamente, preservando estoque, posição, portas e coletas existentes. Os mapas legados não guardavam setores visitados; apenas os setores alterados/atuais podem ser inferidos. Novos arquivos são formato 3. Saves do Dead Harvest não são compatíveis.
+## Compatibilidade
+Formatos 1, 2 e 3 são lidos e migrados para 4: posições, estoques, portas, coletas, drops e descoberta preservados. Quantidades legadas são empilhadas deterministicamente em slots; machado possuído é equipado na mão e atribuído ao atalho 1, mantendo o uso anterior. Saves do Dead Harvest não são compatíveis.
 
-Salvar a cada 60 segundos de simulação, no menu Pausa e ao sair normalmente. Validação antes de gravar, arquivo temporário, rotação para .bak somente de cópia válida e fallback. O mundo fechado não simula produção. Testes usam pasta descartável.
+Validação antes da gravação, temporário, rotação apenas de save válido e fallback de backup. Limite de leitura 8 MiB; 32 recipientes e 128 drops por região. Salvamento manual/auto a cada 60 segundos de simulação e ao voltar ao menu. Mundo fechado não simula produção; testes isolam seus saves.
 
-Pendente: inventários com equipamentos individuais, construções, máquinas separadas, ecossistema, recuperação parcial de registros inválidos e múltiplos mundos com a mesma semente.
+Pendente: estados futuros de construção, ecossistema, veículos, máquinas individuais e recuperação parcial de registros inválidos.

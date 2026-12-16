@@ -1,5 +1,6 @@
 extends RefCounted
-const FORMAT := 3
+const FORMAT := 4
+const Equipment = preload("res://systems/inventory/equipment.gd")
 const Sites = preload("res://systems/world/exploration_sites.gd")
 const Storage = preload("res://systems/inventory/regional_storage.gd")
 const Layout = preload("res://systems/world/world_layout.gd")
@@ -43,13 +44,13 @@ static func valid_region_state(value: Variant) -> bool:
 		if not id is String or id.is_empty() or id.length()>80 or seen.has(id):
 			return false
 		seen[id]=true
-	return Storage.valid_containers(value.get("containers",{})) and Storage.valid_drops(value.get("drops",{}),Layout.HALF)
+	return Storage.valid_containers(value.get("containers",{})) and Storage.valid_slot_overrides(value.get("container_slots",{}),value.get("containers",{})) and Storage.valid_drops(value.get("drops",{}),Layout.HALF)
 
 static func validate(data: Variant, seed_value: int) -> bool:
 	if not data is Dictionary or data.get("seed") != seed_value:
 		return false
 	var format: Variant=data.get("format")
-	if format != 1 and format != 2 and format != FORMAT:
+	if format != 1 and format != 2 and format != 3 and format != FORMAT:
 		return false
 	var pos: Variant = data.get("position")
 	if not pos is Array or pos.size() != 3:
@@ -79,7 +80,20 @@ static func validate(data: Variant, seed_value: int) -> bool:
 	for key in visited:
 		if not key is String or not Layout.inside(Layout.coord_from_key(key)) or not visited[key] is String or (visited[key]!="" and not Sites.TYPES.has(visited[key])):
 			return false
-	return data.get("inventory") is Dictionary and Inventory.new().restore(data.inventory) and data.get("needs") is Dictionary and Needs.new().restore(data.needs) and data.get("foundry") is Dictionary and Foundry.new().restore(data.foundry)
+	if not data.get("inventory") is Dictionary:
+		return false
+	var inv:=Inventory.new()
+	if format==FORMAT:
+		if not data.get("equipment") is Dictionary:
+			return false
+		inv.capacity=Equipment.expected_capacity(data.equipment)
+	if not inv.restore(data.inventory):
+		return false
+	if format==FORMAT:
+		var expected:=inv.contents
+		if not inv.restore_slots(data.get("inventory_slots")) or inv.contents!=expected or not Equipment.new().restore(data.equipment,inv):
+			return false
+	return data.get("needs") is Dictionary and Needs.new().restore(data.needs) and data.get("foundry") is Dictionary and Foundry.new().restore(data.foundry)
 
 static func upgrade(data: Dictionary) -> Dictionary:
 	if data.get("format")==FORMAT:
@@ -94,6 +108,15 @@ static func upgrade(data: Dictionary) -> Dictionary:
 	for key in result.regions:
 		result.regions[key]["containers"]=result.regions[key].get("containers",{})
 		result.regions[key]["drops"]=result.regions[key].get("drops",{})
+		result.regions[key]["container_slots"]=result.regions[key].get("container_slots",{})
+	var inv:=Inventory.new()
+	inv.restore(result.inventory)
+	var eq:=Equipment.new()
+	if inv.amount("axe")>0:
+		eq.equip(inv,"axe")
+		eq.bind(inv,"axe",0)
+	result.inventory_slots=inv.slots_snapshot()
+	result.equipment=eq.snapshot()
 	return result
 
 static func read_file(path: String, seed_value: int) -> Dictionary:

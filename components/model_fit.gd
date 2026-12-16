@@ -1,6 +1,6 @@
 extends RefCounted
 ## Adaptado de Dead Harvest: normaliza modelos pelo limite real, preservando cena e animações.
-static func attach(parent: Node3D, path: String, pos: Vector3, size: float, by_width: bool = false) -> Node3D:
+static func attach(parent: Node3D, path: String, pos: Vector3, size: float, by_width: bool = false, mesh_filter: String = "") -> Node3D:
 	var packed := load(path) as PackedScene
 	if packed == null:
 		push_error("Modelo indisponível: " + path)
@@ -16,6 +16,8 @@ static func attach(parent: Node3D, path: String, pos: Vector3, size: float, by_w
 		meshes.append(item)
 	for child in meshes:
 		var mesh := child as MeshInstance3D
+		if not mesh_filter.is_empty() and mesh.name!=mesh_filter:
+			continue
 		var box: AABB = (pivot.global_transform.affine_inverse() * mesh.global_transform) * mesh.get_aabb()
 		bounds = bounds.merge(box) if found else box
 		found = true

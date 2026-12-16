@@ -3,6 +3,7 @@ signal menu_requested
 const Stream = preload("res://systems/world/world_stream.gd")
 const Layout = preload("res://systems/world/world_layout.gd")
 const Player = preload("res://actors/player/player.gd")
+const Equipment=preload("res://systems/inventory/equipment.gd")
 const Inventory = preload("res://systems/inventory/inventory.gd")
 const Needs = preload("res://systems/survival/needs.gd")
 const Foundry = preload("res://systems/recycling/foundry.gd")
@@ -17,6 +18,7 @@ var stream: Node3D
 var player: CharacterBody3D
 var hud: CanvasLayer
 var inventory := Inventory.new()
+var equipment := Equipment.new()
 var needs := Needs.new()
 var foundry := Foundry.new()
 var seed_value: int
@@ -32,7 +34,9 @@ func setup(world_seed: int, snapshot: Dictionary) -> void:
 	seed_value = world_seed
 	if not snapshot.is_empty():
 		snapshot = Save.upgrade(snapshot)
-		inventory.restore(snapshot.inventory)
+		inventory.capacity=Equipment.expected_capacity(snapshot.equipment)
+		inventory.restore_slots(snapshot.inventory_slots)
+		equipment.restore(snapshot.equipment,inventory)
 		needs.restore(snapshot.needs)
 		foundry.restore(snapshot.foundry)
 		elapsed = float(snapshot.elapsed)
@@ -56,6 +60,8 @@ func setup(world_seed: int, snapshot: Dictionary) -> void:
 	hud.selected_consumption.connect(consume)
 	hud.treatment_requested.connect(treat)
 	hud.transfer_requested.connect(transfer_storage)
+	hud.inventory_command.connect(inventory_command)
+	hud.quick_requested.connect(use_quick)
 	hud.drop_requested.connect(drop_item)
 	hud.map_requested.connect(toggle_map)
 	hud.save_requested.connect(save_world)
@@ -70,6 +76,7 @@ func setup(world_seed: int, snapshot: Dictionary) -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if not DisplayServer.is_touchscreen_available() else Input.MOUSE_MODE_VISIBLE
 	hud.notice("Explore a casa à sua frente. Recupere comida, água e sucata." if snapshot.is_empty() else "Mundo restaurado. " + stream.location())
 	stream.update_light(elapsed)
+	sync_equipment()
 	if needs.hp <= 0:
 		player.active = false
 		hud.open_pause(true)
@@ -88,6 +95,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		interact()
 	elif player.active and event.is_action_pressed("camera"):
 		player.toggle_camera()
+	elif player.active:
+		for i in range(4):
+			if event.is_action_pressed("quick_%d" % (i+1)):
+				use_quick(i)
+				break
 
 func _physics_process(dt: float) -> void:
 	if closed or hud == null:
@@ -145,8 +157,8 @@ func interact() -> void:
 		"pickup", "salvage", "harvest_tree", "drop_pickup":
 			if owner.collected.has(id):
 				return
-			if action == "harvest_tree" and inventory.amount("axe") <= 0:
-				hud.notice("É necessário fabricar um machado na bancada.")
+			if action == "harvest_tree" and (inventory.amount("axe")<=0 or equipment.hand!="axe"):
+				hud.notice("Equipe um machado na mão para cortar árvores.")
 				return
 			var delta: Dictionary = current_target.get_meta("payload")
 			if inventory.change(delta):
@@ -158,6 +170,7 @@ func interact() -> void:
 				else:
 					owner.mark_collected(id)
 				current_target = null
+				sync_equipment()
 				hud.notice("Recuperado: " + ", ".join(parts))
 			else:
 				hud.notice("Mochila cheia. O recurso permanece no mundo.")
@@ -171,9 +184,15 @@ func interact() -> void:
 			hud.notice("Fundição iniciada. Aguarde o processamento." if foundry.start(inventory) else "Necessário: sucata de ferro, 1 madeira e capacidade livre.")
 		"recycler":
 			hud.notice("Barra de ferro moldada." if foundry.mold(inventory) else "Sem ferro fundido ou espaço na mochila.")
+			sync_equipment()
 		"bench":
 			if inventory.change({"iron_bar":-2,"wood":-1,"axe":1}):
-				hud.notice("Machado fabricado. Use-o em árvores para conseguir madeira.")
+				if equipment.hand.is_empty():
+					equipment.equip(inventory,"axe")
+				if equipment.quick[0].is_empty():
+					equipment.bind(inventory,"axe",0)
+				sync_equipment()
+				hud.notice("Machado fabricado. Equipe-o para cortar árvores.")
 			else:
 				hud.notice("Necessário: duas barras de ferro, uma madeira e espaço na mochila.")
 
@@ -188,7 +207,7 @@ func open_storage(owner: Node3D,id: String) -> void:
 func refresh_storage() -> void:
 	var external: RefCounted=storage_owner.storage.inventories[storage_id]
 	var title: String=str(storage_owner.targets[storage_id].get_meta("title"))
-	hud.open_storage(title,inventory,external)
+	hud.open_storage(title,inventory,external,equipment)
 
 func transfer_storage(id: String, qty: int, deposit: bool) -> void:
 	if hud.selected_panel!="storage" or not is_instance_valid(storage_owner) or not storage_owner.storage.inventories.has(storage_id):
@@ -196,16 +215,23 @@ func transfer_storage(id: String, qty: int, deposit: bool) -> void:
 	var external: RefCounted=storage_owner.storage.inventories[storage_id]
 	var source: RefCounted=inventory if deposit else external
 	var target: RefCounted=external if deposit else inventory
+	if deposit and not equipment.can_remove(inventory,id,qty):
+		hud.notice("Desequipe a mochila equipada antes de guardá-la.")
+		return
 	if source.transfer_to(target,id,qty):
+		sync_equipment()
 		refresh_storage()
 	else:
 		hud.notice("Transferência recusada. Confira quantidade e espaço.")
 
-func drop_item(id: String,qty: int) -> bool:
+func drop_item(id: String,qty: int,slot_index: int=-1) -> bool:
 	if hud.selected_panel!="inventory" or not Catalog.has(id) or qty<=0 or inventory.amount(id)<qty:
 		return false
 	# Pick a physical surface just ahead. A wall cannot be passed through,
 	# and a submerged or occupied placement is refused without losing stock.
+	if not equipment.can_remove(inventory,id,qty):
+		hud.notice("Desequipe a mochila equipada antes de soltá-la.")
+		return false
 	var space := get_world_3d().direct_space_state
 	var origin: Vector3=player.position+Vector3.UP*1.1
 	var forward: Vector3=-player.global_transform.basis.z
@@ -236,26 +262,132 @@ func drop_item(id: String,qty: int) -> bool:
 	if key.is_empty():
 		hud.notice("Limite de objetos soltos nesta região. Use um recipiente.")
 		return false
-	if not inventory.change({id:-qty}):
+	if not (inventory.take_slot(slot_index,id,qty) if slot_index>=0 else inventory.change({id:-qty})):
 		owner.storage.drops.erase(key)
 		return false
 	owner.spawn_drop(key)
-	hud.open_inventory(inventory)
+	sync_equipment()
+	hud.open_inventory(inventory,equipment)
 	hud.notice("Solto: %s ×%d" % [Catalog.label(id),qty])
 	return true
+
+func sync_equipment() -> void:
+	equipment.sync(inventory)
+	if is_instance_valid(player):
+		player.set_equipment(equipment.hand,equipment.backpack)
+	if is_instance_valid(hud):
+		hud.render_quick(inventory,equipment)
+
+func active_inventory(side: String) -> RefCounted:
+	if side=="bag":
+		return inventory
+	if side=="storage" and hud.selected_panel=="storage" and is_instance_valid(storage_owner):
+		return storage_owner.storage.inventories.get(storage_id)
+	return null
+
+func refresh_items() -> void:
+	sync_equipment()
+	if hud.selected_panel=="storage":
+		refresh_storage()
+	elif hud.selected_panel=="inventory":
+		hud.open_inventory(inventory,equipment)
+
+func inventory_command(action: String,args: Dictionary) -> void:
+	if hud.selected_panel not in ["inventory","storage"]:
+		return
+	var side: String=args.get("side","")
+	var source:=active_inventory(side)
+	if source==null:
+		return
+	if action=="organize":
+		source.organize()
+		refresh_items()
+		return
+	var index: int=int(args.get("index",-1))
+	var item: Dictionary=source.slot(index)
+	if item.is_empty() or item.id!=args.get("id",""):
+		return
+	var id: String=item.id
+	var qty: int=int(args.get("qty",1))
+	var ok:=false
+	match action:
+		"move":
+			var target:=active_inventory(args.get("target_side",""))
+			if target!=null and (source!=inventory or target==inventory or equipment.can_remove(inventory,id,qty)):
+				ok=source.move_slot(target,index,int(args.get("target_index",-1)),qty)
+		"split":
+			ok=source.split(index,qty)
+		"transfer":
+			var target:=active_inventory("storage" if side=="bag" else "bag")
+			if target!=null and (source!=inventory or equipment.can_remove(inventory,id,qty)):
+				ok=source.transfer_slot(target,index,qty)
+		"drop":
+			if source==inventory and hud.selected_panel=="inventory":
+				drop_item(id,qty,index)
+			return
+		"equip":
+			if source==inventory:
+				ok=equipment.equip(inventory,id)
+		"unequip":
+			if source==inventory:
+				ok=equipment.unequip(inventory,id)
+				if not ok:
+					hud.notice("Libere espaços antes de retirar a mochila.")
+					return
+		"use":
+			if source==inventory and hud.selected_panel=="inventory":
+				ok=needs.consume(inventory,id,index) if Catalog.edible(id) else needs.treat(inventory,id,index)
+		"bind":
+			if source==inventory:
+				ok=equipment.bind(inventory,id,int(args.get("quick",-1)))
+		"unbind":
+			if source==inventory:
+				for i in range(4):
+					if equipment.quick[i]==id:
+						equipment.bind(inventory,"",i)
+						ok=true
+	if ok:
+		refresh_items()
+	else:
+		hud.notice("Ação recusada: confira quantidade, espaço e equipamento.")
+
+func use_quick(index: int) -> void:
+	if not player.active or not hud.selected_panel.is_empty() or needs.hp<=0 or index<0 or index>=4:
+		return
+	var id: String=equipment.quick[index]
+	if id.is_empty() or inventory.amount(id)<=0:
+		return
+	var ok:=false
+	if Catalog.edible(id):
+		ok=needs.consume(inventory,id)
+	elif Catalog.medicine(id):
+		ok=needs.treat(inventory,id)
+	elif equipment.hand==id:
+		ok=equipment.unequip(inventory,id)
+	else:
+		ok=equipment.equip(inventory,id)
+	if ok:
+		sync_equipment()
+		hud.notice(Catalog.label(id))
+	else:
+		hud.notice("Ação indisponível.")
 
 func treat(id: String) -> void:
 	if hud.selected_panel!="inventory":
 		return
 	if needs.treat(inventory,id):
-		hud.open_inventory(inventory)
+		sync_equipment()
+		hud.open_inventory(inventory,equipment)
 		hud.notice("Tratamento: "+Catalog.label(id))
 	else:
 		hud.notice("Tratamento desnecessário ou item indisponível.")
 
 func consume(id: String) -> void:
+	if hud.selected_panel!="inventory":
+		return
 	if needs.consume(inventory,id):
-		hud.open_inventory(inventory)
+		sync_equipment()
+		hud.open_inventory(inventory,equipment)
 		hud.notice("Consumido: " + Catalog.label(id))
 
 func set_active(value: bool) -> void:
@@ -273,7 +405,7 @@ func toggle_inventory() -> void:
 		hud.close()
 		set_active(true)
 	elif hud.selected_panel.is_empty():
-		hud.open_inventory(inventory)
+		hud.open_inventory(inventory,equipment)
 		set_active(false)
 
 func toggle_map() -> void:
@@ -300,7 +432,7 @@ func toggle_pause() -> void:
 
 func snapshot() -> Dictionary:
 	var p: Vector3 = player.position
-	return {"format": Save.FORMAT,"seed": seed_value,"position":[p.x,p.y,p.z], "elapsed":elapsed, "inventory":inventory.contents.duplicate(), "needs":needs.snapshot(),"regions":stream.snapshot_regions(),"visited":stream.visited.duplicate(),"foundry":foundry.snapshot()}
+	return {"format": Save.FORMAT,"seed": seed_value,"position":[p.x,p.y,p.z], "elapsed":elapsed, "inventory":inventory.contents,"inventory_slots":inventory.slots_snapshot(),"equipment":equipment.snapshot(), "needs":needs.snapshot(),"regions":stream.snapshot_regions(),"visited":stream.visited.duplicate(),"foundry":foundry.snapshot()}
 
 func save_world(announce: bool = true) -> bool:
 	var ok := Save.write(seed_value,snapshot())

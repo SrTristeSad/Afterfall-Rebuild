@@ -15,6 +15,10 @@ var touch_vector := Vector2.ZERO
 var terrain: RefCounted
 var is_exerting: bool = false
 var swimming: bool = false
+var axe_visual: MeshInstance3D
+var pack_visual: Node3D
+var equipped_hand: String=""
+var equipped_pack: String=""
 
 func _ready() -> void:
 	collision_layer = 4
@@ -40,9 +44,14 @@ func _ready() -> void:
 	arm.collision_mask = 1
 	arm.margin = 0.12
 	view.add_child(arm)
-	model = Model.attach(self, "res://assets/characters/Characters_Sam.gltf", Vector3.ZERO, 1.76)
+	model = Model.attach(self, "res://assets/characters/Characters_Sam.gltf", Vector3.ZERO, 1.76,false,"Sam")
 	if model != null:
 		model.rotation.y = PI
+		for child in model.find_children("*","MeshInstance3D",true,false):
+			if child.name!="Sam":
+				child.hide()
+				if child.name=="Axe":
+					axe_visual=child
 		model.hide()
 		var players := model.find_children("*", "AnimationPlayer", true, false)
 		if not players.is_empty():
@@ -51,6 +60,36 @@ func _ready() -> void:
 				if str(key).get_file() in ["Idle", "Walk", "Run", "Jump_Idle"]:
 					animation.get_animation(key).loop_mode = Animation.LOOP_LINEAR
 			play_animation("Idle")
+
+func set_equipment(hand: String,pack: String) -> void:
+	equipped_hand=hand
+	if is_instance_valid(axe_visual):
+		axe_visual.visible=hand=="axe"
+	if equipped_pack==pack:
+		return
+	equipped_pack=pack
+	if is_instance_valid(pack_visual):
+		pack_visual.queue_free()
+		pack_visual=null
+	if pack!="" and model!=null:
+		var skeletons:=model.find_children("*","Skeleton3D",true,false)
+		if not skeletons.is_empty():
+			var skeleton: Skeleton3D=skeletons[0]
+			var bone:=skeleton.find_bone("Torso")
+			if bone>=0:
+				# Attach at the animated torso while preserving world-scale prop sizing.
+				var anchor:=BoneAttachment3D.new()
+				anchor.bone_name="Torso"
+				skeleton.add_child(anchor)
+				var body_basis: Basis=model.global_transform.basis
+				var desired:=Transform3D(body_basis,model.to_global(Vector3(0,0.88,-0.24)))
+				var rest_world: Transform3D=skeleton.global_transform*skeleton.get_bone_global_rest(bone)
+				anchor.transform=skeleton.get_bone_global_pose(bone)
+				var mount:=Node3D.new()
+				anchor.add_child(mount)
+				mount.transform=rest_world.affine_inverse()*desired
+				Model.attach(mount,"res://assets/survival/Backpack.fbx",Vector3.ZERO,0.5)
+				pack_visual=anchor
 
 func look(relative: Vector2) -> void:
 	rotate_y(-relative.x * 0.0027)

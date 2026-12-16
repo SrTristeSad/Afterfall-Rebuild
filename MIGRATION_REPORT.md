@@ -46,6 +46,12 @@
 - A implementação antiga de inventário possui conceitos úteis de transferência, mas depende das regras monolíticas do legado; mantido o contrato atômico atual e estendido com recipientes regionais independentes e recuperação de drops. GLoot não incorporado nesta etapa para evitar substituir o contrato já testado e criar dependência sem necessidade; avaliar recursos adicionais na 0.2.
 - Reutilizado o módulo `wounds.gd` migrado anteriormente: curativo e kit tratam a severidade e restauram vida com valores autorais do Dead Harvest. Nenhum sistema de mineração, objetivos ou multiplayer do legado foi incorporado.
 
+## 0.2.0: inventário e equipamentos
+
+- Analisados `carry_slots.gd`, `carry_slot_button.gd` e `inventory_view.gd` do legado. O padrão de arraste foi adaptado para duas grades e payload validado; as regras de slots foram reimplementadas no contrato atual sem copiar o catálogo antigo de mineração.
+- O item equipado é uma referência a uma pilha possuída, sem duplicar estoque. A mochila de expedição usa modelo CC0 do legado; ícones são recursos autorais reaproveitados.
+- O modelo Sam importado traz acessórios visíveis por padrão. Filtrada a malha corporal ao normalizar altura; ocultadas as armas/instrumentos não equipados. Machado utiliza o acessório ligado ao esqueleto original, sem importar armas ou combate do legado.
+
 ## Evidência de execução
 
 No Godot 4.8, validados 332 scripts do legado sem falhas de compilação; testes de movimento, ferimentos e vegetação aprovados. Reciclagem/fabricação: 269 verificações, 0 falhas. O teste legado de terreno 0.22 falhou em 224 pares de vértices: análise constatou 224 pares submersos, zero pares secos e zero pares de transição. A grade de água profunda é intencional e foi preservada; no Afterfall o teste de inclinação seca e a natação de superfície foram acrescentados.

@@ -10,18 +10,25 @@ const DROP_PREFIX := "drop_"
 
 var inventories: Dictionary = {}
 var defaults: Dictionary = {}
+var default_slots: Dictionary = {}
 var saved: Dictionary = {}
+var saved_slots: Dictionary = {}
 var drops: Dictionary = {}
 
 func setup(state: Dictionary) -> void:
 	saved = state.get("containers",{}).duplicate(true)
+	saved_slots=state.get("container_slots",{}).duplicate(true)
 	drops = state.get("drops",{}).duplicate(true)
 
 func register(id: String, initial: Dictionary) -> RefCounted:
 	var inv := Inventory.new()
 	inv.capacity = CAPACITY
 	defaults[id] = initial.duplicate()
+	inv.restore(initial)
+	default_slots[id]=inv.slots_snapshot()
 	inv.restore(saved.get(id,initial))
+	if saved_slots.has(id):
+		inv.restore_slots(saved_slots[id])
 	inventories[id] = inv
 	return inv
 
@@ -31,11 +38,37 @@ func changes() -> Dictionary:
 	var result := saved.duplicate(true)
 	for id in inventories:
 		var contents: Dictionary = inventories[id].contents
-		if contents == defaults[id]:
+		if contents == defaults[id] and inventories[id].slots_snapshot()==default_slots[id]:
 			result.erase(id)
 		else:
 			result[id] = contents.duplicate()
 	return result
+
+func slot_changes() -> Dictionary:
+	var result:=saved_slots.duplicate(true)
+	for id in inventories:
+		var inv: RefCounted=inventories[id]
+		if inv.contents!=defaults[id] or inv.slots_snapshot()!=default_slots[id]:
+			result[id]=inv.slots_snapshot()
+		else:
+			result.erase(id)
+	return result
+
+static func valid_slot_overrides(raw: Variant, counts: Dictionary) -> bool:
+	if not raw is Dictionary or raw.size()>MAX_CONTAINERS:
+		return false
+	for id in raw:
+		if not counts.has(id):
+			return false
+		var canonical:=Inventory.new()
+		canonical.capacity=CAPACITY
+		if not canonical.restore(counts[id]):
+			return false
+		var actual:=Inventory.new()
+		actual.capacity=CAPACITY
+		if not actual.restore_slots(raw[id]) or actual.contents!=canonical.contents:
+			return false
+	return true
 
 func add_drop(id: String, qty: int, at: Vector3) -> String:
 	if not Catalog.has(id) or qty<=0 or qty>10000 or drops.size()>=MAX_DROPS:

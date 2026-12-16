@@ -3,6 +3,8 @@ signal selected_consumption(id: String)
 signal treatment_requested(id: String)
 signal transfer_requested(id: String, quantity: int, deposit: bool)
 signal drop_requested(id: String, quantity: int)
+signal inventory_command(action: String,args: Dictionary)
+signal quick_requested(index: int)
 signal map_requested
 signal close_requested
 signal save_requested
@@ -11,12 +13,15 @@ signal interact_requested
 signal camera_requested
 signal inventory_requested
 const Catalog = preload("res://data/item_catalog.gd")
+const InventoryPanel=preload("res://interfaces/inventory_panel.gd")
 const Layout = preload("res://systems/world/world_layout.gd")
 const Clock = preload("res://systems/environment/day_cycle.gd")
 var root: Control
 var status: Label
 var prompt: Label
 var feedback: Label
+var panel_feedback: Label
+var back_button: Button
 var reticle: Label
 var panel: PanelContainer
 var heading: Label
@@ -24,6 +29,10 @@ var list: VBoxContainer
 var bars: Dictionary = {}
 var selected_panel: String = ""
 var notice_timer: float = 0.0
+var quickbar: HBoxContainer
+var quick_buttons: Array[Button]=[]
+var inventory_view: VBoxContainer
+var view_token: int=0
 
 func _ready() -> void:
 	root = Control.new()
@@ -97,8 +106,8 @@ func _ready() -> void:
 	feedback.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	feedback.offset_left = -500
 	feedback.offset_right = 500
-	feedback.offset_top = -122
-	feedback.offset_bottom = -80
+	feedback.offset_top = -169
+	feedback.offset_bottom = -126
 	feedback.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	feedback.add_theme_constant_override("outline_size", 6)
 	feedback.modulate = Color("#e5d5b0")
@@ -108,18 +117,36 @@ func _ready() -> void:
 	controls.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	controls.offset_left = -420
 	controls.offset_right = 420
-	controls.offset_top = -42
+	controls.offset_top = -34
 	controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	controls.add_theme_font_size_override("font_size", 16)
 	controls.add_theme_constant_override("outline_size", 4)
 	root.add_child(controls)
+	quickbar=HBoxContainer.new()
+	quickbar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	quickbar.offset_left=-186
+	quickbar.offset_right=186
+	quickbar.offset_top=-112
+	quickbar.offset_bottom=-45
+	quickbar.add_theme_constant_override("separation",5)
+	quickbar.alignment=BoxContainer.ALIGNMENT_CENTER
+	root.add_child(quickbar)
+	for i in range(4):
+		var button:=Button.new()
+		button.custom_minimum_size=Vector2(86,60)
+		button.focus_mode=Control.FOCUS_NONE
+		button.expand_icon=true
+		button.add_theme_constant_override("icon_max_width",28)
+		button.pressed.connect(func() -> void: quick_requested.emit(i))
+		quickbar.add_child(button)
+		quick_buttons.append(button)
 	panel = PanelContainer.new()
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	panel.offset_left = -310
-	panel.offset_right = 310
-	panel.offset_top = -235
-	panel.offset_bottom = 235
+	panel.offset_left = -470
+	panel.offset_right = 470
+	panel.offset_top = -280
+	panel.offset_bottom = 280
 	var surface := StyleBoxFlat.new()
 	surface.bg_color = Color("#202924")
 	surface.border_color = Color("#56675f")
@@ -143,10 +170,16 @@ func _ready() -> void:
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	list.add_theme_constant_override("separation", 8)
 	scroll.add_child(list)
-	var back := Button.new()
-	back.text = "Voltar ao jogo"
-	back.pressed.connect(func() -> void: close_requested.emit())
-	body.add_child(back)
+	panel_feedback=Label.new()
+	panel_feedback.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	panel_feedback.add_theme_color_override("font_color",Color("#e5d5b0"))
+	panel_feedback.custom_minimum_size.y=22
+	panel_feedback.hide()
+	body.add_child(panel_feedback)
+	back_button=Button.new()
+	back_button.text="Voltar ao jogo"
+	back_button.pressed.connect(func() -> void: close_requested.emit())
+	body.add_child(back_button)
 	panel.hide()
 
 func render(needs: RefCounted, elapsed: float, yaw: float, target_label: String, location: String = "") -> void:
@@ -160,16 +193,20 @@ func render(needs: RefCounted, elapsed: float, yaw: float, target_label: String,
 	prompt.text = target_label
 	prompt.visible = selected_panel.is_empty()
 	reticle.visible = selected_panel.is_empty()
+	quickbar.visible=selected_panel.is_empty()
 
 func _process(dt: float) -> void:
 	notice_timer = maxf(0, notice_timer-dt)
-	feedback.visible = notice_timer > 0
+	feedback.visible = notice_timer > 0 and selected_panel.is_empty()
+	panel_feedback.visible=notice_timer>0 and not selected_panel.is_empty()
 
 func notice(message: String) -> void:
 	feedback.text = message
+	panel_feedback.text=message
 	notice_timer = 4.5
 
 func clear_list() -> void:
+	inventory_view=null
 	for child in list.get_children():
 		list.remove_child(child)
 		child.queue_free()
@@ -182,85 +219,40 @@ func action_button(title: String, callback: Callable) -> Button:
 	list.add_child(button)
 	return button
 
-func open_inventory(inventory: RefCounted) -> void:
-	selected_panel = "inventory"
-	heading.text = "Mochila  ·  %d/%d espaços" % [inventory.slots_used(), inventory.capacity]
-	clear_list()
-	if inventory.contents.is_empty():
-		var empty := Label.new()
-		empty.text = "Nenhum item. Explore a casa e os arredores."
-		list.add_child(empty)
-	for id in inventory.contents:
-		var key := str(id)
-		var definition := Catalog.definition(key)
-		var name_label := Label.new()
-		name_label.text = "%s  ×%d  ·  %s" % [definition.name, inventory.amount(key), definition.category]
-		list.add_child(name_label)
-		var detail := Label.new()
-		detail.text = str(definition.use)
-		detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		detail.modulate = Color("#b8c3b5")
-		list.add_child(detail)
-		if Catalog.edible(key):
-			action_button("Consumir " + Catalog.label(key), func() -> void: selected_consumption.emit(key))
-		elif Catalog.medicine(key):
-			action_button("Usar " + Catalog.label(key), func() -> void: treatment_requested.emit(key))
-		quantity_action(list,key,inventory.amount(key),"Soltar",func(qty: int) -> void: drop_requested.emit(key,qty))
-		list.add_child(HSeparator.new())
-		panel.show()
-	panel.show()
+func render_quick(inventory: RefCounted,equipment: RefCounted) -> void:
+	for i in range(quick_buttons.size()):
+		var key: String=equipment.quick[i]
+		var b:=quick_buttons[i]
+		b.text="%d  %s" % [i+1,str(inventory.amount(key)) if key!="" else "·"]
+		b.icon=Catalog.icon(key) if key!="" else null
+		b.tooltip_text=Catalog.label(key) if key!="" else "Atribua na mochila"
+		b.modulate=Color("#f3d397") if key!="" and equipment.hand==key else Color.WHITE
+		b.disabled=key=="" or inventory.amount(key)<=0
 
-func quantity_action(parent: VBoxContainer, key: String, count: int, title: String, callback: Callable) -> void:
-	var line := HBoxContainer.new()
-	line.add_theme_constant_override("separation",8)
-	parent.add_child(line)
-	var qty := SpinBox.new()
-	qty.min_value=1
-	qty.max_value=count
-	qty.step=1
-	qty.value=1
-	qty.custom_minimum_size=Vector2(100,40)
-	qty.get_line_edit().select_all_on_focus=true
-	line.add_child(qty)
-	var move := Button.new()
-	move.text=title
-	move.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	move.custom_minimum_size.y=40
-	move.pressed.connect(func() -> void: callback.call(int(qty.value)))
-	line.add_child(move)
-	var stack := Button.new()
-	stack.text="Pilha"
-	stack.custom_minimum_size=Vector2(90,40)
-	stack.pressed.connect(func() -> void: callback.call(mini(count,Catalog.max_stack(key))))
-	line.add_child(stack)
-
-func storage_section(parent: VBoxContainer, title: String, contents: RefCounted, deposit: bool) -> void:
-	var label := Label.new()
-	label.text="%s   %d/%d espaços" % [title,contents.slots_used(),contents.capacity]
-	label.add_theme_font_size_override("font_size",18)
-	label.modulate=Color("#e5d5b0")
-	parent.add_child(label)
-	if contents.contents.is_empty():
-		var empty := Label.new()
-		empty.text="Vazio"
-		parent.add_child(empty)
-	for id in contents.contents:
-		var key := str(id)
-		var item := Label.new()
-		item.text="%s  ×%d" % [Catalog.label(key),contents.amount(key)]
-		parent.add_child(item)
-		quantity_action(parent,key,contents.amount(key),"Guardar" if deposit else "Retirar",func(qty: int) -> void: transfer_requested.emit(key,qty,deposit))
-	parent.add_child(HSeparator.new())
-
-func open_storage(title: String, backpack: RefCounted, storage: RefCounted) -> void:
-	selected_panel="storage"
+func show_inventory(title: String,inventory: RefCounted,other: RefCounted,equipment: RefCounted) -> void:
+	var side: String="bag"
+	var index: int=-1
+	if is_instance_valid(inventory_view) and selected_panel in ["inventory","storage"]:
+		side=inventory_view.selected_side
+		index=inventory_view.selected_index
+	if other==null and side=="storage":
+		side="bag"
+		index=-1
+	selected_panel="inventory" if other==null else "storage"
 	heading.text=title
 	clear_list()
-	# Single scrolling column keeps quantities and buttons reachable on touch;
-	# the two inventories have separate, explicit transfer directions.
-	storage_section(list,"Recipiente",storage,false)
-	storage_section(list,"Mochila",backpack,true)
+	view_token+=1
+	inventory_view=InventoryPanel.new()
+	list.add_child(inventory_view)
+	inventory_view.command.connect(func(action: String,args: Dictionary) -> void: inventory_command.emit(action,args))
+	inventory_view.setup(inventory,other,equipment,view_token,side,index)
 	panel.show()
+
+func open_inventory(inventory: RefCounted,equipment: RefCounted=null) -> void:
+	show_inventory("Inventário",inventory,null,equipment)
+
+func open_storage(title: String,backpack: RefCounted,storage: RefCounted,equipment: RefCounted=null) -> void:
+	show_inventory(title,backpack,storage,equipment)
 
 func open_map(visited: Dictionary, focus: Vector2i) -> void:
 	selected_panel="map"
@@ -320,9 +312,9 @@ func open_pause(dead: bool = false) -> void:
 		action_button("Salvar partida", func() -> void: save_requested.emit())
 	action_button("Voltar ao menu", func() -> void: menu_requested.emit())
 	panel.show()
-	panel.get_child(0).get_child(3).visible = not dead
+	back_button.visible = not dead
 
 func close() -> void:
 	selected_panel = ""
 	panel.hide()
-	panel.get_child(0).get_child(3).show()
+	back_button.show()

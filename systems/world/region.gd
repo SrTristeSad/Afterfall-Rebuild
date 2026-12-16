@@ -468,9 +468,10 @@ func register_storage(id: String,node: Node3D,title: String,initial: Dictionary)
 
 func state_snapshot() -> Dictionary:
 	var containers := storage.changes()
+	var container_slots := storage.slot_changes()
 	if collected.is_empty() and not door_open and containers.is_empty() and storage.drops.is_empty():
 		return {}
-	return {"collected":collected.duplicate(),"door_open":door_open,"containers":containers,"drops":storage.drops.duplicate(true)}
+	return {"collected":collected.duplicate(),"door_open":door_open,"containers":containers,"container_slots":container_slots,"drops":storage.drops.duplicate(true)}
 
 func spawn_drop(id: String) -> void:
 	var data: Dictionary=storage.drops[id]

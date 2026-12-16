@@ -1,17 +1,18 @@
-# Catálogo inicial
+# Catálogo de itens
 
-Gerado a partir da definição central em `data/item_catalog.gd`; nomes e funções em PT-BR.
+Gerado por `godot --headless --path . -s tools/export_catalog.gd`. Fonte: `data/item_catalog.gd`.
 
-| ID | Nome | Pilha | Peso/uni. | Utilidade |
-|---|---|---:|---:|---|
-| apple | Maçã | 8 | 0,18 kg | +18 fome, +5 sede |
-| canned_food | Conserva | 6 | 0,35 kg | +32 fome, +2 sede |
-| clean_water | Água potável | 6 | 0,60 kg | +35 sede |
-| scrap_iron | Sucata de ferro | 12 | 0,70 kg | Entrada da fornalha |
-| wood | Madeira | 10 | 1,00 kg | Combustível e fabricação |
-| iron_bar | Barra de ferro | 12 | 0,70 kg | Fabricação do machado |
-| bandage | Curativo | 8 | 0,08 kg | +18 vida e reduz um grau de sangramento |
-| medkit | Kit médico | 3 | 0,80 kg | +50 vida e encerra sangramento |
-| axe | Machado recuperado | 1 | 1,40 kg | Corte de árvores |
+| ID | Nome | Categoria | Pilha | Peso/uni. | Utilidade |
+|---|---|---|---:|---:|---|
+| apple | Maçã | Alimentos | 8 | 0.18 kg | Consumir para restaurar fome e um pouco de sede. |
+| canned_food | Conserva | Alimentos | 6 | 0.35 kg | Consumir como alimento durável. |
+| clean_water | Água potável | Bebidas | 6 | 0.60 kg | Beber para recuperar hidratação. |
+| scrap_iron | Sucata de ferro | Sucata | 12 | 0.70 kg | Fundir na fornalha universal para obter ferro líquido. |
+| wood | Madeira | Recursos florestais | 10 | 1.00 kg | Combustível da fornalha inicial. |
+| iron_bar | Barra de ferro | Metais recuperados | 12 | 0.70 kg | Fabricar o machado na bancada. |
+| bandage | Curativo | Medicamentos | 8 | 0.08 kg | Tratamento: recupera 18 de vida e reduz um grau de sangramento. |
+| medkit | Kit médico | Medicamentos | 3 | 0.80 kg | Tratamento: recupera 50 de vida e encerra sangramento. |
+| backpack | Mochila de expedição | Equipamentos | 1 | 1.20 kg | Equipar para aumentar a capacidade de 12 para 20 espaços. |
+| axe | Machado recuperado | Ferramentas | 1 | 1.40 kg | Equipar na mão para cortar árvores e recuperar madeira. |
 
-Peso informativo; o limite operacional inicial é 12 espaços por pilhas na mochila e 24 nos recipientes. Validade, volume, durabilidade, variedades e ícones são expansões pendentes. O metal líquido é estoque da estação, não item transportável.
+Pesos informativos. Capacidade: 12 espaços padrão, 20 com mochila de expedição equipada, 24 por recipiente. Pilhas reais, organização, transferência, equipamentos referenciados e atalhos. Durabilidade, qualidade, validade e categorias adicionais serão integradas progressivamente.

@@ -6,6 +6,7 @@ Arte incorporada por reaproveitamento seletivo do Dead Harvest (revisão fixada 
 - [Kenney Car Kit 3.1](https://kenney.nl/assets/car-kit): sedan, chapa de sucata e textura; CC0.
 - [Quaternius](https://quaternius.com/): personagem Sam animado (Ultimate Platformer Pack, conforme licença do projeto anterior), modelos de sobrevivência (garrafa, madeira, machado). CC0 conforme arquivos de licença preservados.
 - 0.1.1: adições a partir da mesma revisão e licenças CC0 já arquivadas: Kenney Car Kit (`truck.glb`, `debris-bumper.glb`), Furniture Kit (`cardboardBoxClosed.glb`, `desk.glb`), Quaternius Survival (`Bandages.fbx`, `FirstAidKit.fbx`). Geometria dos galpões e rampas criada no projeto.
+- 0.2.0: modelo CC0 `Backpack.fbx` (Quaternius Survival) e oito ícones SVG do próprio Dead Harvest (axe, backpack, bandage, eat, medkit, metal, water, wood), do mesmo commit auditado. O Sam contém acessórios originais; todos são ocultados exceto o machado equipado.
 - Vegetação, terreno e geometria das estações: autoria/código do Dead Harvest autorizado para reaproveitamento.
 - Casa e barra de ferro: geometria própria da versão atual. Não são recursos de jogos proprietários.
 

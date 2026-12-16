@@ -1,22 +1,22 @@
-# Testes — 0.1.1 (16/12/2026)
+# Testes — 0.2.0 (16/12/2026)
 
-Ambiente: Godot 4.8 stable, Linux, headless. Suíte executa lógica, física e integração real das cenas; não é avaliação visual ou de FPS.
+Godot 4.8 stable, Linux headless; lógica, física, cenas e callbacks reais dos controles. Não equivale a avaliação visual ou de desempenho em dispositivo.
 
 | Verificação | Resultado |
 |---|---|
-| tests/run_tests.gd | 179 verificações aprovadas, 0 falhas |
-| Regressão 0.1.0: movimento, câmera, coleta, consumo, fundição, machado, natação, terreno, streaming, persistência, backup | Aprovada |
-| Seleção determinística dos cinco tipos adicionais de sítio e criação de seus recursos, camas e estação | Aprovada na semente de teste |
-| Travessia da rampa e acesso ao interior do depósito com física real; raycast para caixa | Aprovada |
-| Interface de armazenamento: retirar/guardar quantidades, rejeitar transferência inválida, esvaziar recipiente | Aprovada |
-| Soltura em superfície física, rejeição de posição ocupada, recuperação por raycast, conservação de itens | Aprovada |
-| Descarregar/recarregar setor e mundo com recipiente vazio e drops | Aprovados |
-| Curativo/kit: cura e redução/remoção de sangramento, consumo atômico | Aprovados |
-| Mapa: descoberta apenas em setor visitado, persistência, abertura/fechamento | Aprovados |
-| Migração dos formatos 1 e 2, rejeição de registros inválidos | Aprovadas |
-| Importação dos seis modelos adicionados, exportação PCK e boot fora da pasta do projeto | Aprovados |
-| GitHub Actions da 0.1.0 | Aprovada: https://github.com/SrTristeSad/Afterfall-Rebuild/actions/runs/49886997803 |
-| GitHub Actions da 0.1.1 | Conferir execução do commit publicado |
-| Windows, Android, FPS, avaliação visual, circulação de veículos, drag-and-drop e teste longitudinal | Não executados |
+| tests/run_tests.gd | 230 verificações, 0 falhas |
+| Regressão das versões 0.0.5–0.1.1 (exploração, indústria, sobrevivência, armazenamento, mapa, streaming, salvamento) | Aprovada |
+| Pilhas reais, divisão, fusão, troca, organização, transferência exata, overflow atômico | Aprovadas |
+| Recipientes: disposição mesmo sem mudança de total, vazio e drops persistentes | Aprovados |
+| Equipamento: expansão 12→20, retirada segura, proteção da mochila equipada, limpeza de mão sem item | Aprovados |
+| Recuperação da mochila na propriedade rural por raycast, grade de 20 espaços, ancoragem no torso | Aprovados |
+| Machado equipado e acessórios indevidos ocultos | Aprovados por estado das malhas |
+| Atalhos: atribuição, consumo em tempo de jogo, equipar ferramenta | Aprovados |
+| Drag-and-drop: payload/geração e callback entre slots e entre inventários; seleção de destino por toque | Aprovados por chamada dos controles reais; gesto físico não testado |
+| Save v4, layout exato, descarregamento, migração v1/v2/v3, validação de slots e equipamento | Aprovados |
+| Importação, exportação PCK e boot externo | Aprovados em execução final |
+| GitHub Actions 0.1.1 | Aprovada: https://github.com/SrTristeSad/Afterfall-Rebuild/actions/runs/49888568809 |
+| GitHub Actions 0.2.0 | Conferir execução do commit publicado |
+| Windows/Android, FPS, teste de aparência do equipamento e gestos em aparelho | Pendentes |
 
-Reproduzir com `godot --headless --path . --editor --import` e `godot --headless --path . -s tests/run_tests.gd`, ou `test.bat`. Suíte em pasta descartável. A auditoria do legado permanece em MIGRATION_REPORT.md.
+Reproduzir com `godot --headless --path . --editor --import` e `godot --headless --path . -s tests/run_tests.gd`, ou `test.bat`. Saves isolados. Catálogo gerado com `tools/export_catalog.gd`.

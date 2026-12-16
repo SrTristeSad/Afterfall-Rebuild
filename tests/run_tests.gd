@@ -1,5 +1,6 @@
 extends SceneTree
 const Inventory = preload("res://systems/inventory/inventory.gd")
+const Gear = preload("res://systems/inventory/equipment.gd")
 const Needs = preload("res://systems/survival/needs.gd")
 const Foundry = preload("res://systems/recycling/foundry.gd")
 const Terrain = preload("res://systems/world/terrain.gd")
@@ -64,6 +65,54 @@ func run() -> void:
 	verify(dest.change({"clean_water":-6}),"empty destination")
 	verify(inv.transfer_to(dest,"apple",2),"transfer accepts valid quantity")
 	verify(inv.amount("apple")==6 and dest.amount("apple")==2,"transfer conservation")
+	# Independent, physical stack slots; aggregate APIs remain atomic.
+	var slot_inv:=Inventory.new()
+	slot_inv.capacity=4
+	verify(slot_inv.change({"apple":8,"wood":4}),"slot inventory receives old aggregate transaction")
+	verify(slot_inv.slot(0).id=="apple" and slot_inv.slot(0).qty==8,"individual first stack")
+	verify(slot_inv.split(0,3),"split into free space")
+	verify(slot_inv.slots_used()==3 and slot_inv.slot(0).qty==5 and slot_inv.slot(2).qty==3,"split preserves exact quantities")
+	verify(slot_inv.move_slot(slot_inv,2,0,3) and slot_inv.slot(0).qty==8 and slot_inv.slot(2).is_empty(),"merge exact stack")
+	verify(slot_inv.move_slot(slot_inv,0,1,8) and slot_inv.slot(1).id=="apple" and slot_inv.slot(0).id=="wood","same-inventory swap")
+	verify(slot_inv.split(1,2) and slot_inv.move_slot(slot_inv,2,3,1),"move partial pile to empty slot")
+	var other_inv:=Inventory.new()
+	other_inv.capacity=2
+	other_inv.change({"apple":7})
+	var old_layout:=slot_inv.slots_snapshot()
+	verify(not slot_inv.move_slot(other_inv,1,0,6) and slot_inv.slots_snapshot()==old_layout and other_inv.amount("apple")==7,"cross merge overflow atomic")
+	verify(slot_inv.move_slot(other_inv,3,0,1) and other_inv.amount("apple")==8,"cross-stack drag merge")
+	verify(not slot_inv.move_slot(other_inv,0,0,4),"dissimilar cross inventory blocked")
+	verify(slot_inv.move_slot(other_inv,0,1,4) and other_inv.amount("wood")==4,"cross drag to empty slot")
+	var restored_slots:=Inventory.new()
+	restored_slots.capacity=4
+	verify(restored_slots.restore_slots(slot_inv.slots_snapshot()) and restored_slots.slots_snapshot()==slot_inv.slots_snapshot(),"slot restore preserves holes/order and split")
+	var bad_slots:=slot_inv.slots_snapshot()
+	bad_slots[0]={"id":"apple","qty":99}
+	verify(not restored_slots.restore_slots(bad_slots),"oversized slot rejected")
+	var prior_counts:=slot_inv.contents
+	slot_inv.organize()
+	verify(slot_inv.contents==prior_counts and slot_inv.slots_used()==1,"organize conserves and compacts piles")
+	var carrying:=Inventory.new()
+	var gear:=Gear.new()
+	carrying.change({"backpack":1,"axe":1})
+	verify(gear.equip(carrying,"backpack") and carrying.capacity==20,"equipped pack expands physical capacity")
+	verify(gear.equip(carrying,"axe") and gear.hand=="axe","hand equips owned axe")
+	verify(not gear.can_remove(carrying,"backpack",1),"equipped last pack protected")
+	verify(carrying.change({"wood":130,"apple":8}),"expanded pack accepts extra capacity")
+	verify(not gear.unequip(carrying,"backpack") and carrying.capacity==20 and gear.backpack=="backpack","cannot shrink below occupied slots")
+	verify(carrying.change({"wood":-130}) and gear.unequip(carrying,"backpack") and carrying.capacity==12,"safe shrink conserves remaining stock")
+	verify(gear.bind(carrying,"axe",2) and gear.quick[2]=="axe" and not gear.bind(carrying,"wood",0),"quickbar only binds owned actionable items")
+	carrying.change({"axe":-1})
+	gear.sync(carrying)
+	verify(gear.hand=="" and gear.quick[2]=="axe","removed hand clears, shortcut remains assigned")
+	var old_store:=RegionalStorage.new()
+	old_store.setup({})
+	var reordered:=old_store.register("case",{"wood":3,"apple":2})
+	verify(reordered.move_slot(reordered,0,1,3),"swap default storage stacks")
+	verify(old_store.changes().has("case") and old_store.slot_changes().has("case"),"layout-only storage change retained")
+	var restored_layout:=RegionalStorage.new()
+	restored_layout.setup({"containers":old_store.changes(),"container_slots":old_store.slot_changes()})
+	verify(restored_layout.register("case",{"wood":3,"apple":2}).slots_snapshot()==reordered.slots_snapshot(),"container slot layout persists even with unchanged totals")
 	var needs := Needs.new()
 	var hunger := needs.food
 	verify(needs.consume(inv,"apple"),"consume")
@@ -133,6 +182,11 @@ func run() -> void:
 	verify(world.stream.visited.size()==1,"streaming neighbors does not reveal unexplored map sectors")
 	verify(world.player.is_on_floor(),"player standing on terrain")
 	verify(world.player.model!=null and world.player.animation!=null,"real animated character imported")
+	var accessories_hidden:=true
+	for mesh in world.player.model.find_children("*","MeshInstance3D",true,false):
+		if mesh.name!="Sam" and mesh.visible:
+			accessories_hidden=false
+	verify(accessories_hidden,"unused imported character accessories hidden")
 	var start: Vector3=world.player.position
 	Input.action_press("move_forward")
 	await settle(45)
@@ -324,7 +378,7 @@ func run() -> void:
 	verify(world.region.coord==Vector2i(1,0) and world.region.door_open and not world.region.targets.has("casa_maca"),"door and loot restored after regional unload")
 	verify(world.save_world(false),"save from outside origin")
 	var regional := Save.read(world.seed_value)
-	verify(regional.format==3 and regional.regions.has("0,0") and regional.regions.has("1,0"),"regional format retains both changes")
+	verify(regional.format==4 and regional.regions.has("0,0") and regional.regions.has("1,0"),"regional format retains both changes")
 	verify(regional.position[0]>122.0,"global coordinates saved")
 	var invalid := regional.duplicate(true)
 	invalid.regions["5,0"]={"collected":[],"door_open":false}
@@ -340,7 +394,7 @@ func run() -> void:
 	legacy_file.store_string(JSON.stringify(legacy))
 	legacy_file.close()
 	var upgraded := Save.read_file(Save.path_for(world.seed_value)+".legacy",world.seed_value)
-	verify(upgraded.format==3 and upgraded.regions["0,0"].collected.has(first_tree_id) and upgraded.regions["0,0"].door_open,"v1 file migrates without losing collected tree or door")
+	verify(upgraded.format==4 and upgraded.regions["0,0"].collected.has(first_tree_id) and upgraded.regions["0,0"].door_open,"v1 file migrates without losing collected tree or door")
 	main.leave_world()
 	await settle()
 	main.enter_world(638412,regional)
@@ -402,6 +456,27 @@ func run() -> void:
 	var crate_inv: RefCounted=depot.storage.inventories["deposito_caixa"]
 	var initial_iron: int=crate_inv.amount("scrap_iron")
 	var carried_iron: int=world.inventory.amount("scrap_iron")
+	# Same exact-slot drag path used by mouse (and destination-selection flow).
+	var bag_empty: int=-1
+	var crate_iron: int=-1
+	for i in range(world.inventory.capacity):
+		if world.inventory.slot(i).is_empty():
+			bag_empty=i
+			break
+	for i in range(crate_inv.capacity):
+		if crate_inv.slot(i).get("id","")=="scrap_iron":
+			crate_iron=i
+			break
+	var depot_source: Button=world.hud.inventory_view.buttons.storage[crate_iron]
+	var bag_target: Button=world.hud.inventory_view.buttons.bag[bag_empty]
+	var drag: Dictionary=depot_source.drag_payload()
+	bag_target._drop_data(Vector2.ZERO,drag)
+	verify(world.inventory.slot(bag_empty).id=="scrap_iron" and crate_inv.amount("scrap_iron")==0,"cross-inventory UI drag moves precise pile")
+	# UI destination tap can move a chosen quantity, here the whole pile back.
+	var ui: VBoxContainer=world.hud.inventory_view
+	ui.move_pending={"side":"bag","index":bag_empty,"id":"scrap_iron","qty":initial_iron}
+	ui.select_slot("storage",crate_iron)
+	verify(crate_inv.amount("scrap_iron")==initial_iron and world.inventory.amount("scrap_iron")==carried_iron,"touch destination selection moves pile back")
 	world.hud.transfer_requested.emit("scrap_iron",2,false)
 	verify(crate_inv.amount("scrap_iron")==initial_iron-2 and world.inventory.amount("scrap_iron")==carried_iron+2,"UI withdraws precise quantity")
 	world.hud.transfer_requested.emit("scrap_iron",1,true)
@@ -471,7 +546,88 @@ func run() -> void:
 		version2.regions[key].erase("drops")
 	verify(Save.validate(version2,world.seed_value),"v2 save accepted")
 	var migrated:=Save.upgrade(version2)
-	verify(migrated.format==3 and migrated.regions["1,0"].collected.has("casa_maca") and migrated.regions["1,0"].containers.is_empty(),"v2 migration preserves visited regional state")
+	verify(migrated.format==4 and migrated.regions["1,0"].collected.has("casa_maca") and migrated.regions["1,0"].containers.is_empty(),"v2 migration preserves visited regional state")
+	# Backpack pickup at rural site via real ray, equipment and quickbar UI.
+	world.player.position=world.stream.ground_at(0,-Layout.SIZE+16)+Vector3.UP*0.15
+	world.player.velocity=Vector3.ZERO
+	await settle(12)
+	var rural_region: Node3D=world.region
+	verify(rural_region.targets.has("rural_mochila"),"rural expedition pack pickup generated")
+	var pack_node: Node3D=rural_region.targets["rural_mochila"]
+	await aim(world,"rural_mochila",pack_node.global_position+Vector3(0,0.04,-1.5))
+	verify(world.current_target==pack_node,"pack can be targeted")
+	world.interact()
+	await settle()
+	verify(world.inventory.amount("backpack")==1,"pack recovered as actual item")
+	var pack_slot: int=-1
+	var axe_slot: int=-1
+	var apple_slot: int=-1
+	for i in range(world.inventory.capacity):
+		var slot: Dictionary=world.inventory.slot(i)
+		match str(slot.get("id","")):
+			"backpack": pack_slot=i
+			"axe": axe_slot=i
+			"apple": apple_slot=i
+	world.toggle_inventory()
+	world.hud.inventory_command.emit("equip",{"side":"bag","index":pack_slot,"id":"backpack"})
+	verify(world.inventory.capacity==20 and world.equipment.backpack=="backpack","UI equips expansion pack")
+	verify(is_instance_valid(world.player.pack_visual),"worn pack has torso attachment")
+	verify(world.hud.inventory_view.buttons.bag.size()==20,"grid reflects expanded capacity")
+	world.hud.inventory_command.emit("unequip",{"side":"bag","index":axe_slot,"id":"axe"})
+	verify(world.equipment.hand=="" and not world.player.axe_visual.visible,"unequip hides built-in axe")
+	world.hud.inventory_command.emit("bind",{"side":"bag","index":axe_slot,"id":"axe","quick":0})
+	world.hud.inventory_command.emit("bind",{"side":"bag","index":apple_slot,"id":"apple","quick":1})
+	verify(world.equipment.quick[0]=="axe" and world.equipment.quick[1]=="apple","assign quickbar via inventory signal")
+	world.toggle_inventory()
+	world.use_quick(0)
+	verify(world.equipment.hand=="axe" and world.player.axe_visual.visible,"quickbar equips actual hand tool")
+	var apples_before: int=world.inventory.amount("apple")
+	world.use_quick(1)
+	verify(world.inventory.amount("apple")==apples_before-1 and world.player.active and world.hud.selected_panel.is_empty(),"quickbar consumes without pausing")
+	# UI drag payload and precise target slot; simulate the engine drop callback
+	# with the actual rendered slot controls (not just the data model).
+	world.toggle_inventory()
+	var src_index: int=-1
+	var dest_index: int=-1
+	for i in range(world.inventory.capacity):
+		var slot: Dictionary=world.inventory.slot(i)
+		if src_index==-1 and slot.get("id","")=="wood":
+			src_index=i
+		if slot.is_empty():
+			dest_index=i
+	var source_cell: Button=world.hud.inventory_view.buttons.bag[src_index]
+	var target_cell: Button=world.hud.inventory_view.buttons.bag[dest_index]
+	var amount_before: int=world.inventory.amount("wood")
+	var payload: Dictionary=source_cell.drag_payload()
+	verify(target_cell._can_drop_data(Vector2.ZERO,payload),"UI drag payload accepted by destination")
+	target_cell._drop_data(Vector2.ZERO,payload)
+	verify(world.inventory.slot(src_index).is_empty() and world.inventory.slot(dest_index).id=="wood" and world.inventory.amount("wood")==amount_before,"drag callback moves exact stack without duplication")
+	var stale_cell: Button=world.hud.inventory_view.buttons.bag[src_index]
+	verify(not stale_cell._can_drop_data(Vector2.ZERO,payload),"stale view generation rejected")
+	world.toggle_inventory()
+	verify(world.save_world(false),"save expanded backpack and slot positions")
+	var gear_save:=Save.read(world.seed_value)
+	verify(gear_save.equipment.backpack=="backpack" and gear_save.inventory_slots.size()==20,"save persists pack and 20 explicit slots")
+	var tamper:=gear_save.duplicate(true)
+	tamper.inventory_slots[dest_index].qty=999
+	verify(not Save.validate(tamper,world.seed_value),"bad slot rejected by save validator")
+	var ghost:=gear_save.duplicate(true)
+	ghost.equipment.hand="medkit"
+	verify(not Save.validate(ghost,world.seed_value),"ghost equipment rejected")
+	main.leave_world()
+	await settle()
+	main.enter_world(638412,gear_save)
+	await settle(10)
+	world=main.game
+	verify(world.inventory.capacity==20 and world.inventory.slot(dest_index).id=="wood" and world.equipment.hand=="axe","reload exact slots and equipment")
+	verify(world.equipment.quick[1]=="apple" and is_instance_valid(world.player.pack_visual),"quickbar and pack art persist after reload")
+	var v3:=regional.duplicate(true)
+	v3.format=3
+	v3.erase("equipment")
+	v3.erase("inventory_slots")
+	verify(Save.validate(v3,world.seed_value),"v3 counts-only save still valid")
+	var v4:=Save.upgrade(v3)
+	verify(v4.format==4 and v4.inventory_slots.size()==12 and v4.equipment.hand=="axe","v3 migration preserves axe and capacity")
 	main.queue_free()
 	await settle()
 	var test_dir := DirAccess.open(Save.directory)

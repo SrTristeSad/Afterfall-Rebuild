@@ -20,18 +20,20 @@ func advance(dt: float, exertion: bool) -> void:
 	wound_state.alive = hp > 0
 	hp = maxf(0, hp - Wounds.advance(wound_state, dt))
 
-func consume(inventory: RefCounted, id: String) -> bool:
-	if hp <= 0 or not Catalog.edible(id) or not inventory.change({id: -1}):
+func consume(inventory: RefCounted, id: String, slot_index: int = -1) -> bool:
+	if hp <= 0 or not Catalog.edible(id):
+		return false
+	if not (inventory.take_slot(slot_index,id,1) if slot_index>=0 else inventory.change({id:-1})):
 		return false
 	var item := Catalog.definition(id)
 	food = minf(100, food + float(item.food))
 	water = minf(100, water + float(item.water))
 	return true
 
-func treat(inventory: RefCounted,id: String) -> bool:
+func treat(inventory: RefCounted,id: String,slot_index: int = -1) -> bool:
 	if hp<=0 or not Catalog.medicine(id) or (hp>=100 and Wounds.severity(wound_state)==0):
 		return false
-	if not inventory.change({id:-1}):
+	if not (inventory.take_slot(slot_index,id,1) if slot_index>=0 else inventory.change({id:-1})):
 		return false
 	hp=minf(100,hp+float(Catalog.definition(id).heal))
 	Wounds.treat(wound_state,id)
