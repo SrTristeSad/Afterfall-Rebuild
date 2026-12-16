@@ -17,6 +17,8 @@ const Kitchen=preload("res://systems/food/kitchen.gd")
 const Audio=preload("res://systems/audio/world_audio.gd")
 const Clock=preload("res://systems/environment/day_cycle.gd")
 const Wounds = preload("res://systems/survival/wounds.gd")
+const Farm=preload("res://systems/agriculture/farm.gd")
+const Fish=preload("res://systems/ecosystem/fish_stock.gd")
 const Building=preload("res://systems/construction/build_layout.gd")
 const Placement=preload("res://systems/construction/build_placement.gd")
 var failures := 0
@@ -505,7 +507,7 @@ func run() -> void:
 	verify(world.region.coord==Vector2i(1,0) and world.region.door_open and not world.region.targets.has("casa_maca"),"door and loot restored after regional unload")
 	verify(world.save_world(false),"save from outside origin")
 	var regional := Save.read(world.seed_value)
-	verify(regional.format==7 and regional.regions.has("0,0") and regional.regions.has("1,0"),"regional format retains both changes")
+	verify(regional.format==8 and regional.regions.has("0,0") and regional.regions.has("1,0"),"regional format retains both changes")
 	verify(regional.position[0]>122.0,"global coordinates saved")
 	var invalid := regional.duplicate(true)
 	invalid.regions["5,0"]={"collected":[],"door_open":false}
@@ -521,7 +523,7 @@ func run() -> void:
 	legacy_file.store_string(JSON.stringify(legacy))
 	legacy_file.close()
 	var upgraded := Save.read_file(Save.path_for(world.seed_value)+".legacy",world.seed_value)
-	verify(upgraded.format==7 and upgraded.regions["0,0"].collected.has(first_tree_id) and upgraded.regions["0,0"].door_open,"v1 file migrates without losing collected tree or door")
+	verify(upgraded.format==8 and upgraded.regions["0,0"].collected.has(first_tree_id) and upgraded.regions["0,0"].door_open,"v1 file migrates without losing collected tree or door")
 	main.leave_world()
 	await settle()
 	main.enter_world(638412,regional)
@@ -673,7 +675,7 @@ func run() -> void:
 		version2.regions[key].erase("drops")
 	verify(Save.validate(version2,world.seed_value),"v2 save accepted")
 	var migrated:=Save.upgrade(version2)
-	verify(migrated.format==7 and migrated.regions["1,0"].collected.has("casa_maca") and migrated.regions["1,0"].containers.is_empty(),"v2 migration preserves visited regional state")
+	verify(migrated.format==8 and migrated.regions["1,0"].collected.has("casa_maca") and migrated.regions["1,0"].containers.is_empty(),"v2 migration preserves visited regional state")
 	# Backpack pickup at rural site via real ray, equipment and quickbar UI.
 	world.player.position=world.stream.ground_at(0,-Layout.SIZE+16)+Vector3.UP*0.15
 	world.player.velocity=Vector3.ZERO
@@ -754,7 +756,7 @@ func run() -> void:
 	v3.erase("inventory_slots")
 	verify(Save.validate(v3,world.seed_value),"v3 counts-only save still valid")
 	var v4:=Save.upgrade(v3)
-	verify(v4.format==7 and v4.inventory_slots.size()==12 and v4.equipment.hand=="axe","v3 migration preserves axe and capacity")
+	verify(v4.format==8 and v4.inventory_slots.size()==12 and v4.equipment.hand=="axe","v3 migration preserves axe and capacity")
 	var legacy_current:=gear_save.duplicate(true)
 	legacy_current.format=5
 	for key in ["oxygen","wetness","body_temperature","sleep_debt"]:
@@ -763,7 +765,7 @@ func run() -> void:
 	var canonical_current:=Inventory.new()
 	canonical_current.capacity=Gear.expected_capacity(gear_save.equipment)
 	canonical_current.restore_slots(gear_save.inventory_slots)
-	verify(Save.validate(legacy_current,world.seed_value) and migrated_current.format==7 and migrated_current.needs.oxygen==100.0 and migrated_current.inventory_slots==canonical_current.slots_snapshot(),"v5 migration preserves exact durable inventory, adds survival defaults")
+	verify(Save.validate(legacy_current,world.seed_value) and migrated_current.format==8 and migrated_current.needs.oxygen==100.0 and migrated_current.inventory_slots==canonical_current.slots_snapshot(),"v5 migration preserves exact durable inventory, adds survival defaults")
 	var legacy4:=gear_save.duplicate(true)
 	legacy4.format=4
 	legacy4.equipment.erase("torso")
@@ -854,6 +856,8 @@ func run() -> void:
 		sector.erase("buildings")
 	verify(Save.validate(v6,world.seed_value) and Save.upgrade(v6).kitchen==processing_save.kitchen,"v6 migration preserves active kitchen")
 	await test_construction(world,origin_region)
+	await test_farming(world,world.stream.regions[Vector2i.ZERO])
+	await test_wildlife(world,world.stream.regions[Vector2i.ZERO])
 	main.queue_free()
 	await settle(12)
 	var test_dir := DirAccess.open(Save.directory)
@@ -999,3 +1003,206 @@ func test_construction(world:Node3D,region:Node3D)->void:
 	verify(Save.write(world.seed_value,built),"construction saves to disk")
 	var readback:Dictionary=Save.read(world.seed_value)
 	verify(not readback.is_empty() and readback.regions["0,0"].buildings.keys().size()==built.regions["0,0"].buildings.size(),"construction round-trips through JSON save")
+
+func test_farming(world:Node3D,region:Node3D)->void:
+	var old:Dictionary=world.snapshot()
+	old.format=7
+	for sector in old.regions.values():
+		for field in ["plots","fish_cells","regrowth"]:
+			sector.erase(field)
+	verify(Save.validate(old,world.seed_value) and Save.upgrade(old).format==8,"v7 migration preserves built world")
+	var inv:=Inventory.new()
+	verify(inv.change({"seed_greens":2,"seed_carrot":1,"seed_tomato":1,"seed_apple":1,"raw_water":2,"compost":1}),"farm test supplies")
+	var row:=Farm.make(Vector2i.ZERO,0.3,0.0,0.72)
+	verify(Farm.plant(row,"greens",inv) and inv.amount("seed_greens")==1,"planting consumes one seed")
+	verify(not Farm.plant(row,"carrot",inv),"occupied plot rejects planting")
+	verify(Farm.water(row,inv) and inv.amount("raw_water")==1 and inv.amount("empty_bottle")==1,"watering returns bottle")
+	verify(Farm.compost(row,inv) and row.fertility==1.0,"compost restores soil")
+	Farm.advance(row,world.seed_value,120.0)
+	verify(row.progress>0.0 and row.progress<1.0,"growth uses virtual clock")
+	var copy:=row.duplicate(true)
+	Farm.advance(row,world.seed_value,600.0)
+	Farm.advance(copy,world.seed_value,300.0)
+	Farm.advance(copy,world.seed_value,600.0)
+	verify(row==copy,"unloaded catchup equals incremental growth")
+	row.progress=1.0
+	var full:=Inventory.new()
+	full.capacity=1
+	full.change({"wood":10})
+	verify(not Farm.harvest(row,full) and row.kind=="greens","full inventory preserves mature crop")
+	verify(Farm.harvest(row,inv) and inv.amount("lettuce")==3 and inv.amount("seed_greens")==3 and row.kind=="","harvest yields food and seeds, leaves plot")
+	verify(Farm.plant(row,"apple",inv),"tree seeds can be planted")
+	row.progress=0.999
+	row.moisture=1.0
+	Farm.advance(row,world.seed_value,630.0)
+	verify(row.tree and Farm.harvest(row,inv) and row.kind=="apple" and row.progress==0.4,"mature apple tree survives fruit harvest")
+	var stock:Dictionary={}
+	verify(Fish.catch_fish(stock,"0,0",0.0,inv) and Fish.catch_fish(stock,"0,0",1.0,inv) and Fish.catch_fish(stock,"0,0",2.0,inv),"finite fish caught from water cell")
+	verify(not Fish.catch_fish(stock,"0,0",3.0,inv) and Fish.available(stock,"0,0",720.0),"depleted water cell recovers after a day")
+	verify(not Fish.catch_fish(stock,"1,0",4.0,full) and not stock.has("1,0"),"full bag cannot deplete fish stock")
+	var kitchen:=Kitchen.new()
+	inv.change({"wood":1})
+	verify(kitchen.start_fish(inv) and kitchen.fish_pending==1,"fish cooking begins with fuel")
+	kitchen.step(12.0)
+	verify(kitchen.fish_ready==1 and not kitchen.collect_fish(full) and kitchen.fish_ready==1,"finished fish persists if bag full")
+	verify(kitchen.collect_fish(inv) and inv.amount("cooked_fish")==1,"collect cooked food")
+	var restored:=Kitchen.new()
+	verify(restored.restore(kitchen.snapshot()),"new kitchen data restores")
+
+	# Actual world preparation, crop interaction, ray and regional save.
+	world.inventory=Inventory.new()
+	world.equipment=Gear.new()
+	verify(world.inventory.change({"hoe":1,"seed_carrot":2,"raw_water":1,"rod":1,"wood":2}),"world farm equipment")
+	world.equipment.equip(world.inventory,"hoe")
+	world.sync_equipment()
+	world.player.position=region.ground_at(0,0)+Vector3.UP*0.2
+	world.player.velocity=Vector3.ZERO
+	await settle()
+	var cell:=Vector2i(999,999)
+	for z in range(-25,25):
+		for x in range(-25,25):
+			var candidate:=Vector2i(x,z)
+			if region.soil_candidate(candidate).reason.is_empty():
+				var at:Vector3=region.ground_at(x*Farm.CELL,z*Farm.CELL)
+				var bank:Vector3=region.ground_at(at.x,at.z+2.6)
+				if absf(at.y-bank.y)<0.25:
+					cell=candidate
+					break
+		if cell.x!=999:
+			break
+	verify(cell.x!=999,"found dry real-world soil")
+	if cell.x==999:
+		return
+	var point:Vector3=region.ground_at(cell.x*Farm.CELL,cell.y*Farm.CELL)
+	var foot:Vector3=region.ground_at(point.x,point.z+2.6)
+	world.player.position=foot+Vector3.UP*0.08
+	world.player.velocity=Vector3.ZERO
+	var delta:Vector3=point-(world.player.position+Vector3.UP*1.6)
+	world.player.rotation.y=atan2(-delta.x,-delta.z)
+	world.player.pitch=atan2(delta.y,Vector2(delta.x,delta.z).length())
+	world.player.view.rotation.x=world.player.pitch
+	await settle()
+	verify(world.prepare_soil(),"prepare real soil with equipped hoe and surface ray")
+	var plot_id:=Farm.id(cell)
+	if not region.plots.has(plot_id):
+		return
+	verify(world.inventory.slot(world.inventory.best_usable_slot("hoe")).condition==96,"hoe wears during cultivation")
+	await aim(world,plot_id,foot+Vector3.UP*0.08)
+	verify(world.current_target==region.plot_nodes[plot_id],"plot selectable by actual interaction ray")
+	world.interact()
+	verify(world.hud.selected_panel=="farm","cultivation panel opens")
+	world.hud.farm_action.emit("plant:carrot")
+	verify(region.plots[plot_id].kind=="carrot" and world.inventory.amount("seed_carrot")==1,"UI callback plants")
+	world.hud.farm_action.emit("water")
+	verify(world.inventory.amount("empty_bottle")==1,"irrigation through UI returns bottle")
+	world.toggle_pause()
+	region.plots[plot_id].progress=1.0
+	region.plot_nodes[plot_id].refresh()
+	await aim(world,plot_id,foot+Vector3.UP*0.08)
+	world.interact()
+	world.hud.farm_action.emit("harvest")
+	verify(world.inventory.amount("carrot")==3 and region.plots[plot_id].kind=="","UI harvest produces real food")
+	world.toggle_pause()
+	var snapshot:Dictionary=world.snapshot()
+	verify(Save.validate(snapshot,world.seed_value) and snapshot.regions["0,0"].plots.has(plot_id),"farm included in validated save")
+	var corrupt:=snapshot.duplicate(true)
+	corrupt.regions["0,0"].plots[plot_id].moisture=-1
+	verify(not Save.validate(corrupt,world.seed_value),"malformed crop rejected")
+	world.stream.unload_region(Vector2i.ZERO)
+	world.stream.load_region(Vector2i.ZERO)
+	await settle()
+	var loaded:Node3D=world.stream.regions[Vector2i.ZERO]
+	verify(loaded.plots.has(plot_id) and loaded.plots[plot_id]==snapshot.regions["0,0"].plots[plot_id],"cultivation survives unload and reload")
+
+func test_wildlife(world:Node3D,region:Node3D)->void:
+	# Actual fishing on a shore found using the real terrain profile.
+	world.inventory=Inventory.new()
+	world.equipment=Gear.new()
+	verify(world.inventory.change({"rod":1,"axe":1,"wood":2}),"wildlife tools available")
+	world.equipment.equip(world.inventory,"rod")
+	world.sync_equipment()
+	var bank:=Vector3.INF
+	var water:=Vector3.INF
+	for z in range(-100,101,2):
+		for x in range(-100,101,2):
+			var at:Vector3=region.ground_at(x,z)
+			if at.y<Terrain.WATER_Y+0.025 or at.y>Terrain.WATER_Y+1.6 or region.road_near(Vector2(x,z),4.0):
+				continue
+			for dir in [Vector2(1,0),Vector2(-1,0),Vector2(0,1),Vector2(0,-1)]:
+				for distance in [4.0,5.0,6.0,7.0,8.0]:
+					var p:Vector2=Vector2(x,z)+dir*distance
+					if world.stream.profile.water_depth(p.x,p.y)>0.43:
+						bank=at
+						water=Vector3(p.x,Terrain.WATER_Y,p.y)
+						break
+				if water.is_finite():
+					break
+			if water.is_finite():
+				break
+		if water.is_finite():
+			break
+	verify(bank.is_finite(),"locate dry bank and open water")
+	if bank.is_finite():
+		world.player.position=bank+Vector3.UP*0.08
+		world.player.velocity=Vector3.ZERO
+		var delta:Vector3=water-(world.player.position+Vector3.UP*1.6)
+		world.player.rotation.y=atan2(-delta.x,-delta.z)
+		world.player.pitch=atan2(delta.y,Vector2(delta.x,delta.z).length())
+		world.player.view.rotation.x=world.player.pitch
+		await settle()
+		verify(world.fish_point().is_finite(),"physical fishing ray intersects open water")
+		verify(world.start_fishing() and world.fish_at.is_finite() and is_instance_valid(world.fish_marker),"cast from real shoreline creates bobber")
+		verify(not world.finish_fishing(),"catch unavailable before bite")
+		world.step_fishing(8.0)
+		verify(world.finish_fishing() and world.inventory.amount("raw_fish")==1,"catch transfers fish, wears rod and consumes stock")
+		verify(world.inventory.slot(world.inventory.best_usable_slot("rod")).condition==96,"fishing wears rod")
+		verify(region.fish_cells.size()==1,"fishing stock pressure saved in region")
+	# Hunting and meat. Actor stays when inventory cannot take output.
+	verify(is_instance_valid(region.deer),"deer spawns in origin")
+	if is_instance_valid(region.deer):
+		var deer:CharacterBody3D=region.deer
+		verify(deer.animation!=null and deer.animation.get_animation_list().size()>=5,"five animated deer clips imported")
+		world.equipment.equip(world.inventory,"axe")
+		world.sync_equipment()
+		await aim(world,"deer_0",deer.global_position+Vector3(0,0.04,1.8))
+		world.attack_cooldown=0
+		verify(world.attack_target() and deer.hp==0,"actual aimed axe hunt produces carcass")
+		var saved:Dictionary=world.snapshot()
+		verify(Save.validate(saved,world.seed_value) and saved.regions["0,0"].animal.hp==0,"carcass state valid in save")
+		var full:=Inventory.new()
+		full.capacity=1
+		full.change({"wood":10})
+		verify(not region.harvest_deer(full,world.elapsed) and is_instance_valid(region.deer),"full bag cannot remove carcass")
+		verify(region.harvest_deer(world.inventory,world.elapsed) and world.inventory.amount("raw_meat")==2 and region.animal_wait>world.elapsed,"meat recovered and reproduction cooldown starts")
+		var stove:=Kitchen.new()
+		verify(stove.start_meat(world.inventory),"meat cooks in field kitchen")
+		stove.step(12.0)
+		verify(stove.collect_meat(world.inventory) and world.inventory.amount("cooked_meat")==1,"cooked meat supplied")
+	# Real natural tree reproduction after harvesting; nearby soil fertility drops.
+	var tree_id:=""
+	for id in region.targets:
+		if id.begins_with("tree_"):
+			tree_id=id
+			break
+	verify(tree_id!="","tree for regeneration available")
+	if tree_id!="":
+		var tree_pos:Vector3=region.targets[tree_id].position
+		var cell:=Farm.cell_at(tree_pos)
+		var before:float=region.soil_fertility(cell)
+		region.note_tree_cut(tree_id,world.elapsed)
+		region.mark_collected(tree_id)
+		await settle()
+		verify(region.regrowth.has(tree_id) and region.soil_fertility(cell)<before,"deforestation lowers local soil fertility")
+		var snapshot:Dictionary=world.snapshot()
+		verify(Save.validate(snapshot,world.seed_value),"deforestation and fish pressure serialize")
+		world.player.position=region.ground_at(0,9)+Vector3.UP*0.15
+		world.player.velocity=Vector3.ZERO
+		await settle()
+		world.elapsed=maxf(world.elapsed,float(region.regrowth[tree_id].ready)+1.0)
+		world.stream.step_ecology(world.elapsed)
+		await settle()
+		verify(region.targets.has(tree_id) and not region.collected.has(tree_id) and not region.regrowth.has(tree_id),"natural tree regenerates after virtual days")
+		verify(region.soil_fertility(cell)>=before,"regeneration recovers local fertility")
+		verify(is_instance_valid(region.deer),"deer population returns after game-clock cooldown")
+		verify(region.fish_cells.is_empty(),"fish pressure expires after game-clock cooldown")
+		verify(Save.validate(world.snapshot(),world.seed_value),"recovered environment save consistent")

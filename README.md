@@ -1,4 +1,4 @@
-# Afterfall: Rebuild — 0.4.0
+# Afterfall: Rebuild — 0.5.0
 
 Sobrevivência sandbox pós-apocalíptica 3D, single-player e offline. Projeto autoral de SrTristeSad, construído em Godot 4/GDScript. **Marco pré-alfa**: mundo regional explorável e cadeia inicial de reaproveitamento, não o Alfa 1.
 
@@ -44,6 +44,9 @@ Sobrevivência sandbox pós-apocalíptica 3D, single-player e offline. Projeto a
 - Use a cama para descansar e avançar duas horas do jogo; ameaças próximas impedem descanso. Ajuste volumes ambiente/efeitos no menu de pausa.
 - Construa uma base: B → fundação; mire em terreno seco e livre, F confirma. Estenda pisos vizinhos, gire paredes, portas, janelas e telhados com R. Duas paredes estruturais sustentam cada telhado, que protege da chuva.
 - Monte baú, cama e bancada sobre pisos; utilize-os com F. H permite manutenção e desmontagem com recuperação parcial de materiais. Móveis vazios podem ser reposicionados. Consulte [CONSTRUCTION.md](CONSTRUCTION.md).
+- Recupere sementes nas propriedades rurais. Fabrique enxada na bancada (1 madeira + 1 barra), equipe, mire em solo seco e use F. Abra o canteiro com F para plantar, irrigar, adubar e colher alimentos e novas sementes. Macieiras continuam produzindo após colher.
+- Fabrique vara de pesca (2 madeira + 1 tecido), equipe e mire em água profunda próxima da margem. F lança a linha, espere 8 segundos, F recolhe; mover-se ou desequipar cancela. O trecho reconstitui seu estoque após um dia do jogo.
+- Cervos animados habitam setores selecionados. Aproxime-se agachado para caçar; recupere carne da carcaça com F e prepare na cozinha juntamente com peixe ou água. Corte excessivo de árvores retarda a recuperação e reduz fertilidade local.
 - Use o mapa (M) para consultar setores já visitados; não revela automaticamente os vizinhos carregados.
 - Solte itens em piso seco a partir da mochila; mire e use F para recuperá-los.
 - Salve, feche e carregue o mundo: recursos recolhidos, árvores cortadas, porta, necessidades e produção persistem.

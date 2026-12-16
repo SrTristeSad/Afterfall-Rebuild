@@ -122,6 +122,9 @@ static func build(region: Node3D, plan: Dictionary) -> void:
 		"rural":
 			stash(region,site,"rural_despensa",Vector3(-3.4,0.12,2.3),{"apple":4,"clean_water":4,"canned_food":2,"cloth":4})
 			stash(region,site,"rural_lenha",Vector3(3.4,0.12,1.9),{"wood":8})
+			region.pickup("rural_sementes_alface","seed_greens",3,Vector3(-3.4,1.08,-1.5),0.25,site)
+			region.pickup("rural_sementes_cenoura","seed_carrot",3,Vector3(-2.9,1.08,-1.5),0.25,site)
+			region.pickup("rural_sementes_tomate","seed_tomato",3,Vector3(-3.4,1.08,-1.15),0.25,site)
 			var bed: Node3D=region.add_prop(site,"res://assets/furniture/bedSingle.glb",Vector3(3.4,0.12,-1.5),0.68)
 			region.register_target(bed,"rural_cama","Cama da propriedade","rest")
 			region.pickup("rural_mochila","backpack",1,Vector3(0.95,0.12,2.7),0.45,site)

@@ -14,7 +14,21 @@ const ITEMS := {
 	"backpack": {"name":"Mochila de expedição","category":"Equipamentos","stack":1,"weight":1.2,"model":"res://assets/survival/Backpack.fbx","equip":"backpack","icon":"backpack","use":"Equipar para aumentar a capacidade de 12 para 20 espaços."},
 	"axe": {"icon":"axe","equip":"hand","name": "Machado recuperado", "category": "Ferramentas", "stack": 1, "durability":100, "weight": 1.4, "model": "res://assets/survival/Axe.fbx", "use": "Cortar árvores e recuperar madeira. Desgasta com o uso e pode ser reparado."},
 	"cloth": {"icon":"cloth","name":"Tecido recuperado","category":"Materiais recuperados","stack":12,"weight":0.15,"model":"res://assets/items/cloth.tscn","use":"Fabricar curativos, proteção, cama e realizar reparos."},
-	"vest": {"icon":"vest","name":"Colete improvisado","category":"Equipamentos","stack":1,"weight":2.5,"durability":100,"protection":0.25,"model":"res://assets/items/vest.tscn","equip":"torso","use":"Reduz dano de contato e desgaste progressivo até precisar de reparo."}
+	"vest": {"icon":"vest","name":"Colete improvisado","category":"Equipamentos","stack":1,"weight":2.5,"durability":100,"protection":0.25,"model":"res://assets/items/vest.tscn","equip":"torso","use":"Reduz dano de contato e desgaste progressivo até precisar de reparo."},
+	"seed_greens":{"name":"Sementes de alface","category":"Sementes","model":"res://assets/farm/seeds.tscn","stack":20,"weight":0.02,"use":"Plantar em solo preparado.","icon":"seed"},
+	"seed_carrot":{"name":"Sementes de cenoura","category":"Sementes","model":"res://assets/farm/seeds.tscn","stack":20,"weight":0.02,"use":"Plantar em solo preparado.","icon":"seed"},
+	"seed_tomato":{"name":"Sementes de tomate","category":"Sementes","model":"res://assets/farm/seeds.tscn","stack":20,"weight":0.02,"use":"Plantar em solo preparado.","icon":"seed"},
+	"seed_apple":{"name":"Sementes de macieira","category":"Sementes","model":"res://assets/farm/seeds.tscn","stack":20,"weight":0.02,"use":"Plantar macieira em solo preparado.","icon":"seed"},
+	"compost":{"name":"Composto orgânico","category":"Agricultura","model":"res://assets/farm/compost.tscn","stack":8,"weight":0.3,"use":"Recuperar fertilidade do solo.","icon":"seed"},
+	"lettuce":{"name":"Alface","category":"Alimentos","model":"res://assets/farm/lettuce.tscn","stack":10,"weight":0.15,"use":"Consumir ou transformar em composto.","icon":"eat","food":10.0,"water":5.0},
+	"carrot":{"name":"Cenoura","category":"Alimentos","model":"res://assets/farm/carrot.tscn","stack":10,"weight":0.2,"use":"Consumir ou transformar em composto.","icon":"eat","food":16.0,"water":3.0},
+	"tomato":{"name":"Tomate","category":"Alimentos","model":"res://assets/farm/tomato.tscn","stack":10,"weight":0.17,"use":"Consumir ou transformar em composto.","icon":"eat","food":12.0,"water":8.0},
+	"hoe":{"name":"Enxada improvisada","category":"Ferramentas","model":"res://assets/farm/hoe.tscn","stack":1,"weight":1.3,"use":"Equipar para preparar solo seco com F.","icon":"axe","equip":"hand","durability":100},
+	"rod":{"name":"Vara de pesca improvisada","category":"Ferramentas","model":"res://assets/farm/rod.tscn","stack":1,"weight":0.5,"use":"Equipar e mirar água da margem; F para pescar.","icon":"rod","equip":"hand","durability":100},
+	"raw_fish":{"name":"Peixe cru","category":"Alimentos","model":"res://assets/fish/ArmoredCatfish.glb","stack":5,"weight":0.45,"use":"Preparar na cozinha de campo antes de consumir.","icon":"eat"},
+	"cooked_fish":{"name":"Peixe preparado","category":"Alimentos","model":"res://assets/farm/cooked_fish.tscn","stack":6,"weight":0.35,"use":"Consumir para recuperar fome.","icon":"eat","food":36.0,"water":0.0},
+	"raw_meat":{"icon":"eat","name":"Carne crua","category":"Alimentos","stack":6,"weight":0.6,"model":"res://assets/farm/raw_meat.tscn","use":"Preparar na cozinha de campo."},
+	"cooked_meat":{"icon":"eat","name":"Carne preparada","category":"Alimentos","stack":6,"weight":0.5,"model":"res://assets/farm/cooked_meat.tscn","use":"Consumir para recuperar fome.","food":38.0,"water":0.0}
 }
 
 static func has(id: String) -> bool:

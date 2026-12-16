@@ -1,0 +1,30 @@
+[gd_scene load_steps=5 format=3]
+
+[sub_resource type="StandardMaterial3D" id="M0"]
+albedo_color = Color(0.75, 0.45, 0.26, 1)
+roughness = 0.87
+
+[sub_resource type="SphereMesh" id="B0"]
+material = SubResource("M0")
+radius = 0.12
+height = 0.09
+radial_segments = 8
+rings = 4
+
+[sub_resource type="StandardMaterial3D" id="M1"]
+albedo_color = Color(0.30, 0.16, 0.09, 1)
+roughness = 0.87
+
+[sub_resource type="BoxMesh" id="B1"]
+material = SubResource("M1")
+size = Vector3(0.14, 0.022, 0.05)
+
+[node name="cooked_fish" type="Node3D"]
+
+[node name="Part0" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.045, 0)
+mesh = SubResource("B0")
+
+[node name="Part1" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.097, 0)
+mesh = SubResource("B1")

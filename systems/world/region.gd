@@ -12,6 +12,11 @@ const Zombie=preload("res://actors/threats/zombie.gd")
 const Build=preload("res://systems/construction/build_layout.gd")
 const Piece=preload("res://systems/construction/build_piece.gd")
 const Placement=preload("res://systems/construction/build_placement.gd")
+const Deer=preload("res://actors/wildlife/deer.gd")
+const Farm=preload("res://systems/agriculture/farm.gd")
+const Plot=preload("res://systems/agriculture/plot.gd")
+const CropArt=preload("res://systems/agriculture/crop_visuals.gd")
+const Fish=preload("res://systems/ecosystem/fish_stock.gd")
 const Furniture = preload("res://systems/world/furniture_art.gd")
 
 var terrain := Terrain.new()
@@ -32,6 +37,16 @@ var tree_instances: Dictionary = {}
 var threat: CharacterBody3D
 var buildings:Dictionary={}
 var build_nodes:Dictionary={}
+var farm_art:RefCounted=CropArt.new()
+var plots:Dictionary={}
+var plot_nodes:Dictionary={}
+var fish_cells:Dictionary={}
+var regrowth:Dictionary={}
+var ecology_tick:float=-1.0
+var world_seed_value:int
+var deer:CharacterBody3D
+var animal_wait:float=0.0
+const ANIMAL_SECTORS:=[Vector2i.ZERO,Vector2i(-1,0),Vector2i(1,-1),Vector2i(-2,-1),Vector2i(2,2),Vector2i(0,2)]
 
 func material(color: Color) -> StandardMaterial3D:
 	var key := color.to_html()
@@ -65,6 +80,7 @@ func collider(parent: Node3D, pos: Vector3, size: Vector3) -> void:
 	parent.add_child(c)
 
 func setup(world_seed: int, region_coord: Vector2i, profile: RefCounted, state: Dictionary) -> void:
+	world_seed_value=world_seed
 	coord = region_coord
 	seed_value = Layout.region_seed(world_seed,coord)
 	description = profile.descriptions[coord]
@@ -95,6 +111,15 @@ func setup(world_seed: int, region_coord: Vector2i, profile: RefCounted, state: 
 	buildings=state.get("buildings",{}).duplicate(true)
 	for id in buildings:
 		spawn_build(id)
+	plots=state.get("plots",{}).duplicate(true)
+	fish_cells=state.get("fish_cells",{}).duplicate(true)
+	regrowth=state.get("regrowth",{}).duplicate(true)
+	for id in plots:
+		spawn_plot(id)
+	var animal:Dictionary=state.get("animal",{})
+	animal_wait=float(animal.get("wait",0.0))
+	if coord in ANIMAL_SECTORS and animal_wait==0.0:
+		spawn_deer(animal)
 
 func make_boundary() -> void:
 	if absi(coord.x) == Layout.RADIUS:
@@ -490,11 +515,16 @@ func register_storage(id: String,node: Node3D,title: String,initial: Dictionary)
 func state_snapshot() -> Dictionary:
 	var containers := storage.changes()
 	var container_slots := storage.slot_changes()
-	if collected.is_empty() and not door_open and containers.is_empty() and storage.drops.is_empty() and buildings.is_empty() and (not is_instance_valid(threat) or not threat.dirty):
+	if collected.is_empty() and not door_open and containers.is_empty() and storage.drops.is_empty() and buildings.is_empty() and plots.is_empty() and fish_cells.is_empty() and regrowth.is_empty() and animal_wait==0.0 and (not is_instance_valid(deer) or not deer.dirtied) and (not is_instance_valid(threat) or not threat.dirty):
 		return {}
-	var snapshot:={"collected":collected.duplicate(),"door_open":door_open,"containers":containers,"container_slots":container_slots,"drops":storage.drops.duplicate(true),"buildings":buildings.duplicate(true)}
+	var snapshot:={"collected":collected.duplicate(),"door_open":door_open,"containers":containers,"container_slots":container_slots,"drops":storage.drops.duplicate(true),"buildings":buildings.duplicate(true),"plots":plots.duplicate(true),"fish_cells":fish_cells.duplicate(true),"regrowth":regrowth.duplicate(true)}
 	if is_instance_valid(threat) and threat.dirty:
 		snapshot.threat=threat.snapshot()
+	if animal_wait>0.0:
+		snapshot.animal={"wait":animal_wait}
+	elif is_instance_valid(deer) and deer.dirtied:
+		var at:Vector3=deer.position
+		snapshot.animal={"wait":0.0,"hp":deer.hp,"position":[at.x,at.y,at.z]}
 	return snapshot
 
 func spawn_drop(id: String) -> void:
@@ -533,7 +563,7 @@ func mark_collected(id: String) -> void:
 		multi.set_instance_transform(data[1], Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.001), Vector3(0,-100,0)))
 		tree_instances.erase(id)
 		node.queue_free()
-	elif node is Area3D:
+	elif node is Area3D or id.begins_with("tree_"):
 		node.queue_free()
 
 func toggle_door() -> void:
@@ -670,4 +700,159 @@ func move_build(id:String,row:Dictionary)->bool:
 	erase_build(id)
 	buildings[new_id]=trial.row
 	spawn_build(new_id)
+	return true
+
+func spawn_plot(id:String)->void:
+	var row:Dictionary=plots[id]
+	var node:=Plot.new()
+	node.configure(row,farm_art,vegetation)
+	add_child(node)
+	var cell:=Farm.cell_of(row)
+	node.position=Vector3(cell.x*Farm.CELL,float(row.y),cell.y*Farm.CELL)
+	plot_nodes[id]=node
+	register_target(node,id,"Solo preparado","farm")
+	node.refresh()
+
+func soil_candidate(cell:Vector2i)->Dictionary:
+	var point:=Vector2(cell.x*Farm.CELL,cell.y*Farm.CELL)
+	if absi(cell.x)>Farm.LIMIT or absi(cell.y)>Farm.LIMIT or plots.size()>=Farm.MAX_PLOTS or plots.has(Farm.id(cell)):
+		return {"reason":"Solo ocupado ou limite do setor."}
+	if road_near(point,3.0) or site_near(point,2.0) or Sites.near(extra_site,point,2.0):
+		return {"reason":"Prepare o solo fora de estradas e edificações."}
+	var lo:=INF
+	var hi:=-INF
+	for x in [-0.7,0.0,0.7]:
+		for z in [-0.7,0.0,0.7]:
+			var y:float=ground_at(point.x+x,point.y+z).y
+			lo=minf(lo,y)
+			hi=maxf(hi,y)
+	if lo<Terrain.WATER_Y+0.12 or hi-lo>0.23:
+		return {"reason":"Solo seco e pouco inclinado necessário."}
+	var shape:=BoxShape3D.new()
+	shape.size=Vector3(1.45,2.0,1.45)
+	var query:=PhysicsShapeQueryParameters3D.new()
+	query.shape=shape
+	query.transform=Transform3D(Basis.IDENTITY,to_global(Vector3(point.x,hi+1.03,point.y)))
+	query.collision_mask=7
+	query.collide_with_areas=true
+	if not get_world_3d().direct_space_state.intersect_shape(query,1).is_empty():
+		return {"reason":"Espaço ocupado."}
+	return {"reason":"","y":hi+0.01}
+
+func prepare_soil(cell:Vector2i,inv:RefCounted,elapsed:float)->bool:
+	var trial:=soil_candidate(cell)
+	var slot:int=inv.best_usable_slot("hoe")
+	if not trial.reason.is_empty() or slot<0:
+		return false
+	var id:=Farm.id(cell)
+	plots[id]=Farm.make(cell,trial.y,elapsed,soil_fertility(cell))
+	inv.wear(slot,4)
+	spawn_plot(id)
+	return true
+
+func soil_fertility(cell:Vector2i)->float:
+	var pressure:=0
+	for row in regrowth.values():
+		var at:=Vector2(float(row.x),float(row.z))
+		if at.distance_to(Vector2(cell.x*Farm.CELL,cell.y*Farm.CELL))<20.0:
+			pressure+=1
+	for row in plots.values():
+		if row.tree and Farm.cell_of(row).distance_to(cell)<10.0:
+			pressure-=1
+	return clampf(0.72-float(pressure)*0.09,0.25,0.9)
+
+func remove_empty_plot(id:String)->bool:
+	if not plots.has(id) or plots[id].kind!="":
+		return false
+	var node:Node3D=plot_nodes[id]
+	plot_nodes.erase(id)
+	targets.erase(id)
+	plots.erase(id)
+	remove_child(node)
+	node.queue_free()
+	return true
+
+func note_tree_cut(id:String,elapsed:float)->void:
+	if not id.begins_with("tree_") or not targets.has(id):
+		return
+	var at:Vector3=targets[id].position
+	# Several days; heavily cleared local cells recover more slowly.
+	var density:=0
+	for row in regrowth.values():
+		if Vector2(float(row.x),float(row.z)).distance_to(Vector2(at.x,at.z))<20.0:
+			density+=1
+	regrowth[id]={"x":at.x,"z":at.z,"ready":elapsed+2160.0+float(density)*720.0}
+
+func step_ecology(elapsed:float)->void:
+	if elapsed<ecology_tick:
+		ecology_tick=-1.0
+	if elapsed-ecology_tick<1.0 and ecology_tick>=0.0:
+		return
+	ecology_tick=elapsed
+	for id in plots:
+		var row:Dictionary=plots[id]
+		Farm.advance(row,world_seed_value,elapsed)
+		plot_nodes[id].refresh()
+	Fish.prune(fish_cells,elapsed)
+	if animal_wait>0 and elapsed>=animal_wait and regrowth.size()<20:
+		animal_wait=0.0
+		spawn_deer({})
+	# The original tree cell is reclaimed only when nearby space is not occupied.
+	for id in regrowth.keys():
+		var row:Dictionary=regrowth[id]
+		if elapsed<float(row.ready):
+			continue
+		var at:=ground_at(float(row.x),float(row.z))
+		var shape:=BoxShape3D.new()
+		shape.size=Vector3(1.2,4.0,1.2)
+		var query:=PhysicsShapeQueryParameters3D.new()
+		query.shape=shape
+		query.transform=Transform3D(Basis.IDENTITY,to_global(at+Vector3.UP*2.06))
+		query.collision_mask=7
+		query.collide_with_areas=true
+		if not get_world_3d().direct_space_state.intersect_shape(query,1).is_empty():
+			continue
+		var trunk:=StaticBody3D.new()
+		add_child(trunk)
+		trunk.position=at
+		var mesh:=MeshInstance3D.new()
+		mesh.mesh=vegetation.tree(false,1)
+		mesh.material_override=vegetation.wind_material()
+		mesh.scale=Vector3.ONE*4.0
+		trunk.add_child(mesh)
+		collider(trunk,Vector3(0,1.12,0),Vector3(0.36,2.24,0.36))
+		register_target(trunk,id,"Árvore regenerada • cortar com machado","harvest_tree",{"wood":4})
+		collected.erase(id)
+		regrowth.erase(id)
+
+func spawn_deer(saved:Dictionary)->void:
+	if is_instance_valid(deer) or coord not in ANIMAL_SECTORS:
+		return
+	var at:=Vector3.INF
+	for p in [Vector2(-36,-68),Vector2(36,-68),Vector2(-62,52),Vector2(62,52),Vector2(-80,-55),Vector2(80,-55)]:
+		if terrain.dry_area(p,2.0) and not site_near(p,12.0) and not road_near(p,5.0) and not Sites.near(extra_site,p,10.0):
+			at=ground_at(p.x,p.y)
+			break
+	if not at.is_finite():
+		return
+	deer=Deer.new()
+	add_child(deer)
+	deer.position=at
+	deer.home=deer.global_position
+	if saved.has("hp"):
+		deer.hp=int(saved.hp)
+		deer.position=Vector3(float(saved.position[0]),float(saved.position[1]),float(saved.position[2]))
+		deer.dirtied=true
+		if deer.hp==0:
+			deer.mode="dead"
+			deer.play("Death")
+	register_target(deer,"deer_0","Cervo · aproximar-se agachado" if deer.hp>0 else "Carcaça de cervo · recuperar carne","wildlife")
+func harvest_deer(inv:RefCounted,elapsed:float)->bool:
+	if not is_instance_valid(deer) or deer.hp>0 or not inv.change({"raw_meat":2}):
+		return false
+	targets.erase("deer_0")
+	deer.remove_meta("target_id")
+	deer.queue_free()
+	deer=null
+	animal_wait=elapsed+2160.0
 	return true

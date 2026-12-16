@@ -5,3 +5,5 @@ Renderer Compatibility, sem servidor e com modelos low-poly. Janela regional 3 �
 Construção usa uma cena física por peça, com tábuas agrupadas por material e pivô (malhas estáticas agrupadas por peça), uma única prévia sem colisão e limite inicial de 160 peças por setor. Ainda falta perfil específico de grandes bases.
 
 A criação de cada região é síncrona; ainda pode causar picos de quadro. Falta medir tempo de geração, memória, FPS em hardware e avaliar alocação gradual mais fina/LOD. Metas continuam 60 FPS no PC de referência e 30 FPS no Doogee N20 Pro; headless confirma lógica e física, não as metas gráficas.
+
+Cultivo e pesca usam dados regionais limitados (96 canteiros, 128 células de pesca) e malhas de cultivo compartilhadas por estágio. Evolução é discreta em passos de 30 s, revisão por setor a cada segundo, catchup histórico limitado a 480 passos. Um cervo ativo em cada um de seis setores específicos, IA atualizada apenas no setor focal e dentro de 55 m. GLB do cervo compactado para aproximadamente 628 KiB.

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0 — 16/12/2026
+- Enxada e vara fabricáveis/reparáveis, 14 novos itens, sementes nas propriedades rurais, composto e recuperação de sementes de maçã.
+- Solo cultivável, alface/cenoura/tomate em quatro estágios, macieira perene, irrigação com retorno de garrafa, adubação, colheita atômica; umidade, temperatura, luminosidade e fertilidade alteram crescimento.
+- Pesca de margem com mira, boia, 8 s de espera, retirada e desgaste de vara; estoque finito por trecho, recuperação pelo relógio.
+- Cervo animado: pastagem, caminhada, fuga, caça, carcaça persistente; carne recuperável e retorno após dias. Cozinha de campo processa água, pescado e carne sem perder saídas.
+- Regeneração de árvores cortadas, pressão local por desmatamento reduzindo fertilidade inicial e adiando retorno. Save v8 regional para cultivo, recuperação florestal, pesca e caça.
+
 ## 0.4.0 — 16/12/2026
 - Construção de 11 peças, prévia rotativa por mira, grade compartilhada, validação de suporte, terreno seco, inclinação, colisão e custo.
 - Portas e portões articulados, paredes com janelas, rampas de acesso; telhados bloqueiam chuva e protegem o jogador.

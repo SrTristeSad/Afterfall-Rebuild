@@ -1,0 +1,17 @@
+[gd_scene load_steps=3 format=3]
+
+[sub_resource type="StandardMaterial3D" id="Material"]
+albedo_color = Color(0.44, 0.26, 0.12, 1)
+roughness = 0.88
+
+[sub_resource type="SphereMesh" id="Mesh"]
+material = SubResource("Material")
+radius = 0.18
+height = 0.13
+radial_segments = 9
+rings = 4
+
+[node name="Meat" type="MeshInstance3D"]
+mesh = SubResource("Mesh")
+position = Vector3(0, 0.07, 0)
+scale = Vector3(1, 1, 0.72)

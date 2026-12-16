@@ -19,13 +19,15 @@ var desired: Array[Vector2i] = []
 var visited: Dictionary = {}
 var focus := Vector2i(999,999)
 var world_seed: int
+var ecology_time:float=0.0
 var sky: ProceduralSkyMaterial
 var sun: DirectionalLight3D
 var environment: Environment
 var weather:Dictionary={}
 var rain:MultiMeshInstance3D
 
-func setup(seed_value: int, states: Dictionary, spawn: Vector3, discovery: Dictionary = {}) -> void:
+func setup(seed_value: int, states: Dictionary, spawn: Vector3, discovery: Dictionary = {},elapsed:float=0.0) -> void:
+	ecology_time=elapsed
 	world_seed=seed_value
 	state_by_key=states.duplicate(true)
 	visited=discovery.duplicate()
@@ -75,6 +77,11 @@ func load_region(coord: Vector2i) -> void:
 	region.position=Vector3(offset.x,0,offset.y)
 	region.setup(world_seed,coord,profile,state_by_key.get(Layout.key(coord),{}))
 	regions[coord]=region
+
+func step_ecology(elapsed:float)->void:
+	ecology_time=elapsed
+	for sector in regions.values():
+		sector.step_ecology(elapsed)
 
 func capture(coord: Vector2i) -> void:
 	if not regions.has(coord):

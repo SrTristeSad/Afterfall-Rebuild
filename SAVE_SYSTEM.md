@@ -1,4 +1,4 @@
-# Salvamento — formato 7
+# Salvamento — formato 8
 
 Um JSON por semente em `user://worlds`. Dados globais: semente, posição em coordenadas mundiais, tempo, necessidades, processo da fornalha e cozinha, setores visitados e inventário.
 
@@ -14,8 +14,14 @@ Um JSON por semente em `user://worlds`. Dados globais: semente, posição em coo
 - Baús construídos usam os próprios IDs nos registros de recipientes; referências órfãs e estruturas sem apoio são rejeitadas.
 - Migração do formato 6 preserva a cozinha ativa e fisiologia, inicializando construção vazia.
 
+## Agricultura e ecossistema
+- `plots`: até 96 canteiros por setor, célula, altura, espécie, umidade, fertilidade, estágio, relógio de simulação e árvore perene. Evolução usa apenas tempo virtual; na reentrada simula até 480 passos de 30 segundos.
+- `fish_cells`: prazos individuais de reposição de três peixes por trecho; cast transitório não é salvo, pois ainda não consome estoque.
+- `regrowth`: árvores cortadas e tempo para recuperação, com validação de ocupação. `animal`: cervo ferido/morto, posição ou prazo de retorno após retirar a carcaça.
+- Cozinha guarda processos e saídas de água, peixe e carne. Migração anterior mantém água e construções e usa dados vazios para os novos sistemas.
+
 ## Compatibilidade
-Formatos 1 a 6 são lidos e migrados para 7: posições, estoques, portas, coletas, drops e descoberta preservados. Os formatos 4 e 5 mantêm os espaços exatos e a mochila; objetos duráveis sem condição recebem condição máxima. Quantidades de formatos 1–3 são empilhadas deterministicamente em slots; machado possuído é equipado na mão e atribuído ao atalho 1, mantendo o uso anterior. Formato 6 acrescenta oxigênio, temperatura corporal, umidade da roupa e dívida de sono; clima reconstruído pela semente e pelo tempo. Saves antigos recebem valores padrão dessas condições e cozinha vazia. A cozinha salva quantidade pendente/pronta e tempo restante; estoque pleno não perde produção. Preferências de áudio ficam em `user://audio.cfg`, fora dos mundos. Saves do Dead Harvest não são compatíveis. Infectado ferido/movido salva HP e posição local em `threat`; derrotado guarda ID em `collected`, sem reaparecimento.
+Formatos 1 a 7 são lidos e migrados para 8: posições, estoques, portas, coletas, drops e descoberta preservados. Os formatos 4 e 5 mantêm os espaços exatos e a mochila; objetos duráveis sem condição recebem condição máxima. Quantidades de formatos 1–3 são empilhadas deterministicamente em slots; machado possuído é equipado na mão e atribuído ao atalho 1, mantendo o uso anterior. Formato 6 acrescenta oxigênio, temperatura corporal, umidade da roupa e dívida de sono; clima reconstruído pela semente e pelo tempo. Saves antigos recebem valores padrão dessas condições e cozinha vazia. A cozinha salva quantidade pendente/pronta e tempo restante; estoque pleno não perde produção. Preferências de áudio ficam em `user://audio.cfg`, fora dos mundos. Saves do Dead Harvest não são compatíveis. Infectado ferido/movido salva HP e posição local em `threat`; derrotado guarda ID em `collected`, sem reaparecimento.
 
 Validação antes da gravação, temporário, rotação apenas de save válido e fallback de backup. Limite de leitura 8 MiB; 32 recipientes e 128 drops por região. Salvamento manual/auto a cada 60 segundos de simulação e ao voltar ao menu. Mundo fechado não simula produção; testes isolam seus saves.
 

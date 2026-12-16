@@ -13,6 +13,8 @@ const Touch = preload("res://interfaces/touch_controls.gd")
 const Storage = preload("res://systems/inventory/regional_storage.gd")
 const Workbench=preload("res://systems/crafting/workbench.gd")
 const Catalog = preload("res://data/item_catalog.gd")
+const Farm=preload("res://systems/agriculture/farm.gd")
+const Fish=preload("res://systems/ecosystem/fish_stock.gd")
 const Building=preload("res://systems/construction/build_layout.gd")
 const BuildPlacement=preload("res://systems/construction/build_placement.gd")
 const BuildPiece=preload("res://systems/construction/build_piece.gd")
@@ -52,6 +54,12 @@ var move_id:String=""
 var move_coord:=Vector2i(999,999)
 var management_owner:Node3D
 var management_id:String=""
+var farm_owner:Node3D
+var farm_id:String=""
+var fish_at:=Vector3.INF
+var fish_origin:=Vector3.ZERO
+var fish_timer:float=0.0
+var fish_marker:MeshInstance3D
 
 func setup(world_seed: int, snapshot: Dictionary) -> void:
 	seed_value = world_seed
@@ -71,7 +79,7 @@ func setup(world_seed: int, snapshot: Dictionary) -> void:
 	stream=Stream.new()
 	stream.name="WorldStream"
 	add_child(stream)
-	stream.setup(seed_value,snapshot.get("regions",{}),spawn,snapshot.get("visited",{}))
+	stream.setup(seed_value,snapshot.get("regions",{}),spawn,snapshot.get("visited",{}),elapsed)
 	region=stream.active_region()
 	player=Player.new()
 	add_child(player)
@@ -87,6 +95,7 @@ func setup(world_seed: int, snapshot: Dictionary) -> void:
 	hud.build_rotate_requested.connect(rotate_build)
 	hud.build_manage_requested.connect(manage_structure)
 	hud.build_selected.connect(select_build)
+	hud.farm_action.connect(farm_action)
 	hud.structure_action.connect(structure_action)
 	hud.audio_changed.connect(audio.set_level)
 	hud.selected_consumption.connect(consume)
@@ -149,6 +158,8 @@ func _physics_process(dt: float) -> void:
 		stream.set_focus(player.position)
 		region=stream.active_region()
 		elapsed += dt
+		stream.step_ecology(elapsed)
+		step_fishing(dt)
 		shelter_timer-=dt
 		if shelter_timer<=0.0:
 			covered=stream.sheltered_at(player.position)
@@ -163,6 +174,8 @@ func _physics_process(dt: float) -> void:
 		stream.step_rain(player.camera.global_position,dt,player.underwater)
 		attack_cooldown=maxf(0,attack_cooldown-dt)
 		noise_timer=maxf(0,noise_timer-dt)
+		if is_instance_valid(region.deer):
+			region.deer.step(dt,player,stream.profile)
 		if is_instance_valid(region.threat):
 			var before_mode:String=region.threat.mode
 			var visibility:float=clampf(1.0-float(stream.weather.fog)*24.0,0.55,1.0)
@@ -190,6 +203,7 @@ func _physics_process(dt: float) -> void:
 			player.position=stream.ground_at(p.x,p.z)+Vector3.UP*0.4
 			player.velocity = Vector3.ZERO
 		if needs.hp <= 0:
+			cancel_fishing()
 			player.active = false
 			cancel_build()
 			hud.open_pause(true)
@@ -209,7 +223,13 @@ func target_label() -> String:
 		var title:String=Building.ITEMS[build_kind].title
 		var message:String=build_candidate.get("reason","Mire em uma superfície.")
 		return "%s · %s\nF confirmar · R girar · B catálogo · Esc cancelar" % [title,"Encaixe válido" if message.is_empty() else message]
+	if fish_at.is_finite():
+		return "F · Recolher peixe" if fish_timer<=0.0 else "Pescando · %.1f s" % fish_timer
 	if not is_instance_valid(current_target):
+		if player.active and equipment.hand=="rod" and fish_point().is_finite():
+			return "F · Lançar linha de pesca"
+		if player.active and equipment.hand=="hoe" and soil_point().is_finite():
+			return "F · Preparar solo para plantio"
 		if player.active and can_fill_water():
 			return "F · Encher garrafa com água bruta" if inventory.amount("empty_bottle")>0 else "Água superficial • precisa de garrafa vazia"
 		return ""
@@ -220,7 +240,7 @@ func target_label() -> String:
 		"furnace":
 			title += " • %s" % ("%0.1fs restantes" % foundry.remaining if foundry.charge > 0 else "%d fundido | 1 madeira por lote" % foundry.liquid)
 		"kitchen":
-			title += " • %d água pronta" % kitchen.ready if kitchen.ready>0 else (" • %.0fs" % kitchen.remaining if kitchen.pending>0 else " • tratar até 2 águas + 1 madeira")
+			title += " • %d água / %d peixe / %d carne" % [kitchen.ready,kitchen.fish_ready,kitchen.meat_ready] if kitchen.ready+kitchen.fish_ready+kitchen.meat_ready>0 else (" • %.0fs" % kitchen.remaining if kitchen.pending+kitchen.fish_pending+kitchen.meat_pending>0 else " • água / peixe / carne + madeira")
 		"threat":
 			title += " • atacar (F / clique)"
 		"bench":
@@ -235,7 +255,16 @@ func interact() -> void:
 	if not build_kind.is_empty():
 		confirm_build()
 		return
+	if fish_at.is_finite():
+		finish_fishing()
+		return
 	if not is_instance_valid(current_target):
+		if equipment.hand=="rod" and fish_point().is_finite():
+			start_fishing()
+			return
+		if equipment.hand=="hoe" and soil_point().is_finite():
+			prepare_soil()
+			return
 		if can_fill_water():
 			hud.notice("Garrafa cheia de água bruta." if Kitchen.fill(inventory) else "Precisa de uma garrafa vazia e espaço.")
 			sync_equipment()
@@ -248,6 +277,21 @@ func interact() -> void:
 	if owner == null:
 		return
 	match action:
+		"wildlife":
+			if current_target.hp>0:
+				attack_target()
+			elif owner.harvest_deer(inventory,elapsed):
+				current_target=null
+				sync_equipment()
+				hud.notice("Carne recuperada. Prepare na cozinha.")
+			else:
+				hud.notice("Mochila cheia; carcaça preservada.")
+		"farm":
+			farm_owner=owner
+			farm_id=id
+			Farm.advance(owner.plots[id],seed_value,elapsed)
+			hud.open_farm(owner.plots[id],inventory)
+			set_active(false)
 		"build_door":
 			if current_target.can_toggle():
 				current_target.set_open(not current_target.row.open)
@@ -268,6 +312,7 @@ func interact() -> void:
 			var added: bool=inventory.add_record(str(delta.keys()[0]),int(delta.values()[0]),int(current_target.get_meta("condition",-1))) if action=="drop_pickup" else inventory.change(delta)
 			if added:
 				if action=="harvest_tree":
+					owner.note_tree_cut(id,elapsed)
 					inventory.wear(inventory.best_usable_slot("axe"),8)
 					audio.effect("impact")
 					noise_timer=0.8
@@ -293,6 +338,7 @@ func interact() -> void:
 			elif needs.rest():
 				# Two in-game hours. Industry advances, time/weather remain deterministic.
 				elapsed+=60.0
+				stream.step_ecology(elapsed)
 				var rest_conditions:Dictionary=stream.weather.duplicate()
 				rest_conditions.sheltered=stream.sheltered_at(player.position)
 				needs.advance(60.0,false,rest_conditions)
@@ -305,10 +351,18 @@ func interact() -> void:
 		"kitchen":
 			if kitchen.ready>0:
 				hud.notice("Água potável recolhida." if kitchen.collect(inventory) else "Mochila cheia; água permanece na cozinha.")
-			elif kitchen.pending>0:
-				hud.notice("Tratamento em andamento.")
-			else:
+			elif kitchen.fish_ready>0:
+				hud.notice("Peixe preparado recolhido." if kitchen.collect_fish(inventory) else "Mochila cheia; peixe permanece na cozinha.")
+			elif kitchen.meat_ready>0:
+				hud.notice("Carne preparada recolhida." if kitchen.collect_meat(inventory) else "Mochila cheia; alimento permanece na cozinha.")
+			elif kitchen.pending>0 or kitchen.fish_pending>0 or kitchen.meat_pending>0:
+				hud.notice("Preparo em andamento.")
+			elif inventory.amount("raw_water")>0:
 				hud.notice("Tratamento iniciado." if kitchen.start(inventory) else "Necessário: água bruta e madeira.")
+			elif inventory.amount("raw_fish")>0:
+				hud.notice("Peixe no fogo." if kitchen.start_fish(inventory) else "Necessário: peixe cru + madeira.")
+			else:
+				hud.notice("Carne no fogo." if kitchen.start_meat(inventory) else "Necessário: água bruta, peixe ou carne + madeira.")
 			sync_equipment()
 		"furnace":
 			hud.notice("Fundição iniciada. Aguarde o processamento." if foundry.start(inventory) else "Necessário: sucata de ferro, 1 madeira e capacidade livre.")
@@ -545,6 +599,8 @@ func consume(id: String) -> void:
 		hud.notice("Consumido: " + Catalog.label(id))
 
 func set_active(value: bool) -> void:
+	if not value:
+		cancel_fishing()
 	player.active = value
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if value and not DisplayServer.is_touchscreen_available() else Input.MOUSE_MODE_VISIBLE
 	for action in ["move_left","move_right","move_forward","move_back","jump","sprint","crouch"]:
@@ -577,6 +633,9 @@ func toggle_map() -> void:
 		set_active(false)
 
 func toggle_pause() -> void:
+	if fish_at.is_finite():
+		cancel_fishing()
+		return
 	if not build_kind.is_empty():
 		cancel_build()
 		return
@@ -629,6 +688,22 @@ func attack_target() -> bool:
 				hud.notice("Peça danificada.")
 				return true
 		return false
+	if target.get_meta("action","")=="wildlife":
+		if target.hp<=0 or player.global_position.distance_to(target.global_position)>2.8:
+			return false
+		var axe_slot:=inventory.best_usable_slot("axe")
+		var damage:=24 if equipment.hand=="axe" and axe_slot>=0 else 6
+		if damage==24:
+			inventory.wear(axe_slot,4)
+		player.animate_attack(damage==24)
+		audio.effect("swing")
+		attack_cooldown=0.75
+		noise_timer=0.8
+		if target.take_hit(damage):
+			target.set_meta("title","Carcaça de cervo · recuperar carne")
+			hud.notice("Cervo abatido. F para recuperar carne.")
+		sync_equipment()
+		return true
 	if target.get_meta("action","")!="threat":
 		return false
 	if player.global_position.distance_to(target.global_position)>2.3:
@@ -823,3 +898,126 @@ func structure_action(action:String)->void:
 			hud.close()
 			set_active(true)
 	sync_equipment()
+
+func soil_point()->Vector3:
+	if player.swimming or player.underwater:
+		return Vector3.INF
+	var start:Vector3=player.view.global_position
+	var ray:=PhysicsRayQueryParameters3D.create(start,start-player.view.global_transform.basis.z*3.5,1,[player.get_rid()])
+	var hit:=get_world_3d().direct_space_state.intersect_ray(ray)
+	if hit.is_empty() or hit.normal.y<0.7:
+		return Vector3.INF
+	var at:Vector3=hit.position
+	if absf(at.y-stream.profile.height_at(at.x,at.z))>0.12:
+		return Vector3.INF
+	return at
+
+func prepare_soil()->bool:
+	var at:=soil_point()
+	if not at.is_finite():
+		return false
+	var owner:Node3D=stream.regions.get(Layout.coord_for(at.x,at.z))
+	if owner==null or equipment.hand!="hoe":
+		return false
+	var cell:=Farm.cell_at(owner.to_local(at))
+	var trial:Dictionary=owner.soil_candidate(cell)
+	var ok:bool=trial.reason.is_empty() and owner.prepare_soil(cell,inventory,elapsed)
+	hud.notice("Solo preparado." if ok else ("Enxada indisponível." if trial.reason.is_empty() else trial.reason))
+	sync_equipment()
+	return ok
+
+func farm_action(action:String)->void:
+	if hud.selected_panel!="farm" or not is_instance_valid(farm_owner) or not farm_owner.plots.has(farm_id):
+		return
+	var row:Dictionary=farm_owner.plots[farm_id]
+	var ok:=false
+	if action.begins_with("plant:"):
+		ok=Farm.plant(row,action.substr(6),inventory)
+	else:
+		match action:
+			"water": ok=Farm.water(row,inventory)
+			"compost": ok=Farm.compost(row,inventory)
+			"harvest": ok=Farm.harvest(row,inventory)
+			"remove":
+				if farm_owner.remove_empty_plot(farm_id):
+					hud.close()
+					set_active(true)
+					return
+	farm_owner.plot_nodes[farm_id].refresh()
+	sync_equipment()
+	hud.open_farm(row,inventory)
+	hud.notice("Cultivo atualizado." if ok else "Requisitos não satisfeitos ou mochila cheia.")
+
+func fish_point()->Vector3:
+	if player.swimming or player.underwater:
+		return Vector3.INF
+	var start:Vector3=player.view.global_position
+	var direction:Vector3=-player.view.global_transform.basis.z
+	if direction.y>=-0.04:
+		return Vector3.INF
+	var dist:float=(Terrain.WATER_Y-start.y)/direction.y
+	if dist<0.7 or dist>9.0:
+		return Vector3.INF
+	var point:=start+direction*dist
+	if stream.profile.water_depth(point.x,point.z)<0.42:
+		return Vector3.INF
+	var ray:=PhysicsRayQueryParameters3D.create(start,point,1,[player.get_rid()])
+	return point if get_world_3d().direct_space_state.intersect_ray(ray).is_empty() else Vector3.INF
+
+func start_fishing()->bool:
+	var point:=fish_point()
+	if not point.is_finite() or equipment.hand!="rod" or inventory.best_usable_slot("rod")<0:
+		return false
+	var owner:Node3D=stream.regions.get(Layout.coord_for(point.x,point.z))
+	if owner==null or not Fish.available(owner.fish_cells,Fish.key(owner.to_local(point)),elapsed):
+		hud.notice("Trecho sem peixes disponíveis. Tente outra margem.")
+		return false
+	fish_at=point
+	fish_origin=player.global_position
+	fish_timer=8.0
+	fish_marker=MeshInstance3D.new()
+	var sphere:=SphereMesh.new()
+	sphere.radius=0.075
+	sphere.height=0.15
+	fish_marker.mesh=sphere
+	var color:=StandardMaterial3D.new()
+	color.albedo_color=Color("#d45e39")
+	fish_marker.material_override=color
+	add_child(fish_marker)
+	fish_marker.global_position=point+Vector3.UP*0.04
+	hud.notice("Linha lançada. Aguarde a fisgada.")
+	return true
+
+func step_fishing(dt:float)->void:
+	if not fish_at.is_finite():
+		return
+	if not player.active or player.swimming or equipment.hand!="rod" or player.global_position.distance_to(fish_origin)>1.6 or inventory.best_usable_slot("rod")<0:
+		cancel_fishing()
+		return
+	fish_timer=maxf(0.0,fish_timer-dt)
+	if is_instance_valid(fish_marker):
+		fish_marker.global_position.y=fish_at.y+0.04+sin(elapsed*5.0)*(0.025 if fish_timer>0 else 0.11)
+
+func finish_fishing()->bool:
+	if not fish_at.is_finite() or fish_timer>0.0 or equipment.hand!="rod" or player.global_position.distance_to(fish_origin)>1.6:
+		return false
+	var owner:Node3D=stream.regions.get(Layout.coord_for(fish_at.x,fish_at.z))
+	var slot:=inventory.best_usable_slot("rod")
+	if owner==null or slot<0:
+		cancel_fishing()
+		return false
+	if not Fish.catch_fish(owner.fish_cells,Fish.key(owner.to_local(fish_at)),elapsed,inventory):
+		hud.notice("Mochila cheia ou estoque esgotado.")
+		return false
+	inventory.wear(slot,4)
+	cancel_fishing()
+	sync_equipment()
+	hud.notice("Peixe recolhido. Prepare na cozinha de campo.")
+	return true
+
+func cancel_fishing()->void:
+	fish_at=Vector3.INF
+	fish_timer=0.0
+	if is_instance_valid(fish_marker):
+		fish_marker.queue_free()
+	fish_marker=null

@@ -7,3 +7,5 @@ Não foi copiado código de nenhum jogo comercial de referência. Nenhum addon e
 0.3.0: os quatro FBX adicionais são do mesmo pacote Quaternius Survival CC0 já documentado. O áudio deriva dos efeitos procedurais originais do Dead Harvest autorizado, convertido para OGG; nenhum novo pacote externo.
 
 0.4.0: nenhum novo material de terceiro; cama e bancada reaproveitam recursos previamente documentados e a construção usa geometria gerada no projeto.
+
+0.5.0: ArmoredCatfish (Quaternius LowPoly Models; assets/fish/License.txt) e Deer (Ultimate Animated Animals CC0, assets/wildlife/License.txt) licenciados CC0, provenientes do repositório autorizado.

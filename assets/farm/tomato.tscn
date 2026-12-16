@@ -1,0 +1,33 @@
+[gd_scene load_steps=5 format=3]
+
+[sub_resource type="StandardMaterial3D" id="M0"]
+albedo_color = Color(0.75, 0.12, 0.09, 1)
+roughness = 0.87
+
+[sub_resource type="SphereMesh" id="B0"]
+material = SubResource("M0")
+radius = 0.105
+height = 0.18
+radial_segments = 10
+rings = 5
+
+[sub_resource type="StandardMaterial3D" id="M1"]
+albedo_color = Color(0.21, 0.45, 0.17, 1)
+roughness = 0.87
+
+[sub_resource type="CylinderMesh" id="B1"]
+material = SubResource("M1")
+top_radius = 0.025
+bottom_radius = 0.038
+height = 0.025
+radial_segments = 5
+
+[node name="tomato" type="Node3D"]
+
+[node name="Part0" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.105, 0)
+mesh = SubResource("B0")
+
+[node name="Part1" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.2, 0)
+mesh = SubResource("B1")

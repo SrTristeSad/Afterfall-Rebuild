@@ -1,4 +1,6 @@
 extends CanvasLayer
+signal farm_action(action:String)
+const Farm=preload("res://systems/agriculture/farm.gd")
 signal build_menu_requested
 signal build_rotate_requested
 signal build_manage_requested
@@ -427,4 +429,26 @@ func open_structure(row_data:Dictionary,can_remove:bool)->void:
 	if row_data.kind in Building.FURNITURE:
 		var move:=action_button("Reposicionar",func()->void:structure_action.emit("move"))
 		move.disabled=not can_remove
+	panel.show()
+
+func open_farm(row:Dictionary,inv:RefCounted)->void:
+	selected_panel="farm"
+	heading.text="Cultivo"
+	clear_list()
+	var status_label:=Label.new()
+	status_label.text="%s · Progresso %d%%\nUmidade %d%% · Fertilidade %d%%" % ["Solo preparado" if row.kind=="" else Farm.CROPS[row.kind].title,roundi(row.progress*100.0),roundi(row.moisture*100.0),roundi(row.fertility*100.0)]
+	list.add_child(status_label)
+	if row.kind=="":
+		for kind in Farm.CROPS:
+			var crop:Dictionary=Farm.CROPS[kind]
+			var b:=action_button("Plantar %s · %d sementes" % [crop.title,inv.amount(crop.seed)],func()->void:farm_action.emit("plant:"+kind))
+			b.disabled=inv.amount(crop.seed)==0
+		action_button("Desfazer canteiro vazio",func()->void:farm_action.emit("remove"))
+	else:
+		var harvest:=action_button("Colher frutos e recuperar sementes",func()->void:farm_action.emit("harvest"))
+		harvest.disabled=row.progress<1.0
+	var water:=action_button("Irrigar · 1 garrafa de água",func()->void:farm_action.emit("water"))
+	water.disabled=row.moisture>=0.94 or inv.amount("raw_water")+inv.amount("clean_water")==0
+	var fertilizer:=action_button("Adubar · 1 composto orgânico",func()->void:farm_action.emit("compost"))
+	fertilizer.disabled=row.fertility>=0.95 or inv.amount("compost")==0
 	panel.show()

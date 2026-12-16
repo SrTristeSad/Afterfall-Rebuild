@@ -1,5 +1,7 @@
 extends RefCounted
-const FORMAT := 7
+const FORMAT := 8
+const Farm=preload("res://systems/agriculture/farm.gd")
+const Fish=preload("res://systems/ecosystem/fish_stock.gd")
 const Equipment = preload("res://systems/inventory/equipment.gd")
 const Sites = preload("res://systems/world/exploration_sites.gd")
 const Storage = preload("res://systems/inventory/regional_storage.gd")
@@ -35,7 +37,7 @@ static func list_worlds() -> Array[int]:
 	unique.sort()
 	return unique
 
-static func valid_region_state(value: Variant) -> bool:
+static func valid_region_state(value: Variant,elapsed:float=0.0) -> bool:
 	if not value is Dictionary or not value.get("door_open",false) is bool:
 		return false
 	var collected: Variant=value.get("collected")
@@ -61,6 +63,26 @@ static func valid_region_state(value: Variant) -> bool:
 				return false
 		if absf(float(pos[0]))>Layout.HALF or absf(float(pos[2]))>Layout.HALF or pos[1]<-10 or pos[1]>75:
 			return false
+	if not Farm.valid(value.get("plots",{}),elapsed) or not Fish.valid(value.get("fish_cells",{}),elapsed):
+		return false
+	var growth:Variant=value.get("regrowth",{})
+	if not growth is Dictionary or growth.size()>400:
+		return false
+	for id in growth:
+		var row:Variant=growth[id]
+		if not id is String or not id.begins_with("tree_") or id.length()>36 or not seen.has(id) or not row is Dictionary:
+			return false
+		if not Farm.number(row.get("x"),-110.0,110.0) or not Farm.number(row.get("z"),-110.0,110.0) or not Farm.number(row.get("ready"),0.0,elapsed+400000.0):
+			return false
+	if value.has("animal"):
+		var animal:Variant=value.animal
+		if not animal is Dictionary or not Farm.number(animal.get("wait"),0.0,elapsed+2160.1):
+			return false
+		if animal.wait==0.0:
+			if not Farm.integer(animal.get("hp"),0,24) or not animal.get("position") is Array or animal.position.size()!=3:
+				return false
+			if not Farm.number(animal.position[0],-122.0,122.0) or not Farm.number(animal.position[1],-1.0,50.0) or not Farm.number(animal.position[2],-122.0,122.0):
+				return false
 	var buildings:Variant=value.get("buildings",{})
 	if not Build.valid_records(buildings):
 		return false
@@ -76,7 +98,7 @@ static func validate(data: Variant, seed_value: int) -> bool:
 	if not data is Dictionary or data.get("seed") != seed_value:
 		return false
 	var format: Variant=data.get("format")
-	if format != 1 and format != 2 and format != 3 and format != 4 and format != 5 and format != 6 and format != FORMAT:
+	if format != 1 and format != 2 and format != 3 and format != 4 and format != 5 and format != 6 and format != 7 and format != FORMAT:
 		return false
 	var pos: Variant = data.get("position")
 	if not pos is Array or pos.size() != 3:
@@ -98,7 +120,7 @@ static func validate(data: Variant, seed_value: int) -> bool:
 		if not states is Dictionary or states.size()>Layout.MAX_REGIONS:
 			return false
 		for key in states:
-			if not key is String or not Layout.inside(Layout.coord_from_key(key)) or not valid_region_state(states[key]):
+			if not key is String or not Layout.inside(Layout.coord_from_key(key)) or not valid_region_state(states[key],float(elapsed)):
 				return false
 	var visited: Variant=data.get("visited",{})
 	if not visited is Dictionary or visited.size()>Layout.MAX_REGIONS:
@@ -144,6 +166,8 @@ static func upgrade(data: Dictionary) -> Dictionary:
 		result.regions[key]["drops"]=result.regions[key].get("drops",{})
 		result.regions[key]["container_slots"]=result.regions[key].get("container_slots",{})
 		result.regions[key]["buildings"]=result.regions[key].get("buildings",{})
+		for field in ["plots","fish_cells","regrowth"]:
+			result.regions[key][field]=result.regions[key].get(field,{})
 	var inv:=Inventory.new()
 	var eq:=Equipment.new()
 	if data.get("format")>=4:

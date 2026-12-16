@@ -1,6 +1,6 @@
-# Estado atual — 0.4.0
+# Estado atual — 0.5.0
 
-**Última implementação:** construção modular e móveis utilizáveis, armazenamento, manutenção, suporte e abrigo real integrados à sobrevivência ambiental. Mantidos todos os sistemas de mundo e armazenamento. O documento AGENTS.md contém o prompt autoral original integralmente. Esta é a primeira pré-alfa, não o Alfa 1.
+**Última implementação:** agricultura, primeira fauna terrestre, pesca e recuperação simplificada do ambiente; alimentos ligados à bancada, sobrevivência e cozinha. Mantidos todos os sistemas de mundo e armazenamento. O documento AGENTS.md contém o prompt autoral original integralmente. Esta é a primeira pré-alfa, não o Alfa 1.
 
 ## Funcional
 - Menu, nova semente, continuar e mundos separados.
@@ -8,7 +8,7 @@
 - Movimento/corrida/pulo/natação e mergulho, animações do personagem e duas câmeras.
 - HUD contextual PT-BR, bússola, mochila, necessidades, consumo e descanso básico.
 - Recuperação finita de sucata; processamento com duração, molde sem perda em mochila cheia, fabricação de machado, coleta de madeira.
-- Salvamento JSON v6 com migração de v1/v2/v3/v4/v5, autosave, gravação segura, backup, restauração de objetos cortados/coletados e processo industrial.
+- Salvamento JSON v8 com migração de v1 a v7, autosave, gravação segura, backup, restauração de objetos cortados/coletados e processo industrial.
 - Depósitos de distribuição, oficinas mecânicas, propriedades rurais, postos médicos e mercearias adicionados sobre terreno existente, com rampas e recursos contextuais.
 - Recipientes de 24 espaços (pilhas), transferência bilateral por quantidade, estoque vazio persistente, soltura de itens e recuperação em piso seco.
 - Curativos +18 vida e −1 nível de sangramento; kit médico +50 e encerra sangramento. Mapa de setores visitados, com detalhes do local.
@@ -16,7 +16,7 @@
 - Machado equipado na mão (auto-equipado ao fabricar, para manter o fluxo original). Mochila de expedição recuperável em propriedade rural, capacidade 20 e proteção contra retirada indevida.
 - Quatro atalhos configuráveis para ações de alimento, medicamento e ferramenta; disponibilidade e equipamento sincronizados.
 - Correção de acessórios embutidos no Sam: apenas o machado equipado permanece visível; mochila ancorada ao torso.
-- Bancada com três receitas, reparo e desmontagem; tecido finito em recipientes rurais e médicos.
+- Bancada com receitas de ferramentas, sementes, composto, reparo e desmontagem; tecido finito em recipientes rurais e médicos.
 - Durabilidade individual de machado e colete preservada em transferências, drops e saves; quebra impede uso até reparar.
 - Colete improvisado equipável com redução real de dano; combate com punhos/machado, infectados animados com visão, memória e retorno. Infectados derrotados não reaparecem.
 - Clima derivado da semente/tempo: chuva, nuvens, neblina, vento, umidade, temperatura e quatro estações; colisões interrompem gotas em telhados; abrigo combate umidade e frio.
@@ -25,18 +25,21 @@
 - Áudio procedural do legado em OGG (11 efeitos/ambientes); volume de ambiente/efeitos controlável e persistido à parte. Passos secos/molhados, sons de infectado e combate.
 - Coleta por mira na superfície de água, garrafa vazia conservada após consumo, cozinha de campo com tratamento de 12s, combustível e produto pronto persistentes.
 - Construção: 11 peças modulares, encaixes compartilhados, prévias verdes/vermelhas, custos atômicos, validação de terreno e colisões, portas e portões com folhas móveis, telhados integrados à chuva, baús/camas/bancadas, reparo e desmontagem; estado persistente por região.
+- Agricultura: quatro espécies cultiváveis (alface, cenoura, tomate, macieira), solo, enxada, água, fertilidade, semente, estágio visual, colheita, recuperação de sementes, composto e progressão regional pelo relógio de jogo.
+- Pesca de margem, vara durável, boia, espera, estoque 3 peixes por trecho e recuperação virtual. Cervo animado em setores selecionados, fuga e caça, carcaça, carne e retorno após 3 dias. Peixe/carne preparados em lotes na cozinha existente.
+- Árvore cortada pode retornar após dias se a célula permanece livre; concentração de cortes reduz fertilidade inicial de novos canteiros e retarda recuperação.
 - Testes reais de execução headless e workflow CI configurado.
 
 ## Parcial
 - Controles digitais de toque (não testados no aparelho).
 - Inventário por slots com durabilidade em duas classes; faltam validade, catálogo extenso, reparos e proteção mais abrangentes. Modelos de equipamentos ainda precisam de avaliação visual.
 - Combate e ferimentos integrados em escopo inicial: IA com evasão local mas sem navegação global, infectados de um tipo em locais selecionados; faltam outras ameaças, armas e variedade.
-- Estações fixas de fornalha/recicladora e cozinha, somente ferro e tratamento de água; bancada construível pelo jogador. Fraturas, infecções, alimentos perecíveis, culinária de refeições e proteção térmica diversificada ainda pendentes.
+- Estações fixas de fornalha/recicladora e cozinha, somente ferro, tratamento de água e preparo de peixe/carne; bancada construível pelo jogador. Fraturas, infecções, alimentos perecíveis, culinária de refeições e proteção térmica diversificada ainda pendentes.
 
 ## Próxima tarefa
-**Próximo: 0.5.0 (agricultura, animais e ecossistema).** Implementar plantio, crescimento, colheita, ciclo de alimentos e fauna inicial, integrando clima, ferramentas, base e inventário. Continuar ampliação de construção e sobrevivência nos marcos seguintes.
+**Próximo: consolidar 0.5 e iniciar 0.6 (reciclagem/indústria).** Ainda faltam pecuária, domesticação, variedade de animais, alimentos, sistema ambiental completo e pesca visual subaquática. Depois ampliar materiais, moldes, máquinas universais construíveis e componentes.
 
-A geração regional é a fundação: cidades extensas, fábricas, cavernas e agricultura ativa ainda não existem; a propriedade rural é um abrigo/estoque inicial, não uma fazenda funcional.
+A geração regional é a fundação: cidades extensas, fábricas e cavernas ainda não existem; propriedades rurais fornecem sementes e abrigo, e áreas livres podem ser cultivadas pelo jogador.
 
 Depois, expandir catálogo, inventário, ameaças, construção, agricultura/ecossistema, indústria universal, automação e veículos, conforme ROADMAP.md/AGENTS.md.
 
@@ -54,6 +57,7 @@ Depois, expandir catálogo, inventário, ameaças, construção, agricultura/eco
 - Compatibility renderer; Godot 4.8 disponível neste ambiente.
 - Balanceamento 0.3.0: 5 dias por estação, dia de 720s, oxigênio −7/s submerso, tratamento de água até 2 unidades em 12s por madeira, descanso de 2h virtuais. Valores provisórios.
 - Construção 0.4.0: módulos 4 m × 4 m, pé-direito 2,6 m, 160 peças por setor, 1 móvel por célula, cobertura requer 2 bordas estruturais; custos, reparo e restituição provisórios.
+- 0.5.0: canteiros de 2 m, 96 por setor, crescimento em passos de 30 s, janela limitada de 480 passos na recuperação distante, cada trecho de água 12 m e três peixes, recuperação após 720 s; cervos em seis setores, retorno após 2.160 s; valores provisórios.
 - Proposta: manter GDScript sem addons inicialmente e testar candidatos no marco necessário.
 
 ## Pendências

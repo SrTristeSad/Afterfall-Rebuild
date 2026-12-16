@@ -13,7 +13,7 @@ O planejamento e os trinta requisitos de Alfa permanecem integralmente em AGENTS
 | 0.2 Inventário/itens/interações | 0.2.0: pilhas físicas independentes, inventário visual, rearranjo/drag-and-drop, transferência, toque por seleção, equipamento e barra rápida. 0.2.1: fabricação, manutenção e desmontagem, tecido, colete e condição individual preservada. Catálogo e validade ainda parciais. |
 | 0.3 Sobrevivência/alimentação/ameaças | 0.3.0: clima/estações, abrigo, umidade, temperatura, sono, oxigênio e mergulho; furtividade, percepção sonora/visual, áudio e ciclo de água. Base funcional; fraturas, infecções, culinária/validade e variedade de ameaças pendentes. |
 | 0.4 Construção/armazenamento/abrigo | 0.4.0: grade modular de 4 m com fundações, paredes, janelas, portas, telhados, rampas, cercas, portões, baú, cama e bancada. Custos e suporte, abrigo real, integridade, manutenção, armazenamento e persistência. Multiandares e ampliação artística pendentes. |
-| 0.5 Agricultura/animais/ecossistema | Pendente. |
+| 0.5 Agricultura/animais/ecossistema | 0.5.0: solo, sementes, 3 cultivos e macieira, estágios, irrigação, fertilidade, colheita, sementes recuperadas; pesca por estoque/tempo, cervo animado e caça, cozinha, regeneração de árvores. Pecuária, variedade, desertificação visual e irrigação automatizada pendentes. |
 | 0.6 Reciclagem/indústria | Cadeia inicial ligada ao jogo; expandir materiais, produção e máquinas universais. |
 | 0.7 Automação/eletricidade/hidráulica | Pendente. |
 | 0.8 Veículos/transporte | Pendente; carro estático como fonte de sucata. |

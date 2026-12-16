@@ -1,4 +1,4 @@
-# Receitas atuais — 0.4.0
+# Receitas atuais — 0.5.0
 
 | Estação | Entrada | Tempo | Saída |
 |---|---|---|---|
@@ -23,3 +23,8 @@ Não gerar metal de terra, árvores ou eventos repetidos. Estoque cheio rejeita 
 O tratamento de água é uma abstração de jogo. A água bruta não é consumível. A cozinha usa recipientes existentes e guarda até 6 produtos/em processamento. A água não cria recipientes nem metais.
 
 As 11 peças e seus custos de construção, reparo e desmontagem estão em [CONSTRUCTION.md](CONSTRUCTION.md).
+
+## Cultivo, pesca e caça
+- Enxada: 1 madeira + 1 barra. Vara: 2 madeira + 1 tecido. Ambos reparáveis na bancada.
+- 2 alfaces → 1 composto orgânico. 1 maçã → 1 semente de macieira.
+- Na cozinha: 1 peixe cru ou 1 carne crua + 1 madeira, 12 s → 1 preparado. Saída aguardando coleta sem perda.

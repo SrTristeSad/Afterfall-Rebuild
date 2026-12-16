@@ -5,15 +5,23 @@ const Catalog=preload("res://data/item_catalog.gd")
 const RECIPES := {
 	"axe":{"iron_bar":2,"wood":1},
 	"bandage":{"cloth":2},
-	"vest":{"cloth":4,"iron_bar":2}
+	"vest":{"cloth":4,"iron_bar":2},
+	"hoe":{"wood":1,"iron_bar":1},
+	"rod":{"wood":2,"cloth":1},
+	"compost":{"lettuce":2},
+	"seed_apple":{"apple":1}
 }
 const REPAIRS := {
 	"axe":{"iron_bar":1,"wood":1},
-	"vest":{"cloth":2,"iron_bar":1}
+	"vest":{"cloth":2,"iron_bar":1},
+	"hoe":{"wood":1,"iron_bar":1},
+	"rod":{"wood":1,"cloth":1}
 }
 const DISMANTLE := {
 	"axe":{"scrap_iron":1},
-	"vest":{"scrap_iron":1,"cloth":1}
+	"vest":{"scrap_iron":1,"cloth":1},
+	"hoe":{"scrap_iron":1},
+	"rod":{"wood":1}
 }
 const REPAIR_AMOUNT:=40
 
