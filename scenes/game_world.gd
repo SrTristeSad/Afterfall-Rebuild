@@ -22,6 +22,9 @@ const Kitchen=preload("res://systems/food/kitchen.gd")
 const Terrain=preload("res://systems/world/terrain.gd")
 const WorldAudio=preload("res://systems/audio/world_audio.gd")
 
+const Network=preload("res://systems/automation/network.gd")
+var network_owner:Node3D
+var network_id:String=""
 const Machine=preload("res://systems/industry/machine.gd")
 var industry_owner:Node3D
 var industry_id:String=""
@@ -101,6 +104,7 @@ func setup(world_seed: int, snapshot: Dictionary) -> void:
 	hud.build_selected.connect(select_build)
 	hud.farm_action.connect(farm_action)
 	hud.industry_action.connect(industry_action)
+	hud.network_action.connect(network_action)
 	hud.structure_action.connect(structure_action)
 	hud.audio_changed.connect(audio.set_level)
 	hud.selected_consumption.connect(consume)
@@ -284,6 +288,8 @@ func interact() -> void:
 	if owner == null:
 		return
 	match action:
+		"network":
+			open_network(owner,id)
 		"industry":
 			open_industry(owner,id)
 		"wildlife":
@@ -1042,7 +1048,7 @@ func open_industry(owner:Node3D,id:String)->void:
 	industry_owner=owner
 	industry_id=id
 	Machine.step(owner.machines[id],elapsed)
-	hud.open_industry(owner.machines[id],inventory,owner.machine_links(id),elapsed)
+	hud.open_industry(owner.machines[id],inventory,owner.machine_links(id),elapsed,int(owner.network.repeat.get(id,0)),owner.network_status(id))
 	set_active(false)
 
 func industry_action(action:String,args:Dictionary)->void:
@@ -1053,12 +1059,22 @@ func industry_action(action:String,args:Dictionary)->void:
 	var item:String=str(args.get("item",""))
 	var qty:int=int(args.get("qty",0))
 	match action:
+		"repeat":
+			var count:=int(args.get("count",0))
+			if count>=-1 and count<=999:
+				if count==0:
+					industry_owner.network.repeat.erase(industry_id)
+				else:
+					industry_owner.network.repeat[industry_id]=count
+				ok=true
 		"select":
 			ok=Machine.select(row,str(args.get("recipe","")))
 		"start":
 			ok=Machine.start(row,elapsed)
 		"cancel":
 			ok=Machine.cancel(row)
+			if ok:
+				industry_owner.network.repeat.erase(industry_id)
 		"deposit":
 			ok=Machine.deposit(row,inventory,item,qty)
 		"withdraw":
@@ -1067,4 +1083,23 @@ func industry_action(action:String,args:Dictionary)->void:
 			ok=industry_owner.transfer_machine(industry_id,str(args.get("dest","")),item,qty)
 	hud.notice("Operação concluída." if ok else "Operação indisponível: verifique material, espaço ou processo.")
 	sync_equipment()
-	hud.open_industry(row,inventory,industry_owner.machine_links(industry_id),elapsed)
+	hud.open_industry(row,inventory,industry_owner.machine_links(industry_id),elapsed,int(industry_owner.network.repeat.get(industry_id,0)),industry_owner.network_status(industry_id))
+
+
+func open_network(owner:Node3D,id:String)->void:
+	if not is_instance_valid(owner) or not owner.network.devices.has(id):
+		return
+	network_owner=owner
+	network_id=id
+	hud.open_network(owner.network.devices[id],owner.network_view(id),inventory)
+	set_active(false)
+
+func network_action(action:String,args:Dictionary)->void:
+	if hud.selected_panel!="network" or not is_instance_valid(network_owner) or not network_owner.network.devices.has(network_id):
+		return
+	var ok:bool=network_owner.network_command(network_id,action,args,inventory)
+	if ok and action in ["toggle","source","dest"]:
+		network_owner.refresh_network_visuals()
+	hud.notice("Rede atualizada." if ok else "Operação indisponível.")
+	sync_equipment()
+	hud.open_network(network_owner.network.devices[network_id],network_owner.network_view(network_id),inventory)

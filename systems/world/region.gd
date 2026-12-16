@@ -19,6 +19,10 @@ const CropArt=preload("res://systems/agriculture/crop_visuals.gd")
 const Fish=preload("res://systems/ecosystem/fish_stock.gd")
 const Furniture = preload("res://systems/world/furniture_art.gd")
 
+const Network=preload("res://systems/automation/network.gd")
+var network:Dictionary=Network.initial()
+var network_visual:MultiMeshInstance3D
+var network_visual_dirty:bool=true
 const Machine=preload("res://systems/industry/machine.gd")
 const Recipes=preload("res://systems/industry/recipes.gd")
 var machines:Dictionary={}
@@ -92,6 +96,7 @@ func setup(world_seed: int, region_coord: Vector2i, profile: RefCounted, state: 
 	collected.assign(state.get("collected",[]))
 	storage.setup(state)
 	machines=state.get("machines",{}).duplicate(true)
+	network=state.get("network",Network.initial()).duplicate(true)
 	extra_site=Sites.choose(seed_value,coord,terrain)
 	make_ground(profile)
 	if coord == Vector2i.ZERO:
@@ -532,11 +537,13 @@ func state_snapshot() -> Dictionary:
 	for id in machines:
 		if id not in ["furnace","recycler"] or not Machine.pristine(machines[id]):
 			machine_states[id]=machines[id].duplicate(true)
-	if collected.is_empty() and not door_open and containers.is_empty() and storage.drops.is_empty() and buildings.is_empty() and machine_states.is_empty() and plots.is_empty() and fish_cells.is_empty() and regrowth.is_empty() and animal_wait==0.0 and (not is_instance_valid(deer) or not deer.dirtied) and (not is_instance_valid(threat) or not threat.dirty):
+	if collected.is_empty() and not door_open and containers.is_empty() and storage.drops.is_empty() and buildings.is_empty() and machine_states.is_empty() and network.devices.is_empty() and network.repeat.is_empty() and plots.is_empty() and fish_cells.is_empty() and regrowth.is_empty() and animal_wait==0.0 and (not is_instance_valid(deer) or not deer.dirtied) and (not is_instance_valid(threat) or not threat.dirty):
 		return {}
 	var snapshot:={"collected":collected.duplicate(),"door_open":door_open,"containers":containers,"container_slots":container_slots,"drops":storage.drops.duplicate(true),"buildings":buildings.duplicate(true),"plots":plots.duplicate(true),"fish_cells":fish_cells.duplicate(true),"regrowth":regrowth.duplicate(true)}
 	if not machine_states.is_empty():
 		snapshot.machines=machine_states
+	if not network.devices.is_empty() or not network.repeat.is_empty():
+		snapshot.network=network.duplicate(true)
 	if is_instance_valid(threat) and threat.dirty:
 		snapshot.threat=threat.snapshot()
 	if animal_wait>0.0:
@@ -624,6 +631,7 @@ func remove_threat() -> void:
 	threat=null
 
 func spawn_build(id:String)->void:
+	network_visual_dirty=true
 	var row:Dictionary=buildings[id]
 	var piece:=Piece.new()
 	piece.configure(row)
@@ -647,7 +655,12 @@ func spawn_build(id:String)->void:
 		"door","gate":
 			register_target(piece,id,title,"build_door")
 		_:
-			register_target(piece,id,title,"build_piece")
+			if kind in Network.KINDS:
+				if not network.devices.has(id):
+					network.devices[id]=Network.make(kind)
+				register_target(piece,id,title,"network")
+			else:
+				register_target(piece,id,title,"build_piece")
 	piece.set_meta("build_id",id)
 
 func place_build(row:Dictionary,inventory:RefCounted)->bool:
@@ -666,6 +679,8 @@ func place_build(row:Dictionary,inventory:RefCounted)->bool:
 	return true
 
 func can_remove_build(id:String)->bool:
+	if network.devices.has(id) and not Network.empty(network.devices[id]):
+		return false
 	if machines.has(id) and not Machine.empty(machines[id]):
 		return false
 	if not Build.removable(buildings,id):
@@ -675,6 +690,7 @@ func can_remove_build(id:String)->bool:
 	return true
 
 func erase_build(id:String)->void:
+	network_visual_dirty=true
 	if build_nodes.has(id):
 		var piece:Node3D=build_nodes[id]
 		targets.erase(id)
@@ -682,6 +698,7 @@ func erase_build(id:String)->void:
 		remove_child(piece)
 		piece.queue_free()
 	storage.forget(id)
+	Network.forget(network,id)
 	machines.erase(id)
 	buildings.erase(id)
 
@@ -819,6 +836,7 @@ func step_ecology(elapsed:float)->void:
 	if elapsed-ecology_tick<1.0 and ecology_tick>=0.0:
 		return
 	ecology_tick=elapsed
+	step_network(elapsed)
 	for machine in machines.values():
 		Machine.step(machine,elapsed)
 	for id in plots:
@@ -907,3 +925,194 @@ func transfer_machine(id:String,dest:String,item:String,qty:int)->bool:
 	if not machine_links(id).has(dest):
 		return false
 	return Machine.transfer(machines[id],machines[dest],item,qty)
+
+
+func network_chests()->Dictionary:
+	var result:Dictionary={}
+	for id in buildings:
+		if buildings[id].kind=="chest" and storage.inventories.has(id):
+			result[id]=storage.inventories[id]
+	return result
+
+func network_positions()->Dictionary:
+	var result:Dictionary={}
+	for group in [network.devices,machines,network_chests()]:
+		for id in group:
+			if targets.has(id):
+				result[id]=to_local(targets[id].global_position)
+	return result
+
+func network_wet(id:String)->bool:
+	if not network.devices.has(id) or not targets.has(id):
+		return false
+	var row:Dictionary=network.devices[id]
+	var at:Vector3=to_local(targets[id].global_position)
+	if row.kind=="water_pump":
+		for r in [2.0,4.0,6.0]:
+			for i in range(8):
+				var offset:Vector2=Vector2.from_angle(TAU*i/8.0)*float(r)
+				if terrain.water_depth(at.x+offset.x,at.z+offset.y)>0.18:
+					return true
+		return false
+	if row.kind in ["rain_collector","solar"]:
+		var query:=PhysicsRayQueryParameters3D.create(to_global(at+Vector3.UP*1.5),to_global(at+Vector3.UP*45.0),1,[targets[id].get_rid()])
+		return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+	return false
+
+func step_network(elapsed:float)->void:
+	if network_visual_dirty:
+		refresh_network_visuals()
+	if network.devices.is_empty():
+		network.tick=floori(elapsed/Network.TICK)
+		return
+	var positions:=network_positions()
+	var wet:Dictionary={}
+	for id in network.devices:
+		if network.devices[id].kind in ["water_pump","rain_collector","solar"]:
+			wet[id]=network_wet(id)
+	Network.advance(network,machines,network_chests(),plots,positions,wet,world_seed_value,elapsed)
+
+func network_status(id:String)->String:
+	var grid:=Network.topology(network.devices,network_positions())
+	if not grid.assigned.has(id):
+		return "Sem cabo conectado"
+	var group:String=grid.assigned[id]
+	var charge:=0
+	var capacity:=0
+	var generators:=0
+	for key in network.devices:
+		var row:Dictionary=network.devices[key]
+		if not row.enabled or grid.assigned.get(key,"")!=group:
+			continue
+		if row.kind=="battery":
+			charge+=int(row.charge)
+			capacity+=Network.BATTERY_CAP
+		elif row.kind in ["solar","wind","generator"]:
+			generators+=1
+	return "Rede elétrica: %d fonte(s) · %d/%d energia armazenada" % [generators,charge,capacity]
+
+func network_view(id:String)->Dictionary:
+	var row:Dictionary=network.devices[id]
+	var result:Dictionary={"status":network_status(id),"wet":network_wet(id),"source":{},"dest":{},"filters":[]}
+	if row.kind not in Network.ROUTES:
+		return result
+	var chests:=network_chests()
+	var positions:=network_positions()
+	for side in ["source","dest"]:
+		for endpoint in Network.route_options(id,side,network.devices,machines,chests,positions):
+			result[side][endpoint]=str(targets[endpoint].get_meta("title"))+" · "+("oficina" if endpoint in ["furnace","recycler"] else endpoint.trim_prefix("build_furniture_"))
+	var options:Array[String]=[]
+	if row.kind=="thermal_pipe":
+		options.assign(Recipes.THERMAL.keys())
+	elif row.kind=="belt":
+		for item in Catalog.ITEMS:
+			if Catalog.max_condition(item)==0:
+				options.append(item)
+	for item in options:
+		if row.source!="" and machines.has(row.source) and not Recipes.produces(machines[row.source].kind,item):
+			continue
+		if row.dest!="" and machines.has(row.dest) and not Recipes.accepts(machines[row.dest].kind,item):
+			continue
+		result.filters.append(item)
+	return result
+
+func network_command(id:String,action:String,args:Dictionary,inv:RefCounted)->bool:
+	if not network.devices.has(id):
+		return false
+	var row:Dictionary=network.devices[id]
+	match action:
+		"toggle":
+			row.enabled=not row.enabled
+			return true
+		"source","dest":
+			var endpoint:=str(args.get("id",""))
+			if row.kind not in Network.ROUTES:
+				return false
+			if endpoint!="" and endpoint not in Network.route_options(id,action,network.devices,machines,network_chests(),network_positions()):
+				return false
+			row[action]=endpoint
+			row.filter=""
+			return true
+		"filter":
+			var item:=str(args.get("id",""))
+			if row.kind not in Network.ROUTES or (item!="" and item not in network_view(id).filters):
+				return false
+			row.filter=item
+			return true
+		"water_in","water_out":
+			return Network.exchange_water(row,inv,action=="water_in")
+		"fuel_in","fuel_out":
+			return Network.fuel(row,inv,action=="fuel_in")
+		"drain":
+			if row.kind=="battery":
+				row.charge=0
+				return true
+			if row.kind=="generator":
+				row.reserve=0
+				return true
+			if Network.WATER_CAP.has(row.kind):
+				row.water=0
+				return true
+	return false
+
+
+func refresh_network_visuals()->void:
+	network_visual_dirty=false
+	if is_instance_valid(network_visual):
+		network_visual.queue_free()
+		network_visual=null
+	if network.devices.is_empty():
+		return
+	var positions:=network_positions()
+	var grid:=Network.topology(network.devices,positions)
+	var edges:Array=[]
+	for pair in grid.edges:
+		var dest:String=pair[1]
+		if not machines.has(dest) and network.devices.get(dest,{}).get("kind","") not in ["power_cable","solar","wind","generator","battery","belt","water_pump"]:
+			continue
+		edges.append([positions[pair[0]]+Vector3.UP*1.52,positions[dest]+Vector3.UP*(1.52 if network.devices.get(dest,{}).get("kind","")=="power_cable" else 0.76),Color("#d5b451")])
+	for id in network.devices:
+		var row:Dictionary=network.devices[id]
+		if row.kind not in Network.ROUTES or not positions.has(id):
+			continue
+		var color:Color={"belt":Color("#a8b1b1"),"thermal_pipe":Color("#db8951"),"water_pipe":Color("#62acc8")}[row.kind]
+		if not row.enabled:
+			color=color.darkened(0.6)
+		for side in ["source","dest"]:
+			if positions.has(row[side]) and Network.near(positions,id,row[side]):
+				edges.append([positions[id]+Vector3.UP*0.42,positions[row[side]]+Vector3.UP*0.42,color])
+	if edges.is_empty():
+		return
+	# One instanced mesh for all schematic connections, never item physics.
+	var mesh:=CylinderMesh.new()
+	mesh.top_radius=0.022
+	mesh.bottom_radius=0.022
+	mesh.height=1.0
+	mesh.radial_segments=5
+	var mat:=StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo=true
+	mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+	mesh.material=mat
+	var multi:=MultiMesh.new()
+	multi.transform_format=MultiMesh.TRANSFORM_3D
+	multi.use_colors=true
+	multi.mesh=mesh
+	multi.instance_count=edges.size()
+	for i in range(edges.size()):
+		var segment:Array=edges[i]
+		var a:Vector3=segment[0]
+		var b:Vector3=segment[1]
+		var delta:=b-a
+		var axis:=delta.normalized()
+		var tangent:=axis.cross(Vector3.FORWARD)
+		if tangent.length_squared()<0.001:
+			tangent=axis.cross(Vector3.RIGHT)
+		tangent=tangent.normalized()
+		var basis:=Basis(tangent,axis,tangent.cross(axis).normalized())
+		basis.y*=maxf(0.01,delta.length())
+		multi.set_instance_transform(i,Transform3D(basis,(a+b)*0.5))
+		multi.set_instance_color(i,segment[2])
+	network_visual=MultiMeshInstance3D.new()
+	network_visual.multimesh=multi
+	network_visual.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(network_visual)

@@ -3,6 +3,7 @@ extends StaticBody3D
 ## frame/leaf are distinct so doors and gates actually open.
 const Layout=preload("res://systems/construction/build_layout.gd")
 const Model=preload("res://components/model_fit.gd")
+const DeviceArt=preload("res://systems/automation/device_art.gd")
 const Furniture=preload("res://systems/world/furniture_art.gd")
 const WOOD:=Color("#9a7955")
 const DARK:=Color("#5c4937")
@@ -84,6 +85,10 @@ func _ready()->void:
 			Furniture.attach(self,row.kind,1.0,Vector3.ZERO,tint if preview else null)
 			var bounds:Vector3=Furniture.SIZES[row.kind]
 			collider(Vector3(0,bounds.y*0.5,0),bounds)
+	if DeviceArt.SIZES.has(row.kind):
+		DeviceArt.attach(self,row.kind,tint if preview else null)
+		var bounds:Vector3=DeviceArt.SIZES[row.kind]
+		collider(Vector3(0,bounds.y*0.5,0),bounds)
 	batch_boards()
 	if preview:
 		for mesh in find_children("*","MeshInstance3D",true,false):

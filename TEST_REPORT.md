@@ -1,11 +1,11 @@
-# Testes — 0.6.0 (16/12/2026)
+# Testes — 0.7.0 (16/12/2026)
 
 Godot 4.8 stable, Linux headless; lógica, física, cenas e callbacks reais dos controles. Não equivale a avaliação visual, auditiva ou de desempenho em dispositivo.
 
 | Verificação | Resultado |
 |---|---|
-| tests/run_tests.gd | 781 verificações, 0 falhas |
-| Regressão 0.0.5–0.5.0 (mundo, inventário, indústria, combate, equipamentos e salvamento) | Aprovada |
+| tests/run_tests.gd | 841 verificações, 0 falhas |
+| Regressão 0.0.5–0.6.0 (mundo, inventário, indústria, combate, equipamentos e salvamento) | Aprovada |
 | Clima: reprodução determinística, chuva, umidade, vento, estação, alteração de neblina/iluminação | Aprovada |
 | Abrigo: raycast sob telhado real, término de gotas no teto, quantidade limitada e interrupção em céu limpo | Aprovado |
 | Fisiologia: molhar/secar, diferenças térmicas, sono/fadiga, oxigênio, dano por afogamento sem sangramento | Aprovada |
@@ -35,7 +35,14 @@ Godot 4.8 stable, Linux headless; lógica, física, cenas e callbacks reais dos 
 | GitHub Actions da versão 0.3.0 | Aprovada: https://github.com/SrTristeSad/Afterfall-Rebuild/actions/runs/49895917349 |
 | GitHub Actions da versão 0.4.0 | Aprovada: https://github.com/SrTristeSad/Afterfall-Rebuild/actions/runs/49897711289 |
 | GitHub Actions da versão 0.5.0 | Aprovada: https://github.com/SrTristeSad/Afterfall-Rebuild/actions/runs/49899641043 |
-| GitHub Actions da versão 0.6.0 | Acompanhar execução do commit publicado |
+| GitHub Actions da versão 0.6.0 | Aprovada: https://github.com/SrTristeSad/Afterfall-Rebuild/actions/runs/49903455198 |
+| Automação: baú, esteiras, duto térmico, máquinas e lote contado; falta de energia, estoque cheio, item durável | Aprovados |
+| Eletricidade: conexões, desligamento, geração, bateria, isolamento de redes, consumo e combustível | Aprovados |
+| Hidráulica: bombeamento, chuva, reservatório, garrafas, transporte e irrigação com conservação | Aprovada (simulação) |
+| Fábrica 3×3: construção física com 9 endpoints/dispositivos, mira no gerador, configuração pelos callbacks do HUD e produção real em estoque final | Aprovada |
+| 12 dispositivos construíveis, bloqueio de remoção quando preenchidos | Aprovados |
+| Save v10, migração v9, rejeição de referências órfãs e reload regional | Aprovados |
+| GitHub Actions da versão 0.7.0 | Acompanhar execução do commit publicado |
 | Windows/Android, FPS, qualidade visual/auditiva e gestos em hardware real | Pendentes |
 
 Histórico 0.3.0: 290 verificações, 1 falha na comparação de slots JSON (números decimais versus inteiros canônicos). Após normalizar os slots antes da comparação, 290/0. Rodada final acrescentou o ciclo de água e passou 311/0.
@@ -45,5 +52,7 @@ Construção: primeira rodada 347/0, com aviso intermitente de referências ao e
 0.5.0: rodada inicial da agricultura 409/0. Rodada ampliada 431/1: cenário de teste exigia margem alta demais para a geometria de margem existente; corrigido o seletor de terreno de teste para localizar margem seca real. Rodada final 437/0, sem erros. Importação, inicialização, PCK 2,2 MiB e execução a partir de diretório externo aprovadas.
 
 0.6.0: regressão com 505/0; rodada ampliada de indústria e integração 781/0. Importação, boot, exportação PCK de 2,3 MiB e inicialização externa aprovados; logs sem erros de script, falhas ou avisos.
+
+0.7.0: erro inicial de inferência de tipo corrigido; duas rodadas de integração 808/1 por chave StringName na preparação dos materiais do teste de esteira (não era falha de colocação do jogo); correção e rodada completa 841/0. Importação final, inicialização, exportação PCK de 2,4 MiB e boot do pacote externo aprovados, sem erros/avisos nos logs finais.
 
 Reproduzir com `godot --headless --path . --editor --import` e `godot --headless --path . -s tests/run_tests.gd`, ou `test.bat`. Saves e preferências isolados. Catálogo gerado com `tools/export_catalog.gd`.

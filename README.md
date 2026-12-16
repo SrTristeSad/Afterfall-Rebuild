@@ -1,4 +1,4 @@
-# Afterfall: Rebuild — 0.6.0
+# Afterfall: Rebuild — 0.7.0
 
 Sobrevivência sandbox pós-apocalíptica 3D, single-player e offline. Projeto autoral de SrTristeSad, construído em Godot 4/GDScript. **Marco pré-alfa**: mundo regional explorável e cadeia inicial de reaproveitamento, não o Alfa 1.
 
@@ -32,6 +32,8 @@ Sobrevivência sandbox pós-apocalíptica 3D, single-player e offline. Projeto a
 - Na oficina coberta, use a fornalha: até quatro sucatas de ferro + uma madeira por lote de 8 s.
 - Use a recicladora para moldar barras (uma unidade líquida = uma barra).
 - H nas máquinas fixas abre o painel universal (estoque separado do modo rápido F). Selecione uma receita, deposite matéria-prima, inicie o lote, saia do painel e aguarde; reabra para enviar saídas a estações próximas e retirar produtos sólidos.
+- Automatize uma cadeia de baú → esteira → fornalha → duto térmico → recicladora → esteira → baú. F configura os dispositivos; um cabo une fonte elétrica e consumidores. Escolha repetição no painel de cada máquina.
+- Colete chuva ou bombeie água perto de rios/lagos com eletricidade, transfira por tubulação para reservatórios e irrigadores. Use garrafas vazias para retirar água bruta. Consulte [AUTOMATION.md](AUTOMATION.md).
 - Construa fornalha, recicladora, processadora, serraria, misturadora e montadora. F abre o painel de cada máquina; recupere eletrodomésticos, pneus, mecanismos, entulho e eletrônico em locais abandonados, separando materiais para moldagem. Consulte [INDUSTRY.md](INDUSTRY.md).
 - Com duas barras e uma madeira, fabrique um machado na bancada. Mire nas árvores e interaja para conseguir madeira, consumindo 8 pontos de condição por corte.
 - Caminhe pelas estradas conectadas para explorar casas isoladas, bosques e postos abandonados. O mapa finito possui 81 regiões e aproximadamente 4,82 km²; até nove regiões vizinhas permanecem carregadas.

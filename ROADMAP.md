@@ -15,7 +15,7 @@ O planejamento e os trinta requisitos de Alfa permanecem integralmente em AGENTS
 | 0.4 Construção/armazenamento/abrigo | 0.4.0: grade modular de 4 m com fundações, paredes, janelas, portas, telhados, rampas, cercas, portões, baú, cama e bancada. Custos e suporte, abrigo real, integridade, manutenção, armazenamento e persistência. Multiandares e ampliação artística pendentes. |
 | 0.5 Agricultura/animais/ecossistema | 0.5.0: solo, sementes, 3 cultivos e macieira, estágios, irrigação, fertilidade, colheita, sementes recuperadas; pesca por estoque/tempo, cervo animado e caça, cozinha, regeneração de árvores. Pecuária, variedade, desertificação visual e irrigação automatizada pendentes. |
 | 0.6 Reciclagem/indústria | 0.6.0: seis máquinas construíveis, 34 receitas, recuperação finita de objetos, seis intermediários térmicos, transferência manual direta, estoques e lotes individuais; base funcional. Energia, redes, balanceamento e variedade de uso pendentes. |
-| 0.7 Automação/eletricidade/hidráulica | Pendente. |
+| 0.7 Automação/eletricidade/hidráulica | 0.7.0: doze dispositivos construíveis, logística com filtros, dutos térmicos e de água, eletricidade em componentes, fontes renováveis/biomassa, baterias, bombas, reservatórios e irrigação. Produção repetida e save v10. Base representativa; mais peças, sensores, válvulas e iluminação pendentes. |
 | 0.8 Veículos/transporte | Pendente; carro estático como fonte de sucata. |
 | 0.9 Integração, desempenho, salvamento | Pendente. |
 | Alfa 1 | Não concluído. |

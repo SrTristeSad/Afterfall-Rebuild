@@ -85,7 +85,7 @@ static func take(trial: Array,id: String,qty: int) -> bool:
 				return true
 	return left==0
 
-func change(delta: Dictionary) -> bool:
+func change(delta: Dictionary,commit:bool=true) -> bool:
 	var trial:=slots_snapshot()
 	for id in delta:
 		if not id is String or not Catalog.has(id) or not delta[id] is int or absi(delta[id])>10000:
@@ -95,8 +95,12 @@ func change(delta: Dictionary) -> bool:
 	for id in delta:
 		if delta[id]>0 and not put(trial,id,delta[id]):
 			return false
-	_slots=trial
+	if commit:
+		_slots=trial
 	return true
+
+func can_change(delta:Dictionary)->bool:
+	return change(delta,false)
 
 func convert_one(input_id:String,output_id:String,index:int=-1)->bool:
 	# Preserve the exact selected slot and perform the conversion atomically.

@@ -21,6 +21,7 @@ const Farm=preload("res://systems/agriculture/farm.gd")
 const Fish=preload("res://systems/ecosystem/fish_stock.gd")
 const Building=preload("res://systems/construction/build_layout.gd")
 const Placement=preload("res://systems/construction/build_placement.gd")
+const Network=preload("res://systems/automation/network.gd")
 const Industry=preload("res://systems/industry/recipes.gd")
 const Machine=preload("res://systems/industry/machine.gd")
 var failures := 0
@@ -509,7 +510,7 @@ func run() -> void:
 	verify(world.region.coord==Vector2i(1,0) and world.region.door_open and not world.region.targets.has("casa_maca"),"door and loot restored after regional unload")
 	verify(world.save_world(false),"save from outside origin")
 	var regional := Save.read(world.seed_value)
-	verify(regional.format==9 and regional.regions.has("0,0") and regional.regions.has("1,0"),"regional format retains both changes")
+	verify(regional.format==10 and regional.regions.has("0,0") and regional.regions.has("1,0"),"regional format retains both changes")
 	verify(regional.position[0]>122.0,"global coordinates saved")
 	var invalid := regional.duplicate(true)
 	invalid.regions["5,0"]={"collected":[],"door_open":false}
@@ -525,7 +526,7 @@ func run() -> void:
 	legacy_file.store_string(JSON.stringify(legacy))
 	legacy_file.close()
 	var upgraded := Save.read_file(Save.path_for(world.seed_value)+".legacy",world.seed_value)
-	verify(upgraded.format==9 and upgraded.regions["0,0"].collected.has(first_tree_id) and upgraded.regions["0,0"].door_open,"v1 file migrates without losing collected tree or door")
+	verify(upgraded.format==10 and upgraded.regions["0,0"].collected.has(first_tree_id) and upgraded.regions["0,0"].door_open,"v1 file migrates without losing collected tree or door")
 	main.leave_world()
 	await settle()
 	main.enter_world(638412,regional)
@@ -677,7 +678,7 @@ func run() -> void:
 		version2.regions[key].erase("drops")
 	verify(Save.validate(version2,world.seed_value),"v2 save accepted")
 	var migrated:=Save.upgrade(version2)
-	verify(migrated.format==9 and migrated.regions["1,0"].collected.has("casa_maca") and migrated.regions["1,0"].containers.is_empty(),"v2 migration preserves visited regional state")
+	verify(migrated.format==10 and migrated.regions["1,0"].collected.has("casa_maca") and migrated.regions["1,0"].containers.is_empty(),"v2 migration preserves visited regional state")
 	# Backpack pickup at rural site via real ray, equipment and quickbar UI.
 	world.player.position=world.stream.ground_at(0,-Layout.SIZE+16)+Vector3.UP*0.15
 	world.player.velocity=Vector3.ZERO
@@ -758,7 +759,7 @@ func run() -> void:
 	v3.erase("inventory_slots")
 	verify(Save.validate(v3,world.seed_value),"v3 counts-only save still valid")
 	var v4:=Save.upgrade(v3)
-	verify(v4.format==9 and v4.inventory_slots.size()==12 and v4.equipment.hand=="axe","v3 migration preserves axe and capacity")
+	verify(v4.format==10 and v4.inventory_slots.size()==12 and v4.equipment.hand=="axe","v3 migration preserves axe and capacity")
 	var legacy_current:=gear_save.duplicate(true)
 	legacy_current.format=5
 	for key in ["oxygen","wetness","body_temperature","sleep_debt"]:
@@ -767,7 +768,7 @@ func run() -> void:
 	var canonical_current:=Inventory.new()
 	canonical_current.capacity=Gear.expected_capacity(gear_save.equipment)
 	canonical_current.restore_slots(gear_save.inventory_slots)
-	verify(Save.validate(legacy_current,world.seed_value) and migrated_current.format==9 and migrated_current.needs.oxygen==100.0 and migrated_current.inventory_slots==canonical_current.slots_snapshot(),"v5 migration preserves exact durable inventory, adds survival defaults")
+	verify(Save.validate(legacy_current,world.seed_value) and migrated_current.format==10 and migrated_current.needs.oxygen==100.0 and migrated_current.inventory_slots==canonical_current.slots_snapshot(),"v5 migration preserves exact durable inventory, adds survival defaults")
 	var legacy4:=gear_save.duplicate(true)
 	legacy4.format=4
 	legacy4.equipment.erase("torso")
@@ -861,6 +862,8 @@ func run() -> void:
 	await test_farming(world,world.stream.regions[Vector2i.ZERO])
 	await test_wildlife(world,world.stream.regions[Vector2i.ZERO])
 	await test_industry(world,world.stream.regions[Vector2i.ZERO])
+	test_network_data()
+	await test_network_world(world,world.stream.regions[Vector2i.ZERO])
 	main.queue_free()
 	await settle(12)
 	var test_dir := DirAccess.open(Save.directory)
@@ -1013,7 +1016,7 @@ func test_farming(world:Node3D,region:Node3D)->void:
 	for sector in old.regions.values():
 		for field in ["plots","fish_cells","regrowth"]:
 			sector.erase(field)
-	verify(Save.validate(old,world.seed_value) and Save.upgrade(old).format==9,"v7 migration preserves built world")
+	verify(Save.validate(old,world.seed_value) and Save.upgrade(old).format==10,"v7 migration preserves built world")
 	var inv:=Inventory.new()
 	verify(inv.change({"seed_greens":2,"seed_carrot":1,"seed_tomato":1,"seed_apple":1,"raw_water":2,"compost":1}),"farm test supplies")
 	var row:=Farm.make(Vector2i.ZERO,0.3,0.0,0.72)
@@ -1337,4 +1340,244 @@ func test_industry(world:Node3D,region:Node3D)->void:
 		for id in state.buildings.keys():
 			if state.buildings[id].kind in Industry.KINDS:
 				state.buildings.erase(id)
-	verify(Save.validate(old,world.seed_value) and Save.upgrade(old).format==9,"format 8 migration")
+	verify(Save.validate(old,world.seed_value) and Save.upgrade(old).format==10,"format 8 migration")
+
+func test_network_data()->void:
+	var state:=Network.initial()
+	state.tick=0
+	var machines:Dictionary={"furnace":Machine.make("furnace"),"recycler":Machine.make("recycler")}
+	var storage:Dictionary={"raw":Inventory.new(),"done":Inventory.new()}
+	storage.raw.change({"scrap_iron":4,"wood":2})
+	var positions:Dictionary={"raw":Vector3(-8,0,0),"furnace":Vector3.ZERO,"recycler":Vector3(8,0,0),"done":Vector3(16,0,0)}
+	var devices:Dictionary=state.devices
+	var placements:Dictionary={"in":["belt",Vector3(-4,0,0)],"hot":["thermal_pipe",Vector3(4,0,0)],"out":["belt",Vector3(12,0,0)],"solar":["solar",Vector3(0,0,8)],"battery":["battery",Vector3(4,0,8)],"wind":["wind",Vector3(8,0,8)],"generator":["generator",Vector3(12,0,8)]}
+	for i in range(6):
+		placements["cable_"+str(i)]=["power_cable",Vector3(-8+i*4,0,4)]
+	for id in placements:
+		devices[id]=Network.make(placements[id][0])
+		positions[id]=placements[id][1]
+	for pair in [["in","raw","furnace"],["hot","furnace","recycler"],["out","recycler","done"]]:
+		devices[pair[0]].source=pair[1]
+		devices[pair[0]].dest=pair[2]
+		verify(Network.route_ready(pair[0],devices,machines,storage,positions),"valid route "+pair[0])
+	state.repeat={"furnace":2,"recycler":4}
+	devices.generator.fuel=3
+	var grid:=Network.topology(devices,positions)
+	verify(grid.pools.size()==1 and grid.assigned.has("furnace") and grid.assigned.has("out"),"connected cables share one grid")
+	Network.advance(state,machines,storage,{},positions,{"solar":true},314,100.0)
+	verify(storage.done.amount("iron_bar")==4 and storage.raw.contents.is_empty() and state.repeat.is_empty(),"automated chest-furnace-pipe-recycler-chest exact output")
+	verify(machines.furnace.input.is_empty() and machines.furnace.output.is_empty() and machines.recycler.input.is_empty() and machines.recycler.output.is_empty(),"no remainder or duplication in production line")
+	verify(int(devices.battery.charge)>0 and int(devices.battery.charge)<=Network.BATTERY_CAP,"surplus stored in bounded battery")
+	for i in range(6):
+		devices["cable_"+str(i)].enabled=false
+	grid=Network.topology(devices,positions)
+	verify(grid.pools.is_empty() and not Network.spend(grid,"furnace",devices,1),"disabled cables disconnect power")
+	storage.raw.change({"scrap_iron":2,"wood":1})
+	state.repeat.furnace=1
+	Network.advance(state,machines,storage,{},positions,{},314,120.0)
+	verify(storage.raw.amount("wood")==1 and machines.furnace.input.is_empty() and state.repeat.furnace==1,"no power stops belt and automatic starts")
+	verify(Machine.deposit(machines.furnace,storage.raw,"scrap_iron",2) and Machine.deposit(machines.furnace,storage.raw,"wood",1) and Machine.start(machines.furnace,120.0),"manual production needs no power")
+	Network.advance(state,machines,storage,{},positions,{},314,140.0)
+	verify(machines.recycler.input.hot_iron==2,"thermal duct can transfer without power or player inventory")
+	var full:=Inventory.new()
+	full.capacity=1
+	full.change({"wood":10})
+	var row:=Machine.make("recycler")
+	row.output={"iron_bar":1}
+	verify(not Network.deliver("recycler","done","iron_bar",{"recycler":row},{"done":full}) and row.output.iron_bar==1,"full chest preserves output")
+	var durable:=Inventory.new()
+	durable.change({"axe":1})
+	durable.wear(0,40)
+	verify(not Network.deliver("raw","done","axe",{},{"raw":durable,"done":storage.done}) and durable.slot(0).condition==60,"belt cannot alter durable item condition")
+	verify(not Network.filter_valid("belt","hot_iron") and Network.filter_valid("thermal_pipe","hot_iron"),"thermal materials cannot enter belt")
+	var battery:=Network.make("battery")
+	battery.charge=3
+	var isolated:Dictionary={"battery":battery,"cable":Network.make("power_cable")}
+	var small_grid:=Network.topology(isolated,{"battery":Vector3(0,0,2),"cable":Vector3.ZERO,"consumer":Vector3(2,0,0),"far":Vector3(30,0,0)})
+	Network.generation(small_grid,isolated,23.0,{"cloud":0.0,"wind":0.0})
+	verify(not Network.spend(small_grid,"far",isolated,1) and Network.spend(small_grid,"consumer",isolated,2) and battery.charge==1 and not Network.spend(small_grid,"consumer",isolated,2),"isolated battery cannot overspend")
+	var hydraulic:=Network.initial()
+	hydraulic.tick=0
+	var dp:Dictionary=hydraulic.devices
+	var wp:Dictionary={}
+	for placement in [["pump","water_pump",Vector3.ZERO],["pipe","water_pipe",Vector3(4,0,0)],["tank","water_tank",Vector3(8,0,0)],["pipe2","water_pipe",Vector3(12,0,0)],["irrigator","irrigator",Vector3(16,0,0)],["cable","power_cable",Vector3(0,0,4)],["wind","wind",Vector3(0,0,8)],["rain","rain_collector",Vector3(30,0,0)]]:
+		dp[placement[0]]=Network.make(placement[1])
+		wp[placement[0]]=placement[2]
+	dp.pipe.source="pump"
+	dp.pipe.dest="tank"
+	dp.pipe2.source="tank"
+	dp.pipe2.dest="irrigator"
+	var plot:=Farm.make(Vector2i(8,1),0.0,0.0,0.7)
+	plot.kind="greens"
+	plot.moisture=0.1
+	var plots:Dictionary={"plot_8_1":plot}
+	Network.advance(hydraulic,{}, {},plots,wp,{"pump":true,"rain":false},130,2.0)
+	verify(plot.moisture>0.5 and int(dp.pump.water)+int(dp.tank.water)+int(dp.irrigator.water)==0,"powered pump, pipe, tank and irrigation conserve one water unit")
+	Network.advance(hydraulic,{}, {},plots,wp,{"pump":false,"rain":false},130,4.0)
+	verify(int(dp.pump.water)==0,"pump without water source produces nothing")
+	var inv:=Inventory.new()
+	inv.capacity=1
+	inv.change({"raw_water":1})
+	verify(Network.exchange_water(dp.tank,inv,true) and inv.amount("empty_bottle")==1 and dp.tank.water==1,"tank filled without losing bottle")
+	verify(Network.exchange_water(dp.tank,inv,false) and inv.amount("raw_water")==1 and dp.tank.water==0,"tank withdrawal preserves bottle and volume")
+	var rain_time:=0.0
+	for i in range(1,100):
+		var t:=float(i)*90.0+20.0
+		if float(Weather.sample(130,t).rain)>0.9:
+			rain_time=t
+			break
+	verify(rain_time>0.0,"deterministic rain sample")
+	var rain_grid:=Network.topology(dp,wp)
+	Network.tick(hydraulic,{}, {},{},wp,{"rain":true},rain_grid,130,rain_time)
+	verify(dp.rain.water==1,"collector stores actual rain")
+	Network.tick(hydraulic,{}, {},{},wp,{"rain":false},rain_grid,130,rain_time+2)
+	verify(dp.rain.water==1,"covered rain collector receives no rain")
+	var fuelbag:=Inventory.new()
+	fuelbag.change({"wood":2})
+	var gen:=Network.make("generator")
+	verify(Network.fuel(gen,fuelbag,true) and gen.fuel==1 and fuelbag.amount("wood")==1,"generator consumes deposited fuel")
+	verify(Network.fuel(gen,fuelbag,false) and gen.fuel==0 and fuelbag.amount("wood")==2,"unused fuel recovered")
+
+func network_place(region:Node3D,cell:Vector2i,kind:String)->String:
+	var supplies:=Inventory.new()
+	supplies.capacity=24
+	var materials:Dictionary=Building.ITEMS[kind].cost.duplicate()
+	materials["wood"]=int(materials.get("wood",0))+6
+	if not supplies.change(materials):
+		printerr("NETWORK PLACEMENT: supplies ",kind," ",materials)
+		return ""
+	var f:=Placement.candidate(region,cell,"floor",0)
+	if not f.reason.is_empty() or not region.place_build(f.row,supplies):
+		printerr("NETWORK PLACEMENT: floor ",cell," ",kind," ",f.reason)
+		return ""
+	await settle()
+	var p:=Placement.candidate(region,cell,kind,0)
+	if not p.reason.is_empty() or not region.place_build(p.row,supplies):
+		printerr("NETWORK PLACEMENT: device ",cell," ",kind," ",p.reason," ",supplies.contents)
+		return ""
+	await settle()
+	return Building.key(cell,kind,0)
+
+func test_network_world(world:Node3D,region:Node3D)->void:
+	# A 3x3 physical factory; every endpoint is one or two cells from its link.
+	world.player.position=region.ground_at(0,9)+Vector3.UP*0.15
+	world.player.velocity=Vector3.ZERO
+	await settle()
+	var base:=Vector2i(999,999)
+	for z in range(-22,20):
+		for x in range(-22,20):
+			var here:=Vector2i(x,z)
+			var valid:=true
+			var lo:=INF
+			var hi:=-INF
+			for dz in range(3):
+				for dx in range(3):
+					var trial:=Placement.candidate(region,here+Vector2i(dx,dz),"floor",0)
+					if not trial.reason.is_empty():
+						valid=false
+						break
+					lo=minf(lo,float(trial.row.y))
+					hi=maxf(hi,float(trial.row.y))
+				if not valid:
+					break
+			if valid and hi-lo<0.035:
+				base=here
+				break
+		if base.x!=999:
+			break
+	verify(base.x!=999,"locate physical 3x3 factory parcel")
+	if base.x==999:
+		return
+	var ids:Dictionary={}
+	var layout:Dictionary={"raw":[Vector2i(0,0),"chest"],"in":[Vector2i(1,0),"belt"],"furnace":[Vector2i(2,0),"furnace"],"hot":[Vector2i(2,1),"thermal_pipe"],"recycler":[Vector2i(2,2),"recycler"],"out":[Vector2i(1,2),"belt"],"done":[Vector2i(0,2),"chest"],"generator":[Vector2i(0,1),"generator"],"cable":[Vector2i(1,1),"power_cable"]}
+	for name in layout:
+		var cell:Vector2i=base+layout[name][0]
+		var kind:String=layout[name][1]
+		var id:=await network_place(region,cell,kind)
+		verify(id!="","factory physical placement "+name)
+		if id=="":
+			return
+		ids[name]=id
+	# The generator and belt are actual raycast-accessible targets.
+	world.inventory=Inventory.new()
+	world.equipment=Gear.new()
+	world.inventory.change({"wood":12})
+	var gen:Node3D=region.targets[ids.generator]
+	# Approach from outside the foundation cluster, unobstructed by the other stations.
+	var gen_at:Vector3=gen.global_position+Vector3(-1.9,0.04,0)
+	await aim(world,ids.generator,gen_at)
+	world.interact()
+	verify(world.hud.selected_panel=="network" and world.network_id==ids.generator,"generator opens real F panel")
+	if world.hud.selected_panel!="network":
+		world.open_network(region,ids.generator)
+	for i in range(12):
+		world.hud.network_action.emit("fuel_in",{})
+	verify(region.network.devices[ids.generator].fuel==12 and world.inventory.amount("wood")==0,"HUD deposits real generator fuel")
+	world.toggle_pause()
+	for route in [["in","raw","furnace"],["hot","furnace","recycler"],["out","recycler","done"]]:
+		world.open_network(region,ids[route[0]])
+		world.hud.network_action.emit("source",{"id":ids[route[1]]})
+		world.hud.network_action.emit("dest",{"id":ids[route[2]]})
+		verify(region.network.devices[ids[route[0]]].source==ids[route[1]] and region.network.devices[ids[route[0]]].dest==ids[route[2]],"HUD route configuration "+route[0])
+		world.toggle_pause()
+	region.storage.inventories[ids.raw].change({"scrap_iron":2,"wood":1})
+	for pair in [["furnace",1],["recycler",2]]:
+		world.open_industry(region,ids[pair[0]])
+		world.hud.industry_action.emit("repeat",{"count":pair[1]})
+		world.toggle_pause()
+	verify(region.network.repeat.size()==2,"HUD enables repeat counts")
+	world.elapsed+=44.0
+	world.stream.step_ecology(world.elapsed)
+	verify(region.storage.inventories[ids.done].amount("iron_bar")==2 and region.storage.inventories[ids.raw].contents.is_empty(),"real constructed factory processes finite scrap")
+	verify(region.network.repeat.is_empty(),"specified batches stop")
+	var constructed:Dictionary={"belt":true,"thermal_pipe":true,"generator":true,"power_cable":true}
+	# All remaining devices have geometry, real placement, save and interaction.
+	for kind in Network.KINDS:
+		if constructed.has(kind):
+			continue
+		var placed:=""
+		for z in range(-22,23):
+			for x in range(-22,23):
+				var cell:=Vector2i(x,z)
+				if not Placement.candidate(region,cell,"floor",0).reason.is_empty():
+					continue
+				placed=await network_place(region,cell,kind)
+				if placed!="":
+					break
+			if placed!="":
+				break
+		verify(placed!="" and region.network.devices.has(placed),"physical infrastructure "+kind)
+		if placed=="":
+			continue
+		if kind=="water_tank":
+			region.network.devices[placed].water=4
+			verify(not region.can_remove_build(placed),"filled tank protected from relocation")
+		if kind=="battery":
+			region.network.devices[placed].charge=3
+			verify(not region.can_remove_build(placed),"charged battery protected")
+	var snapshot:Dictionary=world.snapshot()
+	verify(Save.validate(snapshot,world.seed_value) and Save.write(world.seed_value,snapshot),"network state saves")
+	var restored:=Save.read(world.seed_value)
+	verify(restored.regions["0,0"].network.devices[ids.hot].source==ids.furnace and restored.regions["0,0"].network.devices[ids.hot].dest==ids.recycler,"configured route JSON roundtrip")
+	var invalid:=snapshot.duplicate(true)
+	invalid.regions["0,0"].network.devices[ids.hot].dest="orphan"
+	verify(not Save.validate(invalid,world.seed_value),"orphan network route rejected")
+	world.stream.unload_region(Vector2i.ZERO)
+	world.stream.load_region(Vector2i.ZERO)
+	world.region=world.stream.regions[Vector2i.ZERO]
+	region=world.region
+	await settle()
+	verify(region.network.devices[ids.hot].source==ids.furnace and region.storage.inventories[ids.done].amount("iron_bar")==2,"factory and output restored across streaming")
+	verify(region.can_remove_build(ids.furnace),"empty furnace can be removed")
+	region.erase_build(ids.furnace)
+	verify(region.network.devices[ids.hot].source=="" and region.network.devices[ids["in"]].dest=="","removing endpoint clears references")
+	verify(Save.validate(world.snapshot(),world.seed_value),"save valid after dismantling route endpoint")
+	# v9 has all previous industry fields but no infrastructure.
+	var old:Dictionary=snapshot.duplicate(true)
+	old.format=9
+	for sector in old.regions.values():
+		sector.erase("network")
+		for id in sector.buildings.keys():
+			if sector.buildings[id].kind in Network.KINDS:
+				sector.buildings.erase(id)
+	verify(Save.validate(old,world.seed_value) and Save.upgrade(old).format==10,"format 9 migration")

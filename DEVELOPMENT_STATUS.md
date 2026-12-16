@@ -1,6 +1,6 @@
-# Estado atual — 0.6.0
+# Estado atual — 0.7.0
 
-**Última implementação:** indústria universal com seis máquinas construíveis, 34 receitas, materiais recuperados finitos, estoques individuais, transferências e save v9. Anterior: agricultura, primeira fauna terrestre, pesca e recuperação simplificada do ambiente; alimentos ligados à bancada, sobrevivência e cozinha. Mantidos todos os sistemas de mundo e armazenamento. O documento AGENTS.md contém o prompt autoral original integralmente. Esta é a primeira pré-alfa, não o Alfa 1.
+**Última implementação:** automação industrial, redes elétricas e hidráulicas, 12 dispositivos construíveis, integração com estoques/receitas/cultivo e save v10. Anterior: indústria universal com seis máquinas construíveis, 34 receitas, materiais recuperados finitos, estoques individuais, transferências e save v9. Anterior: agricultura, primeira fauna terrestre, pesca e recuperação simplificada do ambiente; alimentos ligados à bancada, sobrevivência e cozinha. Mantidos todos os sistemas de mundo e armazenamento. O documento AGENTS.md contém o prompt autoral original integralmente. Esta é a primeira pré-alfa, não o Alfa 1.
 
 ## Funcional
 - Menu, nova semente, continuar e mundos separados.
@@ -8,7 +8,7 @@
 - Movimento/corrida/pulo/natação e mergulho, animações do personagem e duas câmeras.
 - HUD contextual PT-BR, bússola, mochila, necessidades, consumo e descanso básico.
 - Recuperação finita de sucata; processamento com duração, molde sem perda em mochila cheia, fabricação de machado, coleta de madeira.
-- Salvamento JSON v9 com migração de v1 a v8, autosave, gravação segura, backup, restauração de objetos cortados/coletados e processo industrial.
+- Salvamento JSON v10 com migração de v1 a v9, autosave, gravação segura, backup, restauração de objetos cortados/coletados e processo industrial.
 - Depósitos de distribuição, oficinas mecânicas, propriedades rurais, postos médicos e mercearias adicionados sobre terreno existente, com rampas e recursos contextuais.
 - Recipientes de 24 espaços (pilhas), transferência bilateral por quantidade, estoque vazio persistente, soltura de itens e recuperação em piso seco.
 - Curativos +18 vida e −1 nível de sangramento; kit médico +50 e encerra sangramento. Mapa de setores visitados, com detalhes do local.
@@ -24,21 +24,22 @@
 - Agachar reduz ruído e campo visual efetivo das ameaças. Infectado investiga sons, percebe por cone e contorna obstáculos simples.
 - Áudio procedural do legado em OGG (11 efeitos/ambientes); volume de ambiente/efeitos controlável e persistido à parte. Passos secos/molhados, sons de infectado e combate.
 - Coleta por mira na superfície de água, garrafa vazia conservada após consumo, cozinha de campo com tratamento de 12s, combustível e produto pronto persistentes.
-- Construção: 17 peças modulares, encaixes compartilhados, prévias verdes/vermelhas, custos atômicos, validação de terreno e colisões, portas e portões com folhas móveis, telhados integrados à chuva, baús/camas/bancadas, reparo e desmontagem; estado persistente por região.
+- Construção: 29 peças modulares, encaixes compartilhados, prévias verdes/vermelhas, custos atômicos, validação de terreno e colisões, portas e portões com folhas móveis, telhados integrados à chuva, baús/camas/bancadas, reparo e desmontagem; estado persistente por região.
 - Agricultura: quatro espécies cultiváveis (alface, cenoura, tomate, macieira), solo, enxada, água, fertilidade, semente, estágio visual, colheita, recuperação de sementes, composto e progressão regional pelo relógio de jogo.
 - Pesca de margem, vara durável, boia, espera, estoque 3 peixes por trecho e recuperação virtual. Cervo animado em setores selecionados, fuga e caça, carcaça, carne e retorno após 3 dias. Peixe/carne preparados em lotes na cozinha existente.
 - Árvore cortada pode retornar após dias se a célula permanece livre; concentração de cortes reduz fertilidade inicial de novos canteiros e retarda recuperação.
 - Seis tipos de estações com lotes temporizados, cancelamento seguro, entradas/saídas de 40 unidades, conexão manual até 12 m e matérias fundidas nunca carregáveis na mochila; processo salvo individualmente; modo rápido inicial preservado.
+- Automação opcional: esteiras configuráveis com filtro, dutos térmicos e aquáticos, lotes contínuos/quantidade definida; cabo, gerador de biomassa, painel solar, turbina, bateria; coleta de chuva, bomba de margem, reservatório e irrigador integrados ao cultivo.
 - Testes reais de execução headless e workflow CI configurado.
 
 ## Parcial
 - Controles digitais de toque (não testados no aparelho).
 - Inventário por slots com durabilidade em duas classes; faltam validade, catálogo extenso, reparos e proteção mais abrangentes. Modelos de equipamentos ainda precisam de avaliação visual.
 - Combate e ferimentos integrados em escopo inicial: IA com evasão local mas sem navegação global, infectados de um tipo em locais selecionados; faltam outras ameaças, armas e variedade.
-- Oficina original com modo rápido de ferro e painel universal independente; máquinas construíveis e cozinha fixa. Produção industrial manual; energia, redes e usos adicionais de componentes pendentes. Fraturas, infecções, alimentos perecíveis, culinária de refeições e proteção térmica diversificada ainda pendentes.
+- Oficina original com modo rápido de ferro e painel universal independente; máquinas construíveis e cozinha fixa. Produção manual e automática; redes locais simplificadas, componentes industriais usados nos custos dos dispositivos. Sensores, divisão dedicada, válvulas, iluminação e outros usos pendentes. Fraturas, infecções, alimentos perecíveis, culinária de refeições e proteção térmica diversificada ainda pendentes.
 
 ## Próxima tarefa
-**Próximo: 0.7 (automação, eletricidade e hidráulica).** Encadear produção e consumo de componentes industriais, criar redes limitadas e reversíveis, preservando o modo manual. Ainda faltam pecuária, domesticação, variedade de animais, alimentos, sistema ambiental completo e pesca visual subaquática.
+**Próximo: 0.8 (veículos, transporte e expansão).** Recuperar um veículo utilizável, integrar peças, energia/combustível, carga e persistência ao mundo. Refinar a infraestrutura em subversões conforme necessidade. Ainda faltam pecuária, domesticação, variedade de animais, alimentos, sistema ambiental completo e pesca visual subaquática.
 
 A geração regional é a fundação: cidades extensas, fábricas e cavernas ainda não existem; propriedades rurais fornecem sementes e abrigo, e áreas livres podem ser cultivadas pelo jogador.
 
@@ -60,6 +61,7 @@ Depois, expandir catálogo, inventário, ameaças, construção, agricultura/eco
 - Construção 0.4.0: módulos 4 m × 4 m, pé-direito 2,6 m, 160 peças por setor, 1 móvel por célula, cobertura requer 2 bordas estruturais; custos, reparo e restituição provisórios.
 - 0.5.0: canteiros de 2 m, 96 por setor, crescimento em passos de 30 s, janela limitada de 480 passos na recuperação distante, cada trecho de água 12 m e três peixes, recuperação após 720 s; cervos em seis setores, retorno após 2.160 s; valores provisórios.
 - 0.6.0: 40 unidades por buffer, 24 máquinas construídas por setor, alcance de transferência 12 m, receitas de 4–12 s; parâmetros provisórios.
+- 0.7.0: passo de rede 2 s, 48 dispositivos por setor, alcance 6,1 m, bateria 40 energia, reservatório 40 água, histórico até 120 passos; balanceamento provisório.
 - Proposta: manter GDScript sem addons inicialmente e testar candidatos no marco necessário.
 
 ## Pendências

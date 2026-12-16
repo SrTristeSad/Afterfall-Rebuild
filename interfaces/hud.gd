@@ -1,4 +1,6 @@
 extends CanvasLayer
+signal network_action(action:String,args:Dictionary)
+const Network=preload("res://systems/automation/network.gd")
 signal industry_action(action:String,args:Dictionary)
 const Machine=preload("res://systems/industry/machine.gd")
 const Recipes=preload("res://systems/industry/recipes.gd")
@@ -462,7 +464,7 @@ func industry_line(message:String)->void:
 	line.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	list.add_child(line)
 
-func open_industry(row:Dictionary,inv:RefCounted,links:Dictionary,elapsed:float)->void:
+func open_industry(row:Dictionary,inv:RefCounted,links:Dictionary,elapsed:float,auto:int=0,power_status:String="")->void:
 	selected_panel="industry"
 	heading.text=Recipes.TITLES[row.kind]
 	clear_list()
@@ -483,6 +485,11 @@ func open_industry(row:Dictionary,inv:RefCounted,links:Dictionary,elapsed:float)
 	else:
 		industry_line("Processando: %d%% · %.1fs restantes (tempo de jogo)" % [roundi(Machine.progress(row,elapsed)*100),maxf(0.0,float(row.finish)-elapsed)])
 		action_button("Cancelar e devolver matéria-prima",func()->void:industry_action.emit("cancel",{}))
+	industry_line("Automação · "+("contínua" if auto<0 else "%d lotes restantes" % auto if auto>0 else "desligada"))
+	industry_line(power_status+" · 2 energia/lote automático")
+	action_button("Repetir continuamente",func()->void:industry_action.emit("repeat",{"count":-1}))
+	action_button("Produzir 5 lotes",func()->void:industry_action.emit("repeat",{"count":5}))
+	action_button("Desligar repetição",func()->void:industry_action.emit("repeat",{"count":0}))
 	industry_line("Depositar da mochila")
 	for item in inv.contents:
 		if not Recipes.accepts(row.kind,item) or Catalog.max_condition(item)>0:
@@ -516,4 +523,68 @@ func open_industry(row:Dictionary,inv:RefCounted,links:Dictionary,elapsed:float)
 					button.disabled=n<=0
 				if not found and Recipes.THERMAL.has(item):
 					industry_line("Aproxime uma recicladora (até 12 m) para transferir.")
+	panel.show()
+
+
+func network_select(items:Dictionary,current:String,action:String,placeholder:String)->void:
+	var options:=OptionButton.new()
+	var ids:Array[String]=[""]
+	options.add_item(placeholder)
+	for id in items:
+		ids.append(id)
+		options.add_item(str(items[id]))
+	var index:=ids.find(current)
+	options.select(maxi(0,index))
+	options.item_selected.connect(func(i:int)->void:network_action.emit(action,{"id":ids[i]}))
+	list.add_child(options)
+
+func open_network(row:Dictionary,view:Dictionary,inv:RefCounted)->void:
+	selected_panel="network"
+	heading.text=Network.TITLES[row.kind]
+	clear_list()
+	industry_line(("Ativo" if row.enabled else "Desligado")+" · "+str(view.status))
+	action_button("Desligar" if row.enabled else "Ligar",func()->void:network_action.emit("toggle",{}))
+	if row.kind in Network.ROUTES:
+		industry_line("Origem e destino até 6 m da estação · uma unidade/2 s")
+		network_select(view.source,row.source,"source","Selecionar origem")
+		network_select(view.dest,row.dest,"dest","Selecionar destino")
+		if row.kind!="water_pipe":
+			var filters:Dictionary={}
+			for item in view.filters:
+				filters[item]=Recipes.label(item)
+			network_select(filters,row.filter,"filter","Qualquer material compatível")
+		industry_line("Esteira consome energia; dutos são passivos." if row.kind=="belt" else "Duto térmico exclusivo da fornalha à recicladora." if row.kind=="thermal_pipe" else "Transfere água bruta entre reservatórios e irrigadores.")
+	match row.kind:
+		"power_cable":
+			industry_line("Conecta cabos e equipamentos a até 6 m. Desligar rompe este trecho.")
+		"solar":
+			industry_line("Gera 1–3 energia/2 s durante o dia. "+("Céu livre." if view.wet else "Cobertura bloqueia o sol."))
+		"wind":
+			industry_line("Gera 1–2 energia/2 s de acordo com o vento.")
+		"generator":
+			industry_line("Madeira %d/%d · Reserva %d/12 · 4 energia/2 s" % [row.fuel,Network.FUEL_CAP,row.reserve])
+			var deposit:=action_button("Depositar 1 madeira",func()->void:network_action.emit("fuel_in",{}))
+			deposit.disabled=inv.amount("wood")==0 or int(row.fuel)>=Network.FUEL_CAP
+			var withdraw:=action_button("Retirar 1 madeira",func()->void:network_action.emit("fuel_out",{}))
+			withdraw.disabled=int(row.fuel)==0
+			if int(row.reserve)>0:
+				action_button("Dissipar energia restante",func()->void:network_action.emit("drain",{}))
+		"battery":
+			industry_line("Carga %d/%d" % [row.charge,Network.BATTERY_CAP])
+			if int(row.charge)>0:
+				action_button("Descarregar bateria",func()->void:network_action.emit("drain",{}))
+	if Network.WATER_CAP.has(row.kind):
+		industry_line("Água bruta %d/%d" % [row.water,Network.WATER_CAP[row.kind]])
+		if row.kind=="rain_collector":
+			industry_line("Coleta durante a chuva. "+("Céu livre." if view.wet else "Coberto."))
+		elif row.kind=="water_pump":
+			industry_line("Bombeia com energia. "+("Água natural ao alcance." if view.wet else "Sem água natural a até 6 m."))
+		elif row.kind=="irrigator":
+			industry_line("Irriga plantios secos até 6 m, gastando uma unidade de água.")
+		var deposit:=action_button("Esvaziar garrafa de água bruta",func()->void:network_action.emit("water_in",{}))
+		deposit.disabled=inv.amount("raw_water")==0 or int(row.water)>=int(Network.WATER_CAP[row.kind])
+		var take:=action_button("Encher garrafa com água bruta",func()->void:network_action.emit("water_out",{}))
+		take.disabled=inv.amount("empty_bottle")==0 or int(row.water)==0
+		if int(row.water)>0:
+			action_button("Drenar água para o solo",func()->void:network_action.emit("drain",{}))
 	panel.show()

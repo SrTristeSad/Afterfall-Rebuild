@@ -12,7 +12,8 @@ const EDGE_KINDS:=["wall","door","window","fence","gate"]
 const SUPPORTS:=["wall","door","window"]
 const MACHINE_KINDS:=["furnace","recycler","processor","sawmill","mixer","assembler"]
 const MAX_MACHINES:=24
-const FURNITURE:=["chest","bed","bench","furnace","recycler","processor","sawmill","mixer","assembler"]
+const Network=preload("res://systems/automation/network.gd")
+const FURNITURE:=["chest","bed","bench","furnace","recycler","processor","sawmill","mixer","assembler","belt","thermal_pipe","power_cable","solar","wind","generator","battery","rain_collector","water_pump","water_tank","water_pipe","irrigator"]
 const ITEMS:={
 	"floor":{"title":"Fundação / piso","cost":{"wood":6},"hp":120},
 	"wall":{"title":"Parede de madeira","cost":{"wood":5},"hp":150},
@@ -30,7 +31,19 @@ const ITEMS:={
 	"processor":{"title":"Processadora","cost":{"wood":3,"iron_bar":4},"hp":150},
 	"sawmill":{"title":"Serraria","cost":{"wood":4,"iron_bar":3},"hp":140},
 	"mixer":{"title":"Misturadora","cost":{"wood":3,"iron_bar":3},"hp":150},
-	"assembler":{"title":"Montadora","cost":{"wood":4,"iron_bar":3,"gear":2,"electronic_parts":1},"hp":160}
+	"assembler":{"title":"Montadora","cost":{"wood":4,"iron_bar":3,"gear":2,"electronic_parts":1},"hp":160},
+	"belt":{"title":"Esteira logística","cost":{"plank":2,"rubber":1,"gear":1},"hp":120},
+	"thermal_pipe":{"title":"Duto térmico","cost":{"iron_pipe":2,"steel_bar":1},"hp":150},
+	"power_cable":{"title":"Cabo elétrico","cost":{"copper_wire":2,"plastic_sheet":1},"hp":70},
+	"solar":{"title":"Painel solar","cost":{"glass_panel":2,"aluminum_plate":1,"electronic_parts":1,"copper_wire":1},"hp":100},
+	"wind":{"title":"Turbina eólica","cost":{"aluminum_plate":2,"mechanical_parts":1,"copper_wire":2},"hp":130},
+	"generator":{"title":"Gerador de biomassa","cost":{"steel_bar":2,"mechanical_parts":1,"copper_wire":2},"hp":150},
+	"battery":{"title":"Bateria","cost":{"plastic_container":1,"copper_bar":1,"electronic_parts":1},"hp":110},
+	"rain_collector":{"title":"Coletor de chuva","cost":{"plastic_sheet":2,"wood":2},"hp":90},
+	"water_pump":{"title":"Bomba de água","cost":{"iron_pipe":1,"gear":1,"copper_wire":1},"hp":120},
+	"water_tank":{"title":"Reservatório","cost":{"plastic_container":2,"iron_bar":1},"hp":120},
+	"water_pipe":{"title":"Tubulação de água","cost":{"iron_pipe":1,"rubber":1},"hp":100},
+	"irrigator":{"title":"Irrigador","cost":{"iron_pipe":1,"plastic_sheet":1},"hp":80}
 }
 
 static func cell_at(at:Vector3)->Vector2i:
@@ -95,6 +108,13 @@ static func reason(records:Dictionary,row:Dictionary)->String:
 				count+=1
 		if count>=MAX_MACHINES:
 			return "Limite de máquinas no setor."
+	if kind in Network.KINDS:
+		var count:=0
+		for other in records.values():
+			if other.kind in Network.KINDS:
+				count+=1
+		if count>=Network.MAX_DEVICES:
+			return "Limite de infraestrutura no setor."
 	if kind=="floor":
 		for side in range(4):
 			var neighbor:Vector2i=cell+DIRECTIONS[side]

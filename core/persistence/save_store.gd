@@ -1,5 +1,6 @@
 extends RefCounted
-const FORMAT := 9
+const FORMAT := 10
+const Network=preload("res://systems/automation/network.gd")
 const Machine=preload("res://systems/industry/machine.gd")
 const Recipes=preload("res://systems/industry/recipes.gd")
 const Farm=preload("res://systems/agriculture/farm.gd")
@@ -102,6 +103,8 @@ static func valid_region_state(value: Variant,elapsed:float=0.0,sector:String="0
 	for id in buildings:
 		if buildings[id].kind in Recipes.KINDS and not machines.has(id):
 			return false
+	if not Network.valid(value.get("network",Network.initial()),buildings,machines,elapsed,sector):
+		return false
 	var containers:Variant=value.get("containers",{})
 	if not containers is Dictionary:
 		return false
@@ -114,7 +117,7 @@ static func validate(data: Variant, seed_value: int) -> bool:
 	if not data is Dictionary or data.get("seed") != seed_value:
 		return false
 	var format: Variant=data.get("format")
-	if format != 1 and format != 2 and format != 3 and format != 4 and format != 5 and format != 6 and format != 7 and format != 8 and format != FORMAT:
+	if format != 1 and format != 2 and format != 3 and format != 4 and format != 5 and format != 6 and format != 7 and format != 8 and format != 9 and format != FORMAT:
 		return false
 	var pos: Variant = data.get("position")
 	if not pos is Array or pos.size() != 3:
@@ -182,6 +185,7 @@ static func upgrade(data: Dictionary) -> Dictionary:
 		result.regions[key]["drops"]=result.regions[key].get("drops",{})
 		result.regions[key]["container_slots"]=result.regions[key].get("container_slots",{})
 		result.regions[key]["buildings"]=result.regions[key].get("buildings",{})
+		result.regions[key]["network"]=result.regions[key].get("network",Network.initial())
 		for field in ["plots","fish_cells","regrowth","machines"]:
 			result.regions[key][field]=result.regions[key].get(field,{})
 	var inv:=Inventory.new()

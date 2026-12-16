@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0 — 16/12/2026
+- 12 novos dispositivos construíveis: esteira, duto térmico, cabo, solar, eólica, gerador de biomassa, bateria, coletor de chuva, bomba, reservatório, tubulação e irrigador.
+- Logística automática por dados com filtros, transporte entre baús e máquinas, estoques cheios sem perda; produção contínua ou número de lotes com energia.
+- Redes elétricas conectáveis/desligáveis, geração dependente de clima/combustível, carga e distribuição, conexões esquemáticas no mundo.
+- Coleta/distribuição de água bruta, conservação de garrafas, irrigação de plantios secos.
+- Save v10 com configuração, combustível, carga, água, repetição e relógio por setor, migração de v1–v9.
+
 ## 0.6.0 — 16/12/2026
 - Seis máquinas construíveis, 34 receitas industriais, novos objetos recuperáveis e componentes com modelos 3D originais low-poly.
 - Fundição direta de sucata metálica, plástico e vidro; molde separado e transferência de material térmico apenas entre estações próximas.
