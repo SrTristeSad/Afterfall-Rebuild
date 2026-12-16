@@ -5,6 +5,7 @@ varying vec2 ground_position;
 varying float altitude;
 varying float slope;
 uniform bool roads_enabled = false;
+uniform vec2 region_origin = vec2(0.0);
 uniform bool habitat_enabled = false;
 uniform float canopy_strength : hint_range(0.0, 0.5) = 0.0;
 uniform sampler2D habitat_mask : filter_linear, repeat_disable;
@@ -50,7 +51,7 @@ void fragment() {
 	grass *= mix(0.94,1.06,small);
 	float canopy = 0.0;
 	if (habitat_enabled) {
-		vec3 habitat = texture(habitat_mask,clamp(ground_position/240.0+vec2(0.5),vec2(0.0),vec2(1.0))).rgb;
+		vec3 habitat = texture(habitat_mask,clamp((ground_position-region_origin)/244.0+vec2(0.5),vec2(0.0),vec2(1.0))).rgb;
 		canopy = smoothstep(0.06, 0.95, habitat.b);
 		vec3 forest_floor = mix(vec3(0.21,0.24,0.13),vec3(0.38,0.32,0.19),smoothstep(0.16,0.9,patch));
 		forest_floor = mix(forest_floor,vec3(0.48,0.40,0.22),smoothstep(0.67,0.97,small)*0.42);
@@ -72,7 +73,7 @@ void fragment() {
 	surface = mix(surface,mix(wet,sand,smoothstep(-0.55,-0.08,altitude)),bank);
 
 	if (roads_enabled && altitude >= -0.12) {
-		float track = texture(road_mask, clamp(ground_position/240.0+vec2(0.5),vec2(0.0),vec2(1.0))).r;
+		float track = texture(road_mask, clamp((ground_position-region_origin)/244.0+vec2(0.5),vec2(0.0),vec2(1.0))).r;
 		float worn = smoothstep(0.22,0.78,track);
 		vec3 dirt = mix(vec3(0.32,0.25,0.17),vec3(0.53,0.43,0.30),small);
 		dirt = mix(dirt,vec3(0.46,0.42,0.34),smoothstep(0.64,0.90,patch)*0.45);

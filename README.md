@@ -1,6 +1,6 @@
-# Afterfall: Rebuild — 0.0.5
+# Afterfall: Rebuild — 0.1.0
 
-Sobrevivência sandbox pós-apocalíptica 3D, single-player e offline. Projeto autoral de SrTristeSad, construído em Godot 4/GDScript. **Marco pré-alfa**: primeira região jogável e cadeia de reaproveitamento, não o Alfa 1.
+Sobrevivência sandbox pós-apocalíptica 3D, single-player e offline. Projeto autoral de SrTristeSad, construído em Godot 4/GDScript. **Marco pré-alfa**: mundo regional explorável e cadeia inicial de reaproveitamento, não o Alfa 1.
 
 ## Jogar no Windows
 
@@ -24,6 +24,7 @@ Sobrevivência sandbox pós-apocalíptica 3D, single-player e offline. Projeto a
 - Na oficina coberta, use a fornalha: até quatro sucatas de ferro + uma madeira por lote de 8 s.
 - Use a recicladora para moldar barras (uma unidade líquida = uma barra).
 - Com duas barras e uma madeira, fabrique um machado na bancada. Mire nas árvores e interaja para conseguir madeira.
+- Caminhe pelas estradas conectadas para explorar casas isoladas, bosques e postos abandonados. O mapa finito possui 81 regiões e aproximadamente 4,82 km²; até nove regiões vizinhas permanecem carregadas.
 - Salve, feche e carregue o mundo: recursos recolhidos, árvores cortadas, porta, necessidades e produção persistem.
 
 Nenhuma jazida, mineração, multiplayer, dependência de servidor ou compra. As estações iniciais estão disponíveis na oficina; construção e automação avançadas ainda virão.

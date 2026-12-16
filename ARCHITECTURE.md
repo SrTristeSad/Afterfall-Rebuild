@@ -3,7 +3,7 @@
 - `scenes/main.gd`: ciclo de menu, seleção de mundo e entrada; input map.
 - `scenes/game_world.gd`: composição local dos sistemas e interações; relógio, HUD, persistência.
 - `actors/player/`: CharacterBody, animações, câmeras e movimento.
-- `systems/world/`: região, terreno e composição das estações; IDs estáveis de objetos.
+- `systems/world/`: `world_layout.gd`: coordenadas, sementes, descritores; `world_terrain.gd`: campo de alturas global; `world_stream.gd`: carga/descarregamento e estado por região; `region.gd`: composição local, interação e IDs estáveis.
 - `systems/environment/`: relógio visual e malhas de vegetação instanciadas.
 - `systems/inventory/inventory.gd`: transações atômicas de quantidades e limite por pilhas.
 - `data/item_catalog.gd`: catálogo central inicial.
@@ -14,4 +14,4 @@
 - `assets/`, `shaders/`: arte, modelos e acabamento visual, sem regras de simulação.
 - `tests/`: testes em Godot, inclusive integração da cena e física.
 
-Não há dependências de servidor. Nesta versão a coordenação do mundo ainda é direta; introduzir divisão regional antes de ampliar o volume de conteúdo.
+Não há dependências de servidor. O estado de cada região fica separado da cena; o mesmo ID local pode existir em regiões distintas. O perfil global e o cache de vegetação são compartilhados. O mundo contém uma única iluminação e uma janela de proximidade.

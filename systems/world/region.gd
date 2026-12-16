@@ -1,18 +1,18 @@
 extends Node3D
-## Primeira região determinística, com IDs de recursos independentes dos nós.
+## Região determinística. IDs locais + coordenada persistem independentemente dos nós.
 const Terrain = preload("res://systems/world/terrain.gd")
 const Vegetation = preload("res://systems/environment/vegetation_visuals.gd")
 const Paths = preload("res://systems/world/rural_paths.gd")
-const Clock = preload("res://systems/environment/day_cycle.gd")
+const Layout = preload("res://systems/world/world_layout.gd")
 const Model = preload("res://components/model_fit.gd")
 const Catalog = preload("res://data/item_catalog.gd")
 const Furniture = preload("res://systems/world/furniture_art.gd")
 
 var terrain := Terrain.new()
 var vegetation := Vegetation.new()
-var sky: ProceduralSkyMaterial
-var sun: DirectionalLight3D
-var environment: Environment
+var coord := Vector2i.ZERO
+var description: Dictionary = {}
+var bridges: Array[Rect2] = []
 var targets: Dictionary = {}
 var collected: Array[String] = []
 var seed_value: int
@@ -53,81 +53,92 @@ func collider(parent: Node3D, pos: Vector3, size: Vector3) -> void:
 	c.position = pos
 	parent.add_child(c)
 
-func setup(world_seed: int, removed: Array) -> void:
-	seed_value = world_seed
-	collected.assign(removed)
-	make_sky()
-	terrain.generate(seed_value, true)
-	make_ground()
-	make_house()
-	make_workshop()
-	make_abandoned_car()
+func setup(world_seed: int, region_coord: Vector2i, profile: RefCounted, state: Dictionary) -> void:
+	coord = region_coord
+	seed_value = Layout.region_seed(world_seed,coord)
+	description = profile.descriptions[coord]
+	terrain = profile.build(coord)
+	collected.assign(state.get("collected",[]))
+	make_ground(profile)
+	if coord == Vector2i.ZERO:
+		make_house()
+		make_workshop()
+		make_abandoned_car()
+	elif description.kind == "house":
+		make_house(description.at)
+	elif description.kind == "outpost":
+		make_outpost(description.at)
+	if state.get("door_open",false) and is_instance_valid(door):
+		toggle_door()
+	make_bridges()
 	make_forest()
 	make_shrubs()
-	for side in [-1.0, 1.0]:
-		var boundary := StaticBody3D.new()
-		add_child(boundary)
-		boundary.position = Vector3(side * 120, 5, 0)
-		collider(boundary, Vector3.ZERO, Vector3(1, 25, 240))
-		var end := StaticBody3D.new()
-		add_child(end)
-		end.position = Vector3(0, 5, side * 120)
-		collider(end, Vector3.ZERO, Vector3(240, 25, 1))
+	make_boundary()
 
-func make_sky() -> void:
-	var world_env := WorldEnvironment.new()
-	environment = Environment.new()
-	environment.background_mode = Environment.BG_SKY
-	var sky_res := Sky.new()
-	sky = ProceduralSkyMaterial.new()
-	sky.sun_angle_max = 16.0
-	sky_res.sky_material = sky
-	environment.sky = sky_res
-	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_sky_contribution = 0.25
-	environment.fog_enabled = true
-	environment.fog_light_color = Color("#b6c6bc")
-	environment.fog_density = 0.0028
-	world_env.environment = environment
-	add_child(world_env)
-	sun = DirectionalLight3D.new()
-	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 55.0
-	add_child(sun)
-	update_light(0)
+func make_boundary() -> void:
+	if absi(coord.x) == Layout.RADIUS:
+		var wall := StaticBody3D.new()
+		add_child(wall)
+		wall.position = Vector3(signi(coord.x)*Layout.HALF,10,0)
+		collider(wall,Vector3.ZERO,Vector3(1,60,Layout.SIZE+1))
+	if absi(coord.y) == Layout.RADIUS:
+		var wall := StaticBody3D.new()
+		add_child(wall)
+		wall.position = Vector3(0,10,signi(coord.y)*Layout.HALF)
+		collider(wall,Vector3.ZERO,Vector3(Layout.SIZE+1,60,1))
 
-func update_light(elapsed: float) -> void:
-	var light := Clock.sample(elapsed)
-	sky.sky_top_color = light.top
-	sky.sky_horizon_color = light.horizon
-	sky.ground_bottom_color = light.ground
-	sky.ground_horizon_color = light.horizon
-	sun.light_color = light.sun_color
-	sun.light_energy = light.sun_energy
-	sun.rotation_degrees = Vector3(-float(light.elevation), float(light.azimuth), 0)
-	environment.ambient_light_color = light.ambient_color
-	environment.ambient_light_energy = light.ambient_energy
+func road_x(z: float) -> float:
+	# A small detour keeps the origin dwelling out of the north/south road.
+	if coord == Vector2i.ZERO:
+		return -9.0*(1.0-smoothstep(5.0,17.0,absf(z+1.0)))
+	return 0.0
 
-func make_ground() -> void:
+func road_near(p: Vector2, margin: float = 4.0) -> bool:
+	if absf(p.x-road_x(p.y)) < margin or absf(p.y-16.0) < margin:
+		return true
+	if coord != Vector2i.ZERO and description.kind != "forest":
+		var site: Vector2 = description.at
+		if absf(p.y-site.y-5.0) < margin and p.x >= minf(0.0,site.x)-margin and p.x <= maxf(0.0,site.x)+margin:
+			return true
+	return false
+
+func site_near(p: Vector2, margin: float) -> bool:
+	if coord == Vector2i.ZERO:
+		return p.length() < margin
+	return description.kind != "forest" and p.distance_to(description.at) < margin
+
+func stamp_road(mask: Image, at: Vector2) -> void:
+	# Paths.stamp uses an old 240m domain; scale to this region's real 244m extent.
+	Paths.stamp(mask,at*(Paths.MAP_EDGE/Layout.HALF))
+
+func make_ground(profile: RefCounted) -> void:
 	var ground := StaticBody3D.new()
 	ground.name = "Terrain"
 	add_child(ground)
 	var mesh := MeshInstance3D.new()
-	mesh.mesh = terrain.make_mesh()
+	mesh.mesh = terrain.make_mesh(profile,Layout.origin(coord))
 	var shader := ShaderMaterial.new()
 	shader.shader = preload("res://shaders/terrain.gdshader")
 	shader.set_shader_parameter("surface_grain", Terrain.ground_grain())
-	# Dirt entrance connects the road to dwelling.
-	var mask := Image.create(480, 480, false, Image.FORMAT_R8)
+	# Road edges meet the same coordinates in adjacent regions. Spurs connect sites.
+	var mask := Image.create(480,480,false,Image.FORMAT_R8)
 	mask.fill(Color.BLACK)
-	for z in range(5, 45):
-		Paths.stamp(mask, Vector2(0, z))
-	for x in range(0, 15):
-		Paths.stamp(mask, Vector2(x, 16))
-	for z in range(2,17):
-		Paths.stamp(mask, Vector2(12,z))
-	shader.set_shader_parameter("roads_enabled", true)
-	shader.set_shader_parameter("road_mask", ImageTexture.create_from_image(mask))
+	for z in range(-122,123):
+		stamp_road(mask,Vector2(road_x(z),z))
+	for x in range(-122,123):
+		stamp_road(mask,Vector2(x,16))
+	if coord == Vector2i.ZERO:
+		for z in range(2,17):
+			stamp_road(mask,Vector2(12,z))
+		for x in range(-9,1):
+			stamp_road(mask,Vector2(x,5))
+	elif description.kind != "forest":
+		var site: Vector2 = description.at
+		for x in range(floori(minf(0,site.x)),ceili(maxf(0,site.x))+1):
+			stamp_road(mask,Vector2(x,site.y+5))
+	shader.set_shader_parameter("roads_enabled",true)
+	shader.set_shader_parameter("region_origin",Layout.origin(coord))
+	shader.set_shader_parameter("road_mask",ImageTexture.create_from_image(mask))
 	mesh.material_override = shader
 	ground.add_child(mesh)
 	var col := CollisionShape3D.new()
@@ -135,6 +146,9 @@ func make_ground() -> void:
 	ground.add_child(col)
 	var water_mesh := MeshInstance3D.new()
 	water_mesh.mesh = terrain.make_water_mesh()
+	if water_mesh.mesh.get_surface_count() == 0:
+		water_mesh.free()
+		return
 	water_mesh.position.y = Terrain.WATER_Y
 	var surface := StandardMaterial3D.new()
 	surface.albedo_color = Color("#508b91")
@@ -158,6 +172,7 @@ func add_prop(parent: Node3D, path: String, at: Vector3, size: float, solid: boo
 
 func register_target(node: Node3D, id: String, title: String, action: String, payload: Dictionary = {}) -> void:
 	node.set_meta("target_id", id)
+	node.set_meta("region_coord",coord)
 	node.set_meta("title", title)
 	node.set_meta("action", action)
 	node.set_meta("payload", payload)
@@ -178,11 +193,11 @@ func pickup(id: String, kind: String, qty: int, at: Vector3, size: float, parent
 	collider(root, Vector3(0, bounds.y * 0.5, 0), bounds + Vector3.ONE * 0.20)
 	register_target(root, id, "%s ×%d" % [Catalog.label(kind), qty], "pickup", {kind: qty})
 
-func make_house() -> void:
+func make_house(at: Vector2 = Vector2(0,-1.0)) -> void:
 	house = Node3D.new()
 	house.name = "CasaAbandonada"
 	add_child(house)
-	house.position = ground_at(0, -1.0)
+	house.position = ground_at(at.x,at.y)
 	var stone := Color("#88877a")
 	var plaster := Color("#c2b5a0")
 	var trim := Color("#655344")
@@ -242,8 +257,8 @@ func make_house() -> void:
 	var bed := add_prop(house, "res://assets/furniture/bedSingle.glb", Vector3(2.55, 0.18, -1.70), 0.66)
 	register_target(bed, "casa_cama", "Cama • descansar", "rest")
 	add_prop(house, "res://assets/furniture/bookcaseOpen.glb", Vector3(3.28, 0.18, 1.85), 1.65)
-	pickup("casa_maca", "apple", 2, Vector3(-2.52, 1.10, -0.35), 0.18, house)
-	pickup("casa_conserva", "canned_food", 2, Vector3(-1.98, 1.10, -0.35), 0.18, house)
+	pickup("casa_maca", "apple", 2 if coord == Vector2i.ZERO else 1 + posmod(seed_value,3), Vector3(-2.52, 1.10, -0.35), 0.18, house)
+	pickup("casa_conserva", "canned_food", 2 if coord == Vector2i.ZERO else 1 + posmod(seed_value,2), Vector3(-1.98, 1.10, -0.35), 0.18, house)
 	pickup("casa_agua", "clean_water", 3, Vector3(-2.24, 1.10, -0.08), 0.13, house)
 	pickup("casa_madeira", "wood", 3, Vector3(3.25, 0.18, 0.86), 0.65, house)
 
@@ -282,14 +297,100 @@ func make_abandoned_car() -> void:
 		register_target(car, "carro_sucata", "Carro abandonado • recuperar sucata", "salvage", {"scrap_iron": 6})
 	pickup("carro_placa", "scrap_iron", 3, ground_at(8.5, 18.5), 0.6)
 
+func make_outpost(at: Vector2) -> void:
+	var shelter := Node3D.new()
+	shelter.name = "PostoAbandonado"
+	add_child(shelter)
+	shelter.position = ground_at(at.x,at.y)
+	box(shelter,Vector3(0,0.06,0),Vector3(6.5,0.12,5.2),Color("#84847b"))
+	for x in [-3.0,3.0]:
+		for z in [-2.3,2.3]:
+			box(shelter,Vector3(x,1.50,z),Vector3(0.18,3.0,0.18),Color("#60665d"))
+	box(shelter,Vector3(0,3.0,0),Vector3(6.8,0.18,5.5),Color("#596960"))
+	box(shelter,Vector3(0,1.5,-2.4),Vector3(6.2,2.8,0.17),Color("#8a8d7b"))
+	var table := add_prop(shelter,"res://assets/furniture/table.glb",Vector3(-1.8,0.12,-1.2),0.92)
+	table.name = "MesaSuprimentos"
+	pickup("posto_agua","clean_water",2,Vector3(-1.8,1.04,-1.2),0.13,shelter)
+	pickup("posto_conserva","canned_food",1+posmod(seed_value,3),Vector3(-1.45,1.04,-1.2),0.18,shelter)
+	var bed := add_prop(shelter,"res://assets/furniture/bedSingle.glb",Vector3(1.9,0.12,-1.1),0.66)
+	register_target(bed,"posto_cama","Cama do posto • descansar","rest")
+	pickup("posto_madeira","wood",2,Vector3(-2.25,0.12,1.1),0.55,shelter)
+	var car_at := at+Vector2(6.2,0)
+	var car := add_prop(self,"res://assets/car/sedan.glb",ground_at(car_at.x,car_at.y),4.2,true,true)
+	car.rotation.y=0.15
+	if not collected.has("posto_carro"):
+		register_target(car,"posto_carro","Carro abandonado • recuperar sucata","salvage",{"scrap_iron":4+posmod(seed_value,4)})
+	var plate_at := at+Vector2(5.1,2.8)
+	pickup("posto_placa","scrap_iron",2,ground_at(plate_at.x,plate_at.y),0.55)
+
+func make_bridges() -> void:
+	# Detect wet spans along the east/west road. Deck follows sampled banks,
+	# with a shallow ramp at the ends and a continuous surface over water.
+	var left := -116
+	while left <= 116:
+		if not road_wet(left):
+			left += 2
+			continue
+		var first := left
+		while left <= 116 and road_wet(left):
+			left += 2
+		var last := left-2
+		var a := maxi(-120,first-6)
+		var b := mini(120,last+6)
+		if b-a < 4:
+			continue
+		make_bridge(a,b,first,last)
+
+func road_wet(x: float) -> bool:
+	for z in [14.0,16.0,18.0]:
+		if terrain.water_depth(x,z)>0.02:
+			return true
+	return false
+
+func make_bridge(a: int,b: int,first: int,last: int) -> void:
+	var body := StaticBody3D.new()
+	body.name = "Ponte_%d" % a
+	add_child(body)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var sections: Array[Vector3] = []
+	for x in range(a,b+1,2):
+		var h := maxf(terrain.height_at(x,14),maxf(terrain.height_at(x,16),terrain.height_at(x,18)))+0.04
+		var ramp := minf(smoothstep(float(a),float(first),float(x)),1.0-smoothstep(float(last),float(b),float(x)))
+		h=maxf(h,lerpf(Terrain.WATER_Y,Terrain.WATER_Y+0.48,ramp))
+		sections.append(Vector3(x,h,16))
+	for i in range(sections.size()-1):
+		var l := sections[i]
+		var r := sections[i+1]
+		var points := [l+Vector3(0,0,-2.2),r+Vector3(0,0,-2.2),l+Vector3(0,0,2.2),r+Vector3(0,0,2.2)]
+		for j in [0,1,2,1,3,2]:
+			st.add_vertex(points[j])
+	st.generate_normals()
+	var mesh := MeshInstance3D.new()
+	mesh.mesh=st.commit()
+	mesh.material_override=material(Color("#8d7b62"))
+	body.add_child(mesh)
+	var col := CollisionShape3D.new()
+	var shape := mesh.mesh.create_trimesh_shape()
+	shape.backface_collision=true
+	col.shape=shape
+	body.add_child(col)
+	bridges.append(Rect2(a,13.8,b-a,4.4))
+	# Small visual cross-planks, flush with the deck; no extra collision bodies.
+	for p in sections:
+		box(body,p+Vector3(0,0.025,0),Vector3(0.10,0.045,4.4),Color("#6c5b49"),false)
+
 func make_forest() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value ^ 9473
 	var groups: Dictionary = {}
-	for i in range(520):
+	for i in range(int(description.tree_count)):
 		var x := rng.randf_range(-110, 110)
 		var z := rng.randf_range(-110, 110)
-		if Vector2(x,z).length() < 24 or (absf(x)<4 and z>0 and z<46) or not terrain.dry_area(Vector2(x,z), 1.4):
+		if coord == Vector2i.ZERO:
+			if Vector2(x,z).length() < 24 or (absf(x)<4 and z>0 and z<46) or not terrain.dry_area(Vector2(x,z), 1.4):
+				continue
+		elif site_near(Vector2(x,z),15.0) or road_near(Vector2(x,z),4.8) or not terrain.dry_area(Vector2(x,z),1.4):
 			continue
 		var pine := rng.randf() < 0.52
 		var variant := rng.randi_range(0, 2)
@@ -297,7 +398,7 @@ func make_forest() -> void:
 		var key := "%d_%d" % [int(pine), variant]
 		var angle := rng.randf_range(0, TAU)
 		var tree_id := "tree_%d" % i
-		if collected.has(tree_id):
+		if collected.has(tree_id) or road_near(Vector2(x,z),4.8):
 			continue
 		if not groups.has(key):
 			groups[key] = {"mesh": vegetation.tree(pine, variant), "poses": [], "ids": []}
@@ -327,9 +428,9 @@ func make_shrubs() -> void:
 	rng.seed = seed_value ^ 13578
 	for variant in range(4):
 		var poses: Array[Transform3D] = []
-		for i in range(95):
+		for i in range(95 if coord == Vector2i.ZERO else 38):
 			var point := Vector2(rng.randf_range(-110,110), rng.randf_range(-110,110))
-			if point.length() < 14 or (absf(point.x)<4 and point.y>0 and point.y<46) or (absf(point.x-12)<4 and point.y>0 and point.y<20):
+			if site_near(point,14) or road_near(point,3.7) or (coord == Vector2i.ZERO and absf(point.x-12)<4 and point.y>0 and point.y<20):
 				continue
 			if not terrain.dry_area(point, 0.9):
 				continue
@@ -352,6 +453,7 @@ func mark_collected(id: String) -> void:
 	collected.append(id)
 	var node: Node3D = targets[id]
 	targets.erase(id)
+	node.remove_meta("target_id")
 	if tree_instances.has(id):
 		var data: Array = tree_instances[id]
 		var multi: MultiMesh = data[0]
@@ -360,8 +462,6 @@ func mark_collected(id: String) -> void:
 		node.queue_free()
 	elif node is Area3D:
 		node.queue_free()
-	else:
-		node.remove_meta("target_id")
 
 func toggle_door() -> void:
 	door_open = not door_open

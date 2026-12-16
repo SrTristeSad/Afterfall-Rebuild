@@ -9,7 +9,7 @@ O planejamento e os trinta requisitos de Alfa permanecem integralmente em AGENTS
 | 0.0.3 Importação/padronização | Primeiros modelos e módulos importados. |
 | 0.0.4 Personagem/movimentação | Primeira/terceira pessoa, caminhada/corrida/pulo, natação na superfície; Android pendente. |
 | 0.0.5 Primeira região | Implementada em escopo representativo e testada por execução headless. |
-| 0.1 Mundo procedural/exploração | Próximo: regiões, distribuição de sítios, estradas, carregamento e persistência regional. |
+| 0.1 Mundo procedural/exploração | 0.1.0: 81 regiões, três tipos de sítio vizinhos, estradas, pontes, streaming e persistência. Próximo: variedade de locais, relevos e recursos conforme AGENTS.md. |
 | 0.2 Inventário/itens/interações | Base pronta; expandir inventário por pilhas, transferência UI, recipientes e soltura. |
 | 0.3 Sobrevivência/alimentação/ameaças | Base pronta; expandir condições, tratamento, zumbis, clima, áudio. |
 | 0.4 Construção/armazenamento/abrigo | Pendente. |

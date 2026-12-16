@@ -3,6 +3,8 @@ const Inventory = preload("res://systems/inventory/inventory.gd")
 const Needs = preload("res://systems/survival/needs.gd")
 const Foundry = preload("res://systems/recycling/foundry.gd")
 const Terrain = preload("res://systems/world/terrain.gd")
+const Layout = preload("res://systems/world/world_layout.gd")
+const Profile = preload("res://systems/world/world_terrain.gd")
 const Catalog = preload("res://data/item_catalog.gd")
 const Save = preload("res://core/persistence/save_store.gd")
 const Wounds = preload("res://systems/survival/wounds.gd")
@@ -172,7 +174,7 @@ func run() -> void:
 	verify(world.save_world(false),"save real world")
 	var snapshot := Save.read(world.seed_value)
 	verify(not snapshot.is_empty(),"read save")
-	verify(snapshot.collected.has("casa_maca") and snapshot.collected.has("carro_sucata"),"persistent pickups")
+	verify(snapshot.regions["0,0"].collected.has("casa_maca") and snapshot.regions["0,0"].collected.has("carro_sucata"),"persistent pickups")
 	verify(int(snapshot.inventory.get("iron_bar",0))==1 and int(snapshot.foundry.liquid)==3,"persistent industrial stock")
 	verify(world.save_world(false),"rotate save")
 	var corrupt := FileAccess.open(Save.path_for(world.seed_value),FileAccess.WRITE)
@@ -221,7 +223,7 @@ func run() -> void:
 	verify(world.inventory.amount("wood")==wood_before+3,"wood gained after crafting cost")
 	verify(world.save_world(false),"save harvested tree")
 	var progressed := Save.read(world.seed_value)
-	verify(progressed.collected.has(first_tree_id) and int(progressed.inventory.axe)==1,"wood and tool persisted")
+	verify(progressed.regions["0,0"].collected.has(first_tree_id) and int(progressed.inventory.axe)==1,"wood and tool persisted")
 	main.leave_world()
 	await settle()
 	main.enter_world(638412,progressed)
@@ -229,11 +231,113 @@ func run() -> void:
 	world=main.game
 	verify(not world.region.targets.has(first_tree_id),"cut tree remains absent after reload")
 	var lake: Vector2 = world.region.terrain.lake_center
-	world.player.position=Vector3(lake.x, 0.8, lake.y)
+	# Lake bridges may now cross the old swim test's spawn. Choose water
+	# away from the road deck, and confirm the depth before entering.
+	var swim_point := lake
+	if absf(swim_point.y-16.0)<5.0:
+		swim_point.y += 8.0 if swim_point.y>=16.0 else -8.0
+	verify(world.stream.profile.water_depth(swim_point.x,swim_point.y)>Terrain.SWIM_DEPTH,"swim test point is deep open water")
+	world.player.position=Vector3(swim_point.x, 0.8, swim_point.y)
 	world.player.velocity=Vector3.ZERO
 	await settle(140)
 	verify(world.player.swimming,"deep water swimming uses buoyancy")
 	verify(world.player.position.y > Terrain.WATER_Y-1.0,"surface swimming prevents permanent sinking")
+	# Region generation and persistence are checked independently of the first map.
+	var profile := Profile.new()
+	profile.configure(638412)
+	var central := profile.build(Vector2i.ZERO)
+	var east := profile.build(Vector2i(1,0))
+	var east2 := profile.build(Vector2i(2,0))
+	var south := profile.build(Vector2i(0,1))
+	var shared_edges_ok := true
+	for i in range(Terrain.SIDE):
+		var row: int=i*Terrain.SIDE
+		if central.heights[row+Terrain.SIDE-1]!=east.heights[row] or east.heights[row+Terrain.SIDE-1]!=east2.heights[row] or central.heights[(Terrain.SIDE-1)*Terrain.SIDE+i]!=south.heights[i]:
+			shared_edges_ok=false
+	verify(shared_edges_ok,"three exact matching terrain borders")
+	var a: Array = central.make_mesh(profile,Vector2.ZERO).surface_get_arrays(0)
+	var b: Array = east.make_mesh(profile,Layout.origin(Vector2i(1,0))).surface_get_arrays(0)
+	var smooth_normals := true
+	for i in range(Terrain.SIDE):
+		if a[Mesh.ARRAY_NORMAL][i*Terrain.SIDE+Terrain.SIDE-1].dot(b[Mesh.ARRAY_NORMAL][i*Terrain.SIDE])<0.9999:
+			smooth_normals=false
+	verify(smooth_normals,"matching seam normals")
+	verify(profile.build(Vector2i(1,0)).heights==east.heights,"regional terrain deterministic")
+	var different := Profile.new()
+	different.configure(638413)
+	verify(different.build(Vector2i(1,0)).heights!=east.heights,"regional seed variation")
+	verify(Layout.MAX_REGIONS==81 and profile.descriptions.size()==81,"finite 81-region world")
+	verify(Layout.neighborhood(Vector2i(4,4)).size()==4,"bounded neighbors at outer world corner")
+	verify(Layout.coord_for(122.01,0)==Vector2i(1,0) and Layout.coord_for(-122.01,0)==Vector2i(-1,0),"signed region coordinate mapping")
+	verify(world.stream.regions.size()==9,"nine regions loaded around origin")
+	# Walking crosses the seam using real collision geometry, not a teleport.
+	world.player.position=world.stream.ground_at(120.6,16)+Vector3.UP*0.15
+	world.player.velocity=Vector3.ZERO
+	world.player.rotation.y=-PI/2
+	world.player.pitch=0
+	world.player.view.rotation.x=0
+	await settle(5)
+	Input.action_press("move_forward")
+	await settle(46)
+	Input.action_release("move_forward")
+	await settle(9)
+	verify(world.player.position.x>122.0 and world.region.coord==Vector2i(1,0),"walking crosses eastern region edge")
+	verify(world.player.is_on_floor(),"collision continuity across region border")
+	verify(world.stream.regions.size()==9 and not world.stream.regions.has(Vector2i(-1,0)),"stream unloads distant strip")
+	var eastern_region: Node3D=world.region
+	verify(eastern_region.targets.has("casa_maca") and not world.stream.regions[Vector2i.ZERO].targets.has("casa_maca"),"same local ID in different regions stays independent")
+	# Door and loot actually interacted with in the satellite house.
+	var house_at: Vector3=eastern_region.house.global_position
+	await aim(world,"casa_porta",house_at+Vector3(0,0.2,6))
+	verify(world.current_target==eastern_region.door,"satellite house door reachable")
+	world.interact()
+	await settle()
+	verify(eastern_region.door_open,"satellite door opens")
+	var apple_count: int=world.inventory.amount("apple")
+	await aim(world,"casa_maca",house_at+Vector3(-2.52,0.23,1.5))
+	verify(world.current_target==eastern_region.targets["casa_maca"],"satellite house food reachable")
+	world.interact()
+	await settle()
+	verify(world.inventory.amount("apple")>apple_count and eastern_region.collected.has("casa_maca"),"regional loot transaction")
+	var outpost: Node3D=world.stream.regions[Vector2i(0,1)]
+	verify(outpost.targets.has("posto_carro") and outpost.targets.has("posto_agua"),"outpost has contextual resources")
+	world.player.position=world.stream.ground_at(3*Layout.SIZE+2,3*Layout.SIZE+2)+Vector3.UP*0.15
+	world.player.velocity=Vector3.ZERO
+	await settle(12)
+	verify(not world.stream.regions.has(Vector2i.ZERO) and not world.stream.regions.has(Vector2i(1,0)),"origin and east unloaded when distant")
+	verify(world.stream.regions.size()==9,"stream memory window bounded")
+	verify(world.stream.state_by_key["1,0"].collected.has("casa_maca"),"unloaded region state retained")
+	world.player.position=world.stream.ground_at(house_at.x,house_at.z+6)+Vector3.UP*0.15
+	world.player.velocity=Vector3.ZERO
+	await settle(12)
+	verify(world.region.coord==Vector2i(1,0) and world.region.door_open and not world.region.targets.has("casa_maca"),"door and loot restored after regional unload")
+	verify(world.save_world(false),"save from outside origin")
+	var regional := Save.read(world.seed_value)
+	verify(regional.format==2 and regional.regions.has("0,0") and regional.regions.has("1,0"),"regional format retains both changes")
+	verify(regional.position[0]>122.0,"global coordinates saved")
+	var invalid := regional.duplicate(true)
+	invalid.regions["5,0"]={"collected":[],"door_open":false}
+	verify(not Save.validate(invalid,world.seed_value),"invalid region rejected")
+	# Build a genuine legacy-format save, write its raw bytes, then migrate on read.
+	var legacy := progressed.duplicate(true)
+	legacy.format=1
+	legacy.collected=legacy.regions["0,0"].collected
+	legacy.door_open=legacy.regions["0,0"].door_open
+	legacy.erase("regions")
+	verify(Save.validate(legacy,world.seed_value),"legacy format accepted")
+	var legacy_file := FileAccess.open(Save.path_for(world.seed_value)+".legacy",FileAccess.WRITE)
+	legacy_file.store_string(JSON.stringify(legacy))
+	legacy_file.close()
+	var upgraded := Save.read_file(Save.path_for(world.seed_value)+".legacy",world.seed_value)
+	verify(upgraded.format==2 and upgraded.regions["0,0"].collected.has(first_tree_id) and upgraded.regions["0,0"].door_open,"v1 file migrates without losing collected tree or door")
+	main.leave_world()
+	await settle()
+	main.enter_world(638412,regional)
+	await settle(10)
+	world=main.game
+	verify(world.region.coord==Vector2i(1,0) and world.player.position.x>122.0,"reload opens correct region")
+	verify(world.region.door_open and not world.region.targets.has("casa_maca"),"satellite world persistence after full reload")
+	verify(not world.stream.regions[Vector2i.ZERO].targets.has(first_tree_id),"origin harvested tree persists across regional save")
 	main.queue_free()
 	await settle()
 	var test_dir := DirAccess.open(Save.directory)

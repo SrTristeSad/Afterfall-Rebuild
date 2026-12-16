@@ -1,6 +1,7 @@
 extends Node3D
 signal menu_requested
-const Region = preload("res://systems/world/region.gd")
+const Stream = preload("res://systems/world/world_stream.gd")
+const Layout = preload("res://systems/world/world_layout.gd")
 const Player = preload("res://actors/player/player.gd")
 const Inventory = preload("res://systems/inventory/inventory.gd")
 const Needs = preload("res://systems/survival/needs.gd")
@@ -11,6 +12,7 @@ const Touch = preload("res://interfaces/touch_controls.gd")
 const Catalog = preload("res://data/item_catalog.gd")
 
 var region: Node3D
+var stream: Node3D
 var player: CharacterBody3D
 var hud: CanvasLayer
 var inventory := Inventory.new()
@@ -26,23 +28,25 @@ var closed: bool = false
 func setup(world_seed: int, snapshot: Dictionary) -> void:
 	seed_value = world_seed
 	if not snapshot.is_empty():
+		snapshot = Save.upgrade(snapshot)
 		inventory.restore(snapshot.inventory)
 		needs.restore(snapshot.needs)
 		foundry.restore(snapshot.foundry)
 		elapsed = float(snapshot.elapsed)
-	region = Region.new()
-	add_child(region)
-	region.setup(seed_value, snapshot.get("collected", []))
-	if snapshot.get("door_open", false):
-		region.toggle_door()
-	player = Player.new()
-	add_child(player)
-	player.terrain = region.terrain
-	player.position = region.ground_at(0, 9) + Vector3.UP * 0.15
-	player.rotation.y = 0
+	var spawn := Vector3(0,0.15,9)
 	if not snapshot.is_empty():
 		var p: Array = snapshot.position
-		player.position = Vector3(float(p[0]),float(p[1]),float(p[2]))
+		spawn=Vector3(float(p[0]),float(p[1]),float(p[2]))
+	stream=Stream.new()
+	stream.name="WorldStream"
+	add_child(stream)
+	stream.setup(seed_value,snapshot.get("regions",{}),spawn)
+	region=stream.active_region()
+	player=Player.new()
+	add_child(player)
+	player.terrain=stream.profile
+	player.position=stream.ground_at(0,9)+Vector3.UP*0.15 if snapshot.is_empty() else spawn
+	player.rotation.y=0
 	hud = HUD.new()
 	add_child(hud)
 	hud.close_requested.connect(toggle_pause)
@@ -57,8 +61,8 @@ func setup(world_seed: int, snapshot: Dictionary) -> void:
 		add_child(touch)
 		touch.setup(player,hud)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if not DisplayServer.is_touchscreen_available() else Input.MOUSE_MODE_VISIBLE
-	hud.notice("Explore a casa à sua frente. Recupere comida, água e sucata.")
-	region.update_light(elapsed)
+	hud.notice("Explore a casa à sua frente. Recupere comida, água e sucata." if snapshot.is_empty() else "Mundo restaurado. " + stream.location())
+	stream.update_light(elapsed)
 	if needs.hp <= 0:
 		player.active = false
 		hud.open_pause(true)
@@ -80,19 +84,22 @@ func _physics_process(dt: float) -> void:
 	if closed or hud == null:
 		return
 	if player.active:
+		stream.set_focus(player.position)
+		region=stream.active_region()
 		elapsed += dt
 		needs.advance(dt,player.is_exerting)
 		foundry.step(dt)
 		light_timer += dt
 		autosave += dt
 		if light_timer >= 1.0:
-			region.update_light(elapsed)
+			stream.update_light(elapsed)
 			light_timer = 0
 		if autosave >= 60:
 			save_world(false)
 			autosave = 0
 		if player.position.y < -9:
-			player.position = region.ground_at(0,9) + Vector3.UP * 0.4
+			var p: Vector3=player.position
+			player.position=stream.ground_at(p.x,p.z)+Vector3.UP*0.4
 			player.velocity = Vector3.ZERO
 		if needs.hp <= 0:
 			player.active = false
@@ -102,7 +109,7 @@ func _physics_process(dt: float) -> void:
 		current_target = player.target()
 	else:
 		current_target = null
-	hud.render(needs, elapsed, player.rotation.y, target_label())
+	hud.render(needs, elapsed, player.rotation.y, target_label(),stream.location())
 
 func target_label() -> String:
 	if not is_instance_valid(current_target):
@@ -122,9 +129,12 @@ func interact() -> void:
 		return
 	var id := str(current_target.get_meta("target_id"))
 	var action := str(current_target.get_meta("action"))
+	var owner: Node3D=stream.region_for_target(current_target)
+	if owner == null:
+		return
 	match action:
 		"pickup", "salvage", "harvest_tree":
-			if region.collected.has(id):
+			if owner.collected.has(id):
 				return
 			if action == "harvest_tree" and inventory.amount("axe") <= 0:
 				hud.notice("É necessário fabricar um machado na bancada.")
@@ -134,13 +144,13 @@ func interact() -> void:
 				var parts: Array[String] = []
 				for key in delta:
 					parts.append("%s ×%d" % [Catalog.label(key), delta[key]])
-				region.mark_collected(id)
+				owner.mark_collected(id)
 				current_target = null
 				hud.notice("Recuperado: " + ", ".join(parts))
 			else:
 				hud.notice("Mochila cheia. O recurso permanece no mundo.")
 		"door":
-			region.toggle_door()
+			owner.toggle_door()
 		"rest":
 			hud.notice("Descanso concluído." if needs.rest() else "Não é necessário descansar ou faltam suprimentos.")
 		"furnace":
@@ -186,7 +196,7 @@ func toggle_pause() -> void:
 
 func snapshot() -> Dictionary:
 	var p: Vector3 = player.position
-	return {"format": Save.FORMAT,"seed": seed_value,"position":[p.x,p.y,p.z], "elapsed":elapsed, "inventory":inventory.contents.duplicate(), "needs":needs.snapshot(),"collected":region.collected.duplicate(),"foundry":foundry.snapshot(),"door_open":region.door_open}
+	return {"format": Save.FORMAT,"seed": seed_value,"position":[p.x,p.y,p.z], "elapsed":elapsed, "inventory":inventory.contents.duplicate(), "needs":needs.snapshot(),"regions":stream.snapshot_regions(),"foundry":foundry.snapshot()}
 
 func save_world(announce: bool = true) -> bool:
 	var ok := Save.write(seed_value,snapshot())

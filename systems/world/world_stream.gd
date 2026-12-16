@@ -1,0 +1,139 @@
+extends Node3D
+## Holds one shared world profile, one sky, and at most the 3×3 local window.
+## Changes are data, captured before any scene is detached.
+const Layout = preload("res://systems/world/world_layout.gd")
+const Profile = preload("res://systems/world/world_terrain.gd")
+const Region = preload("res://systems/world/region.gd")
+const Vegetation = preload("res://systems/environment/vegetation_visuals.gd")
+const Clock = preload("res://systems/environment/day_cycle.gd")
+
+var profile := Profile.new()
+var vegetation := Vegetation.new()
+var regions: Dictionary = {}
+var state_by_key: Dictionary = {}
+var pending: Array[Vector2i] = []
+var desired: Array[Vector2i] = []
+var focus := Vector2i(999,999)
+var world_seed: int
+var sky: ProceduralSkyMaterial
+var sun: DirectionalLight3D
+var environment: Environment
+
+func setup(seed_value: int, states: Dictionary, spawn: Vector3) -> void:
+	world_seed=seed_value
+	state_by_key=states.duplicate(true)
+	profile.configure(world_seed)
+	make_sky()
+	set_focus(spawn)
+
+func set_focus(position_value: Vector3) -> void:
+	var coord := Layout.coord_for(position_value.x,position_value.z)
+	coord = coord.clamp(Vector2i.ONE*-Layout.RADIUS,Vector2i.ONE*Layout.RADIUS)
+	if coord == focus:
+		return
+	focus=coord
+	desired=Layout.neighborhood(focus)
+	# Ensure a loaded collision surface before the player's next movement.
+	if not regions.has(focus):
+		load_region(focus)
+	pending.clear()
+	for key in desired:
+		if not regions.has(key):
+			pending.append(key)
+
+func _process(_dt: float) -> void:
+	# Detach old nodes before adding more to cap scene memory. In normal play
+	# the current and adjacent regions were already prefetched.
+	for coord in regions.keys():
+		if not desired.has(coord):
+			unload_region(coord)
+	if not pending.is_empty():
+		var coord: Vector2i=pending.pop_front()
+		if desired.has(coord) and not regions.has(coord):
+			load_region(coord)
+
+func load_region(coord: Vector2i) -> void:
+	if not Layout.inside(coord) or regions.has(coord):
+		return
+	var region := Region.new()
+	region.vegetation=vegetation
+	region.name="Region_%d_%d" % [coord.x,coord.y]
+	var offset := Layout.origin(coord)
+	add_child(region)
+	region.position=Vector3(offset.x,0,offset.y)
+	region.setup(world_seed,coord,profile,state_by_key.get(Layout.key(coord),{}))
+	regions[coord]=region
+
+func capture(coord: Vector2i) -> void:
+	if not regions.has(coord):
+		return
+	var region: Node3D = regions[coord]
+	var key := Layout.key(coord)
+	if not region.collected.is_empty() or region.door_open:
+		state_by_key[key]={"collected":region.collected.duplicate(),"door_open":region.door_open}
+	else:
+		state_by_key.erase(key)
+
+func unload_region(coord: Vector2i) -> void:
+	if not regions.has(coord):
+		return
+	capture(coord)
+	var region: Node3D=regions[coord]
+	regions.erase(coord)
+	remove_child(region)
+	region.queue_free()
+
+func active_region() -> Node3D:
+	return regions.get(focus)
+
+func region_for_target(target: Node3D) -> Node3D:
+	if not is_instance_valid(target):
+		return null
+	var coord: Vector2i=target.get_meta("region_coord",Vector2i(999,999))
+	return regions.get(coord)
+
+func snapshot_regions() -> Dictionary:
+	for coord in regions.keys():
+		capture(coord)
+	return state_by_key.duplicate(true)
+
+func ground_at(x: float,z: float) -> Vector3:
+	return Vector3(x,profile.height_at(x,z),z)
+
+func location() -> String:
+	var desc: Dictionary=profile.descriptions.get(focus,{})
+	return "%s · %d,%d" % [desc.get("title","Região"),focus.x,focus.y]
+
+func make_sky() -> void:
+	var world_env := WorldEnvironment.new()
+	environment=Environment.new()
+	environment.background_mode=Environment.BG_SKY
+	var sky_res := Sky.new()
+	sky=ProceduralSkyMaterial.new()
+	sky.sun_angle_max=16.0
+	sky_res.sky_material=sky
+	environment.sky=sky_res
+	environment.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_sky_contribution=0.25
+	environment.fog_enabled=true
+	environment.fog_light_color=Color("#b6c6bc")
+	environment.fog_density=0.0028
+	world_env.environment=environment
+	add_child(world_env)
+	sun=DirectionalLight3D.new()
+	sun.shadow_enabled=true
+	sun.directional_shadow_max_distance=55.0
+	add_child(sun)
+	update_light(0)
+
+func update_light(elapsed: float) -> void:
+	var light := Clock.sample(elapsed)
+	sky.sky_top_color=light.top
+	sky.sky_horizon_color=light.horizon
+	sky.ground_bottom_color=light.ground
+	sky.ground_horizon_color=light.horizon
+	sun.light_color=light.sun_color
+	sun.light_energy=light.sun_energy
+	sun.rotation_degrees=Vector3(-float(light.elevation),float(light.azimuth),0)
+	environment.ambient_light_color=light.ambient_color
+	environment.ambient_light_energy=light.ambient_energy

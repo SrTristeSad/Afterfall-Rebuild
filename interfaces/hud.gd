@@ -144,14 +144,14 @@ func _ready() -> void:
 	body.add_child(back)
 	panel.hide()
 
-func render(needs: RefCounted, elapsed: float, yaw: float, target_label: String) -> void:
+func render(needs: RefCounted, elapsed: float, yaw: float, target_label: String, location: String = "") -> void:
 	bars.VIDA.value = needs.hp
 	bars.FOME.value = needs.food
 	bars.SEDE.value = needs.water
 	bars.ENERGIA.value = needs.energy
 	var directions := ["N", "NE", "L", "SE", "S", "SO", "O", "NO"]
 	var index := posmod(roundi(-rad_to_deg(yaw) / 45.0), 8)
-	status.text = "%s   |   %s" % [directions[index], Clock.clock_text(elapsed)]
+	status.text = "%s   |   %s%s" % [directions[index], Clock.clock_text(elapsed), "\n"+location if not location.is_empty() else ""]
 	prompt.text = target_label
 	prompt.visible = selected_panel.is_empty()
 	reticle.visible = selected_panel.is_empty()

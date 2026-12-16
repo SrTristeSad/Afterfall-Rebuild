@@ -1,22 +1,19 @@
-# Testes — 0.0.5 (16/12/2026)
+# Testes — 0.1.0 (16/12/2026)
 
-Ambiente local: Godot 4.8 stable, Linux, modo headless. Testes de lógica, importação e física com execução real. Não representam medição de FPS nem validação visual/dispositivo.
+Ambiente: Godot 4.8 stable, Linux, headless. Suíte executa lógica, física e integração real das cenas, sem renderização de jogo.
 
 | Verificação | Resultado |
 |---|---|
-| Importação dos modelos GLTF, GLB, FBX e texturas | Aprovada |
-| Inicialização da cena/menu | Aprovada |
-| tests/run_tests.gd | 93 verificações aprovadas, 0 falhas |
-| Teste de movimento real, raycasts, porta, coleta, interface, consumo | Aprovado |
-| Fundição temporizada, molde, overflow, conservação e receita de machado | Aprovado |
-| Corte de árvore persistente, natação de superfície, terreno determinístico | Aprovado |
-| Gravação, backup corrompido, novo carregamento e múltiplas sementes | Aprovado |
-| Auditoria legado: compile_all_test.gd | 332 verificações de scripts, 0 falhas |
-| Auditoria legado: movimento, ferimentos e vegetação | Aprovados |
-| Auditoria legado: recycling_and_crafting_test.gd | 269 verificações, 0 falhas |
-| Auditoria legado: terrain_022_test.gd | 224 falhas de declive em água profunda, nenhuma em terra seca; ver MIGRATION_REPORT |
-| Pacote PCK | Gerado e inicializado pela engine fora do projeto |
-| GitHub Actions | Configuração incluída; resultado remoto deve ser conferido |
-| Windows / Android / FPS / qualidade visual | Não executados neste ambiente |
+| tests/run_tests.gd | 124 verificações aprovadas, 0 falhas |
+| Movimento, câmera, interações, consumo, fundição, receita, corte e natação em águas abertas | Aprovados |
+| Geração regional determinística, mudança de semente, três bordas de terreno exatamente coincidentes e normais de borda | Aprovados |
+| Travessia real de região e continuidade de colisão | Aprovadas |
+| Janela de nove regiões, descarregamento, recarga e posição global restaurada | Aprovados |
+| Porta e coleta na casa vizinha, IDs locais independentes, estado mantido após descarregamento e reload completo | Aprovados |
+| Formato 2, migração do arquivo v1, limite de coordenadas e recuperação por backup | Aprovados |
+| Importação e pacote PCK | Exportado e inicializado fora do projeto |
+| GitHub Actions da 0.0.5 | Aprovada: https://github.com/SrTristeSad/Afterfall-Rebuild/actions/runs/49885501921 |
+| GitHub Actions da 0.1.0 | Conferir execução do commit publicado |
+| Windows, Android, FPS, avaliação visual e circulação de veículos | Não executados neste ambiente |
 
-O teste principal isola a pasta de salvamento própria. Reproduzir com `godot --headless --path . --editor --import` e `godot --headless --path . -s tests/run_tests.gd`, ou `test.bat`.
+Reproduzir com `godot --headless --path . --editor --import` e `godot --headless --path . -s tests/run_tests.gd`, ou `test.bat`. O teste principal usa pasta de salvamento isolada e descartável. A auditoria do legado permanece em MIGRATION_REPORT.md.

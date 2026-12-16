@@ -1,5 +1,6 @@
 extends RefCounted
-const FORMAT := 1
+const FORMAT := 2
+const Layout = preload("res://systems/world/world_layout.gd")
 static var directory: String = "user://worlds"
 const Inventory = preload("res://systems/inventory/inventory.gd")
 const Needs = preload("res://systems/survival/needs.gd")
@@ -29,29 +30,58 @@ static func list_worlds() -> Array[int]:
 	unique.sort()
 	return unique
 
+static func valid_region_state(value: Variant) -> bool:
+	if not value is Dictionary or not value.get("door_open",false) is bool:
+		return false
+	var collected: Variant=value.get("collected")
+	if not collected is Array or collected.size()>1000:
+		return false
+	var seen: Dictionary={}
+	for id in collected:
+		if not id is String or id.is_empty() or id.length()>80 or seen.has(id):
+			return false
+		seen[id]=true
+	return true
+
 static func validate(data: Variant, seed_value: int) -> bool:
-	if not data is Dictionary or data.get("format") != FORMAT or data.get("seed") != seed_value:
+	if not data is Dictionary or data.get("seed") != seed_value:
+		return false
+	var format: Variant=data.get("format")
+	if format != 1 and format != FORMAT:
 		return false
 	var pos: Variant = data.get("position")
 	if not pos is Array or pos.size() != 3:
 		return false
 	for n in pos:
-		if not (n is int or n is float) or not is_finite(float(n)) or absf(float(n)) > 10000:
+		if not (n is int or n is float) or not is_finite(float(n)):
 			return false
-	if absf(float(pos[0])) > 121 or absf(float(pos[2])) > 121 or float(pos[1]) < -10 or float(pos[1]) > 50:
+	var edge := 121.0 if format==1 else Layout.EDGE
+	if absf(float(pos[0]))>edge or absf(float(pos[2]))>edge or float(pos[1])<-10 or float(pos[1])>75:
 		return false
 	var elapsed: Variant = data.get("elapsed")
-	if not (elapsed is int or elapsed is float) or not is_finite(float(elapsed)) or float(elapsed) < 0:
+	if not (elapsed is int or elapsed is float) or not is_finite(float(elapsed)) or float(elapsed)<0:
 		return false
-	if data.has("door_open") and not data.door_open is bool:
-		return false
-	var collected: Variant = data.get("collected")
-	if not collected is Array or collected.size() > 10000:
-		return false
-	for id in collected:
-		if not id is String or id.length() > 80:
+	if format==1:
+		if not valid_region_state({"collected":data.get("collected"),"door_open":data.get("door_open",false)}):
 			return false
+	else:
+		var states: Variant=data.get("regions")
+		if not states is Dictionary or states.size()>Layout.MAX_REGIONS:
+			return false
+		for key in states:
+			if not key is String or not Layout.inside(Layout.coord_from_key(key)) or not valid_region_state(states[key]):
+				return false
 	return data.get("inventory") is Dictionary and Inventory.new().restore(data.inventory) and data.get("needs") is Dictionary and Needs.new().restore(data.needs) and data.get("foundry") is Dictionary and Foundry.new().restore(data.foundry)
+
+static func upgrade(data: Dictionary) -> Dictionary:
+	if data.get("format")==FORMAT:
+		return data
+	var result:=data.duplicate(true)
+	result.format=FORMAT
+	result.regions={"0,0":{"collected":data.get("collected",[]).duplicate(),"door_open":data.get("door_open",false)}}
+	result.erase("collected")
+	result.erase("door_open")
+	return result
 
 static func read_file(path: String, seed_value: int) -> Dictionary:
 	if not FileAccess.file_exists(path):
@@ -63,7 +93,7 @@ static func read_file(path: String, seed_value: int) -> Dictionary:
 	if json.parse(f.get_as_text()) != OK:
 		return {}
 	var data: Variant = json.data
-	return data if validate(data, seed_value) else {}
+	return upgrade(data) if validate(data,seed_value) else {}
 
 static func read(seed_value: int) -> Dictionary:
 	var path := path_for(seed_value)
@@ -73,6 +103,7 @@ static func read(seed_value: int) -> Dictionary:
 static func write(seed_value: int, data: Dictionary) -> bool:
 	if not validate(data, seed_value) or DirAccess.make_dir_recursive_absolute(directory) != OK:
 		return false
+	data=upgrade(data)
 	var path := path_for(seed_value)
 	var f := FileAccess.open(path + ".tmp", FileAccess.WRITE)
 	if f == null:

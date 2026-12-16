@@ -51,7 +51,7 @@ func show_menu() -> void:
 	title.add_theme_color_override("font_color", Color("#e8e0ce"))
 	box.add_child(title)
 	var subtitle := Label.new()
-	subtitle.text = "R E B U I L D     /     0.0.5"
+	subtitle.text = "R E B U I L D     /     0.1.0"
 	subtitle.add_theme_font_size_override("font_size", 22)
 	subtitle.modulate = Color("#b1c3a8")
 	box.add_child(subtitle)

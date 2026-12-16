@@ -140,7 +140,8 @@ func make_water_mesh() -> ArrayMesh:
 	arrays[Mesh.ARRAY_TEX_UV]=uv
 	arrays[Mesh.ARRAY_INDEX]=indices
 	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+	if not indices.is_empty():
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
 	return mesh
 
 func height_at(x: float, z: float) -> float:
@@ -199,7 +200,7 @@ static func ground_grain() -> ImageTexture:
 	surface_grain=ImageTexture.create_from_image(image)
 	return surface_grain
 
-func make_mesh() -> ArrayMesh:
+func make_mesh(profile: RefCounted = null, origin: Vector2 = Vector2.ZERO) -> ArrayMesh:
 	var vertices := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var indices := PackedInt32Array()
@@ -213,6 +214,11 @@ func make_mesh() -> ArrayMesh:
 			vertices[i]=Vector3(px,height_at(px,pz),pz)
 			var dx := height_at(px+STEP,pz)-height_at(px-STEP,pz)
 			var dz := height_at(px,pz+STEP)-height_at(px,pz-STEP)
+			# Both regions use the same neighbors for normals on their shared edges.
+			if profile != null and (x==0 or z==0 or x==SIDE-1 or z==SIDE-1):
+				var p := origin+Vector2(px,pz)
+				dx = profile.vertex_height(p+Vector2(STEP,0))-profile.vertex_height(p-Vector2(STEP,0))
+				dz = profile.vertex_height(p+Vector2(0,STEP))-profile.vertex_height(p-Vector2(0,STEP))
 			normals[i]=Vector3(-dx,STEP*2.0,-dz).normalized()
 	for z in range(SIDE-1):
 		for x in range(SIDE-1):
