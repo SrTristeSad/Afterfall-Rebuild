@@ -1,4 +1,7 @@
 extends CanvasLayer
+signal industry_action(action:String,args:Dictionary)
+const Machine=preload("res://systems/industry/machine.gd")
+const Recipes=preload("res://systems/industry/recipes.gd")
 signal farm_action(action:String)
 const Farm=preload("res://systems/agriculture/farm.gd")
 signal build_menu_requested
@@ -451,4 +454,66 @@ func open_farm(row:Dictionary,inv:RefCounted)->void:
 	water.disabled=row.moisture>=0.94 or inv.amount("raw_water")+inv.amount("clean_water")==0
 	var fertilizer:=action_button("Adubar · 1 composto orgânico",func()->void:farm_action.emit("compost"))
 	fertilizer.disabled=row.fertility>=0.95 or inv.amount("compost")==0
+	panel.show()
+
+func industry_line(message:String)->void:
+	var line:=Label.new()
+	line.text=message
+	line.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	list.add_child(line)
+
+func open_industry(row:Dictionary,inv:RefCounted,links:Dictionary,elapsed:float)->void:
+	selected_panel="industry"
+	heading.text=Recipes.TITLES[row.kind]
+	clear_list()
+	industry_line("Entrada %d/%d · Saída %d/%d" % [Machine.total(row.input),Machine.CAPACITY,Machine.total(row.output),Machine.CAPACITY])
+	var ids:=Recipes.for_kind(row.kind)
+	var options:=OptionButton.new()
+	for id in ids:
+		options.add_item(Recipes.RECIPES[id].title)
+	options.select(ids.find(row.selected))
+	options.disabled=not Machine.idle(row)
+	options.item_selected.connect(func(i:int)->void:industry_action.emit("select",{"recipe":ids[i]}))
+	list.add_child(options)
+	var recipe:Dictionary=Recipes.RECIPES[row.selected]
+	industry_line("%s → %s · %.0fs" % [Recipes.describe(recipe["in"]),Recipes.describe(recipe.out),recipe.time])
+	if Machine.idle(row):
+		var start:=action_button("Iniciar lote",func()->void:industry_action.emit("start",{}))
+		start.disabled=not Machine.can_start(row)
+	else:
+		industry_line("Processando: %d%% · %.1fs restantes (tempo de jogo)" % [roundi(Machine.progress(row,elapsed)*100),maxf(0.0,float(row.finish)-elapsed)])
+		action_button("Cancelar e devolver matéria-prima",func()->void:industry_action.emit("cancel",{}))
+	industry_line("Depositar da mochila")
+	for item in inv.contents:
+		if not Recipes.accepts(row.kind,item) or Catalog.max_condition(item)>0:
+			continue
+		var n:=mini(inv.amount(item),Machine.CAPACITY-Machine.total(row.input))
+		if n<=0:
+			continue
+		action_button("+1 "+Recipes.label(item),func()->void:industry_action.emit("deposit",{"item":item,"qty":1}))
+		if n>1:
+			action_button("+%d %s" % [n,Recipes.label(item)],func()->void:industry_action.emit("deposit",{"item":item,"qty":n}))
+	for buffer in ["input","output"]:
+		industry_line("Entrada armazenada" if buffer=="input" else "Produtos prontos")
+		if row[buffer].is_empty():
+			industry_line("Vazio")
+		for item in row[buffer]:
+			var qty:int=int(row[buffer][item])
+			industry_line("%s ×%d" % [Recipes.label(item),qty])
+			if Catalog.has(item):
+				action_button("Retirar 1",func()->void:industry_action.emit("withdraw",{"buffer":buffer,"item":item,"qty":1}))
+				if qty>1:
+					action_button("Retirar %d" % qty,func()->void:industry_action.emit("withdraw",{"buffer":buffer,"item":item,"qty":qty}))
+			if buffer=="output":
+				var found:=false
+				for dest in links:
+					var link:Dictionary=links[dest]
+					if not Recipes.accepts(link.kind,item):
+						continue
+					found=true
+					var n:=mini(qty,int(link.free))
+					var button:=action_button("Enviar %d → %s" % [n,link.title],func()->void:industry_action.emit("transfer",{"dest":dest,"item":item,"qty":n}))
+					button.disabled=n<=0
+				if not found and Recipes.THERMAL.has(item):
+					industry_line("Aproxime uma recicladora (até 12 m) para transferir.")
 	panel.show()

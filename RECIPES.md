@@ -1,4 +1,4 @@
-# Receitas atuais — 0.5.0
+# Receitas atuais — 0.6.0
 
 | Estação | Entrada | Tempo | Saída |
 |---|---|---|---|
@@ -18,11 +18,11 @@
 
 As receitas/serviços da bancada são definidos em `systems/crafting/workbench.gd`. Tecido finito em despensas e postos médicos; estoques alterados no save não são reabastecidos. Equipamento quebrado pode ser reparado; desmontagem é irreversível e recupera menos material do que a fabricação. Parâmetros iniciais de balanceamento, não definitivos.
 
-Não gerar metal de terra, árvores ou eventos repetidos. Estoque cheio rejeita sem perda. Aço, cobre, alumínio, vidro e plástico continuam no planejamento oficial.
+Não gerar metal de terra, árvores ou eventos repetidos. Estoque cheio rejeita sem perda. Aço, cobre, alumínio, vidro e plástico têm processamento no painel universal. As 34 receitas industriais e seus limites estão em [INDUSTRY.md](INDUSTRY.md); as duas primeiras linhas desta tabela mantêm o modo rápido da oficina original.
 
 O tratamento de água é uma abstração de jogo. A água bruta não é consumível. A cozinha usa recipientes existentes e guarda até 6 produtos/em processamento. A água não cria recipientes nem metais.
 
-As 11 peças e seus custos de construção, reparo e desmontagem estão em [CONSTRUCTION.md](CONSTRUCTION.md).
+As 17 peças e seus custos de construção, reparo e desmontagem estão em [CONSTRUCTION.md](CONSTRUCTION.md).
 
 ## Cultivo, pesca e caça
 - Enxada: 1 madeira + 1 barra. Vara: 2 madeira + 1 tecido. Ambos reparáveis na bancada.

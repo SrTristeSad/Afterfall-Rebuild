@@ -7,3 +7,5 @@ Construção usa uma cena física por peça, com tábuas agrupadas por material 
 A criação de cada região é síncrona; ainda pode causar picos de quadro. Falta medir tempo de geração, memória, FPS em hardware e avaliar alocação gradual mais fina/LOD. Metas continuam 60 FPS no PC de referência e 30 FPS no Doogee N20 Pro; headless confirma lógica e física, não as metas gráficas.
 
 Cultivo e pesca usam dados regionais limitados (96 canteiros, 128 células de pesca) e malhas de cultivo compartilhadas por estágio. Evolução é discreta em passos de 30 s, revisão por setor a cada segundo, catchup histórico limitado a 480 passos. Um cervo ativo em cada um de seis setores específicos, IA atualizada apenas no setor focal e dentro de 55 m. GLB do cervo compactado para aproximadamente 628 KiB.
+
+- 0.6: até 24 máquinas construídas por setor (mais duas fixas na origem); buffers agregados, produção verificada no passo regional de 1 s, sem física ou nós individuais para cada unidade de matéria-prima.

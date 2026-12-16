@@ -105,6 +105,8 @@ static func build(region: Node3D, plan: Dictionary) -> void:
 			stash(region,site,"deposito_caixa",Vector3(-3.4,0.12,1.5),{"scrap_iron":5+posmod(region.seed_value,5),"wood":4,"clean_water":2})
 			stash(region,site,"deposito_estoque",Vector3(3.4,0.12,2.3),{"scrap_iron":4,"canned_food":3})
 			region.add_prop(site,"res://assets/furniture/bookcaseOpen.glb",Vector3(3.6,0.12,0),1.85)
+			region.pickup("deposito_entulho","recovered_rubble",4,Vector3(-1.6,0.12,2.8),0.46,site)
+			region.pickup("deposito_aparelho","salvaged_appliance",1,Vector3(0.2,0.12,2.8),0.55,site)
 			region.pickup("deposito_placa","scrap_iron",3,Vector3(-3.2,0.12,-1.6),0.55,site)
 		"garage":
 			var truck: Node3D=region.add_prop(site,"res://assets/car/truck.glb",Vector3(1.9,0.12,0.6),5.8,true,true)
@@ -118,6 +120,8 @@ static func build(region: Node3D, plan: Dictionary) -> void:
 			region.collider(bench,Vector3(0,bounds.y/2,0),bounds)
 			region.register_target(bench,"oficina_bancada","Bancada de recuperação","bench")
 			stash(region,site,"oficina_pecas",Vector3(-3.5,0.12,-1.7),{"scrap_iron":4,"wood":3})
+			region.pickup("oficina_pneu","salvaged_tire",1,Vector3(-1.7,0.12,-2.7),0.46,site)
+			region.pickup("oficina_motor","salvaged_motor",1,Vector3(-3.2,0.12,0),0.46,site)
 			region.pickup("oficina_parachoque","scrap_iron",4,Vector3(0,0.12,-2.8),0.85,site,"res://assets/car/debris-bumper.glb")
 		"rural":
 			stash(region,site,"rural_despensa",Vector3(-3.4,0.12,2.3),{"apple":4,"clean_water":4,"canned_food":2,"cloth":4})
@@ -129,17 +133,21 @@ static func build(region: Node3D, plan: Dictionary) -> void:
 			region.register_target(bed,"rural_cama","Cama da propriedade","rest")
 			region.pickup("rural_mochila","backpack",1,Vector3(0.95,0.12,2.7),0.45,site)
 			region.add_prop(site,"res://assets/furniture/table.glb",Vector3(-3.4,0.12,-1.5),0.92)
+			region.pickup("rural_aparelho","salvaged_appliance",1,Vector3(0,0.12,0.5),0.45,site)
 		"clinic":
 			var desk: Node3D=region.add_prop(site,"res://assets/furniture/desk.glb",Vector3(-3.2,0.12,2.2),0.9)
 			region.register_storage("clinica_medicamentos",desk,"Armário de medicamentos",{"bandage":3,"medkit":1})
 			var bed: Node3D=region.add_prop(site,"res://assets/furniture/bedSingle.glb",Vector3(3.2,0.12,1.5),0.68)
 			region.register_target(bed,"clinica_cama","Leito • descansar","rest")
+			region.pickup("clinica_eletronico","salvaged_electronics",1,Vector3(-3.2,1.05,2.2),0.35,site)
 			stash(region,site,"clinica_suprimentos",Vector3(-3.4,0.12,-1.4),{"clean_water":3,"bandage":1,"cloth":6})
 		"store":
 			var fridge: Node3D=region.add_prop(site,"res://assets/furniture/kitchenFridge.glb",Vector3(-3.9,0.12,2.1),1.85)
 			region.register_storage("mercearia_geladeira",fridge,"Geladeira desligada",{"clean_water":5})
 			var cabinet: Node3D=region.add_prop(site,"res://assets/furniture/bookcaseOpen.glb",Vector3(3.8,0.12,2.1),1.85)
 			region.register_storage("mercearia_prateleira",cabinet,"Prateleira de conservas",{"canned_food":6,"apple":3})
+			region.pickup("mercearia_aparelho","salvaged_appliance",1,Vector3(-1.4,0.12,2.8),0.45,site)
+			region.pickup("mercearia_vidro","scrap_glass",3,Vector3(0.4,0.12,2.9),0.35,site)
 			stash(region,site,"mercearia_caixa",Vector3(3.4,0.12,-1.7),{"canned_food":3,"clean_water":2})
 
 static func stash(region: Node3D, parent: Node3D, id: String, at: Vector3, items: Dictionary) -> void:

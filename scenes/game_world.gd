@@ -22,6 +22,10 @@ const Kitchen=preload("res://systems/food/kitchen.gd")
 const Terrain=preload("res://systems/world/terrain.gd")
 const WorldAudio=preload("res://systems/audio/world_audio.gd")
 
+const Machine=preload("res://systems/industry/machine.gd")
+var industry_owner:Node3D
+var industry_id:String=""
+
 var region: Node3D
 var stream: Node3D
 var player: CharacterBody3D
@@ -96,6 +100,7 @@ func setup(world_seed: int, snapshot: Dictionary) -> void:
 	hud.build_manage_requested.connect(manage_structure)
 	hud.build_selected.connect(select_build)
 	hud.farm_action.connect(farm_action)
+	hud.industry_action.connect(industry_action)
 	hud.structure_action.connect(structure_action)
 	hud.audio_changed.connect(audio.set_level)
 	hud.selected_consumption.connect(consume)
@@ -236,6 +241,8 @@ func target_label() -> String:
 	var title := str(current_target.get_meta("title"))
 	if current_target.has_meta("build_id"):
 		title+=" · H gerenciar"
+	if current_target.has_meta("industry_id") and not current_target.has_meta("build_id"):
+		title+=" · H painel universal"
 	match str(current_target.get_meta("action")):
 		"furnace":
 			title += " • %s" % ("%0.1fs restantes" % foundry.remaining if foundry.charge > 0 else "%d fundido | 1 madeira por lote" % foundry.liquid)
@@ -277,6 +284,8 @@ func interact() -> void:
 	if owner == null:
 		return
 	match action:
+		"industry":
+			open_industry(owner,id)
 		"wildlife":
 			if current_target.hp>0:
 				attack_target()
@@ -859,7 +868,12 @@ func manage_structure()->void:
 	if not player.active or not build_kind.is_empty():
 		return
 	var target:Node3D=player.target()
-	if not is_instance_valid(target) or not target.has_meta("build_id"):
+	if not is_instance_valid(target):
+		return
+	if target.has_meta("industry_id") and not target.has_meta("build_id"):
+		open_industry(stream.region_for_target(target),str(target.get_meta("industry_id")))
+		return
+	if not target.has_meta("build_id"):
 		return
 	var owner:Node3D=stream.region_for_target(target)
 	var id:String=target.get_meta("build_id")
@@ -1021,3 +1035,36 @@ func cancel_fishing()->void:
 	if is_instance_valid(fish_marker):
 		fish_marker.queue_free()
 	fish_marker=null
+
+func open_industry(owner:Node3D,id:String)->void:
+	if not is_instance_valid(owner) or not owner.machines.has(id):
+		return
+	industry_owner=owner
+	industry_id=id
+	Machine.step(owner.machines[id],elapsed)
+	hud.open_industry(owner.machines[id],inventory,owner.machine_links(id),elapsed)
+	set_active(false)
+
+func industry_action(action:String,args:Dictionary)->void:
+	if hud.selected_panel!="industry" or not is_instance_valid(industry_owner) or not industry_owner.machines.has(industry_id):
+		return
+	var row:Dictionary=industry_owner.machines[industry_id]
+	var ok:bool=false
+	var item:String=str(args.get("item",""))
+	var qty:int=int(args.get("qty",0))
+	match action:
+		"select":
+			ok=Machine.select(row,str(args.get("recipe","")))
+		"start":
+			ok=Machine.start(row,elapsed)
+		"cancel":
+			ok=Machine.cancel(row)
+		"deposit":
+			ok=Machine.deposit(row,inventory,item,qty)
+		"withdraw":
+			ok=Machine.withdraw(row,inventory,str(args.get("buffer","")),item,qty)
+		"transfer":
+			ok=industry_owner.transfer_machine(industry_id,str(args.get("dest","")),item,qty)
+	hud.notice("Operação concluída." if ok else "Operação indisponível: verifique material, espaço ou processo.")
+	sync_equipment()
+	hud.open_industry(row,inventory,industry_owner.machine_links(industry_id),elapsed)

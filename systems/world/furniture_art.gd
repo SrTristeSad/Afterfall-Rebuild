@@ -1,6 +1,6 @@
 extends RefCounted
 ## Geometria das três estações iniciais, selecionada do Dead Harvest.
-const SIZES := {"recycler":Vector3(1.25,1.25,0.9),"bench":Vector3(1.4,1.0,0.8),"furnace":Vector3(1.1,1.2,1.1)}
+const SIZES := {"recycler":Vector3(1.25,1.25,0.9),"bench":Vector3(1.4,1.0,0.8),"furnace":Vector3(1.1,1.2,1.1),"processor":Vector3(1.45,1.5,1.12),"sawmill":Vector3(1.65,1.25,1.1),"mixer":Vector3(1.35,1.45,1.1),"assembler":Vector3(1.55,1.6,1.1)}
 const WOOD := Color("8f6945")
 const DARK := Color("62472f")
 const EDGE := Color("b58a5c")
@@ -60,5 +60,36 @@ static func attach(parent: Node3D,kind: String,factor: float=1.0,offset: Vector3
 				for x in [-0.46,0.46]: parts.append([Vector3(x,0.12+i*0.205,0),Vector3(0.17,0.195,0.75),Color("706a62")])
 			parts.append([Vector3(0,0.34,-0.37),Vector3(0.56,0.52,0.06),Color("282b2b")])
 			parts.append([Vector3(0,1.09,0),Vector3(0.72,0.17,0.72),METAL,true])
+		"processor","sawmill","mixer","assembler":
+			var tint:Color={"processor":Color("#65756b"),"sawmill":Color("#b18a52"),"mixer":Color("#819b9c"),"assembler":Color("#7c8072")}[kind]
+			var sz:Vector3=SIZES[kind]
+			parts.append([Vector3(0,0.15,0),Vector3(sz.x,0.30,sz.z),METAL])
+			for x in [-1.0,1.0]:
+				parts.append([Vector3(x*(sz.x*0.5-0.10),0.65,0),Vector3(0.20,0.9,sz.z*0.85),tint.darkened(0.13)])
+			parts.append([Vector3(0,0.68,0),Vector3(sz.x-0.24,0.56,sz.z-0.20),tint])
+			parts.append([Vector3(0,0.56,sz.z*0.5-0.04),Vector3(sz.x*0.62,0.28,0.08),DARK])
+			parts.append([Vector3(0,0.34,sz.z*0.5-0.065),Vector3(sz.x*0.7,0.10,0.13),METAL])
+			match kind:
+				"processor":
+					parts.append([Vector3(0,1.14,0),Vector3(sz.x-0.18,0.40,sz.z-0.18),METAL])
+					parts.append([Vector3(0,1.37,0),Vector3(sz.x-0.40,0.16,sz.z-0.40),DARK])
+					for x in [-0.4,-0.2,0.0,0.2,0.4]:
+						parts.append([Vector3(x,1.41,0),Vector3(0.1,0.10,0.56),tint])
+				"sawmill":
+					parts.append([Vector3(0,0.98,0),Vector3(sz.x,0.13,sz.z),METAL])
+					for x in [-0.58,-0.3,0.0,0.3,0.58]:
+						parts.append([Vector3(x,1.077,0),Vector3(0.14,0.10,0.85),WOOD])
+					parts.append([Vector3(0,1.17,0),Vector3(0.53,0.16,0.16),Color("#878c8d"),true])
+				"mixer":
+					parts.append([Vector3(0,1.04,0),Vector3(0.92,0.70,0.92),tint,true])
+					parts.append([Vector3(0,1.40,0),Vector3(0.96,0.10,0.96),METAL,true])
+					parts.append([Vector3(0.12,1.43,0),Vector3(0.54,0.05,0.12),DARK])
+				"assembler":
+					for x in [-0.64,0.64]:
+						parts.append([Vector3(x,1.18,0),Vector3(0.14,0.8,0.89),tint])
+					parts.append([Vector3(0,1.51,0),Vector3(1.55,0.18,0.93),METAL])
+					parts.append([Vector3(0,1.23,0),Vector3(0.30,0.38,0.34),tint])
+			for i in range(3):
+				parts.append([Vector3(sz.x*0.3-i*0.13,0.87,sz.z*0.5-0.015),Vector3(0.08,0.055,0.05),Color("#e0b361") if i==0 else Color("#404f4c")])
 	for part in parts:
 		add_part(parent,part[0],part[1],part[2],factor,offset,ghost,part.size()>3 and bool(part[3]))

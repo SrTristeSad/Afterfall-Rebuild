@@ -1,0 +1,33 @@
+[gd_scene load_steps=5 format=3]
+
+[sub_resource type="StandardMaterial3D" id="Mat0"]
+albedo_color = Color(0.75,0.40,0.21, 1)
+roughness = 0.85
+
+[sub_resource type="CylinderMesh" id="Mesh0"]
+material = SubResource("Mat0")
+top_radius = 0.13
+bottom_radius = 0.13
+height = 0.09
+radial_segments = 10
+
+[sub_resource type="StandardMaterial3D" id="Mat1"]
+albedo_color = Color(0.20,0.22,0.22, 1)
+roughness = 0.85
+
+[sub_resource type="CylinderMesh" id="Mesh1"]
+material = SubResource("Mat1")
+top_radius = 0.0585
+bottom_radius = 0.0585
+height = 0.102
+radial_segments = 10
+
+[node name="wire" type="Node3D"]
+
+[node name="Part0" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.045, 0)
+mesh = SubResource("Mesh0")
+
+[node name="Part1" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.045, 0)
+mesh = SubResource("Mesh1")

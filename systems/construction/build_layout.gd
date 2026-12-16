@@ -10,7 +10,9 @@ const REACH:=8.0
 const DIRECTIONS:=[Vector2i(0,-1),Vector2i(-1,0),Vector2i(0,1),Vector2i(1,0)]
 const EDGE_KINDS:=["wall","door","window","fence","gate"]
 const SUPPORTS:=["wall","door","window"]
-const FURNITURE:=["chest","bed","bench"]
+const MACHINE_KINDS:=["furnace","recycler","processor","sawmill","mixer","assembler"]
+const MAX_MACHINES:=24
+const FURNITURE:=["chest","bed","bench","furnace","recycler","processor","sawmill","mixer","assembler"]
 const ITEMS:={
 	"floor":{"title":"Fundação / piso","cost":{"wood":6},"hp":120},
 	"wall":{"title":"Parede de madeira","cost":{"wood":5},"hp":150},
@@ -22,7 +24,13 @@ const ITEMS:={
 	"gate":{"title":"Portão de madeira","cost":{"wood":5,"iron_bar":1},"hp":110},
 	"chest":{"title":"Baú de armazenamento","cost":{"wood":5},"hp":100},
 	"bed":{"title":"Cama","cost":{"wood":4,"cloth":2},"hp":80},
-	"bench":{"title":"Bancada de recuperação","cost":{"wood":6,"iron_bar":2},"hp":110}
+	"bench":{"title":"Bancada de recuperação","cost":{"wood":6,"iron_bar":2},"hp":110},
+	"furnace":{"title":"Fornalha universal","cost":{"wood":3,"iron_bar":3},"hp":160},
+	"recycler":{"title":"Recicladora universal","cost":{"wood":4,"iron_bar":4},"hp":160},
+	"processor":{"title":"Processadora","cost":{"wood":3,"iron_bar":4},"hp":150},
+	"sawmill":{"title":"Serraria","cost":{"wood":4,"iron_bar":3},"hp":140},
+	"mixer":{"title":"Misturadora","cost":{"wood":3,"iron_bar":3},"hp":150},
+	"assembler":{"title":"Montadora","cost":{"wood":4,"iron_bar":3,"gear":2,"electronic_parts":1},"hp":160}
 }
 
 static func cell_at(at:Vector3)->Vector2i:
@@ -80,6 +88,13 @@ static func reason(records:Dictionary,row:Dictionary)->String:
 				count+=1
 		if count>=MAX_CHESTS:
 			return "Limite de baús deste setor."
+	if kind in MACHINE_KINDS:
+		var count:=0
+		for other in records.values():
+			if other.kind in MACHINE_KINDS:
+				count+=1
+		if count>=MAX_MACHINES:
+			return "Limite de máquinas no setor."
 	if kind=="floor":
 		for side in range(4):
 			var neighbor:Vector2i=cell+DIRECTIONS[side]

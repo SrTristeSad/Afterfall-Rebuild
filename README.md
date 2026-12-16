@@ -1,4 +1,4 @@
-# Afterfall: Rebuild — 0.5.0
+# Afterfall: Rebuild — 0.6.0
 
 Sobrevivência sandbox pós-apocalíptica 3D, single-player e offline. Projeto autoral de SrTristeSad, construído em Godot 4/GDScript. **Marco pré-alfa**: mundo regional explorável e cadeia inicial de reaproveitamento, não o Alfa 1.
 
@@ -20,7 +20,7 @@ Sobrevivência sandbox pós-apocalíptica 3D, single-player e offline. Projeto a
 | B | Catálogo de construção; selecione uma peça |
 | R | Girar a prévia em 90° |
 | F (modo construção) | Confirmar encaixe verde; Esc cancela a prévia |
-| H | Gerenciar a peça sob a mira: reparar, desmontar ou reposicionar móvel |
+| H | Gerenciar a peça sob a mira: reparar, desmontar ou reposicionar móvel; painel universal nas duas máquinas fixas |
 | M | Mapa dos setores visitados |
 | V | Alternar primeira/terceira pessoa |
 | Esc | Pausar, salvar e retornar ao menu |
@@ -31,6 +31,8 @@ Sobrevivência sandbox pós-apocalíptica 3D, single-player e offline. Projeto a
 - Na estrada, recupere sucata de um carro abandonado. Ele não é dirigível nesta versão.
 - Na oficina coberta, use a fornalha: até quatro sucatas de ferro + uma madeira por lote de 8 s.
 - Use a recicladora para moldar barras (uma unidade líquida = uma barra).
+- H nas máquinas fixas abre o painel universal (estoque separado do modo rápido F). Selecione uma receita, deposite matéria-prima, inicie o lote, saia do painel e aguarde; reabra para enviar saídas a estações próximas e retirar produtos sólidos.
+- Construa fornalha, recicladora, processadora, serraria, misturadora e montadora. F abre o painel de cada máquina; recupere eletrodomésticos, pneus, mecanismos, entulho e eletrônico em locais abandonados, separando materiais para moldagem. Consulte [INDUSTRY.md](INDUSTRY.md).
 - Com duas barras e uma madeira, fabrique um machado na bancada. Mire nas árvores e interaja para conseguir madeira, consumindo 8 pontos de condição por corte.
 - Caminhe pelas estradas conectadas para explorar casas isoladas, bosques e postos abandonados. O mapa finito possui 81 regiões e aproximadamente 4,82 km²; até nove regiões vizinhas permanecem carregadas.
 - Explore também depósitos, oficinas mecânicas, mercearias, postos médicos e propriedades rurais. Abra caixas, armários e estantes com F; transfira unidades ou pilhas entre o recipiente e a mochila.

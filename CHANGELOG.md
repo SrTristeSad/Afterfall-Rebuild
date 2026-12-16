@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0 — 16/12/2026
+- Seis máquinas construíveis, 34 receitas industriais, novos objetos recuperáveis e componentes com modelos 3D originais low-poly.
+- Fundição direta de sucata metálica, plástico e vidro; molde separado e transferência de material térmico apenas entre estações próximas.
+- Entradas/saídas individuais, seleção, duração, cancelamento seguro, retirada e transferência; lotes persistentes e proteção de máquinas ocupadas.
+- Save v9, migração v1–v8; oficina rápida de ferro mantida, painel avançado por H; base para automação.
+
 ## 0.5.0 — 16/12/2026
 - Enxada e vara fabricáveis/reparáveis, 14 novos itens, sementes nas propriedades rurais, composto e recuperação de sementes de maçã.
 - Solo cultivável, alface/cenoura/tomate em quatro estágios, macieira perene, irrigação com retorno de garrafa, adubação, colheita atômica; umidade, temperatura, luminosidade e fertilidade alteram crescimento.

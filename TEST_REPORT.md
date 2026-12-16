@@ -1,11 +1,11 @@
-# Testes — 0.5.0 (16/12/2026)
+# Testes — 0.6.0 (16/12/2026)
 
 Godot 4.8 stable, Linux headless; lógica, física, cenas e callbacks reais dos controles. Não equivale a avaliação visual, auditiva ou de desempenho em dispositivo.
 
 | Verificação | Resultado |
 |---|---|
-| tests/run_tests.gd | 437 verificações, 0 falhas |
-| Regressão 0.0.5–0.4.0 (mundo, inventário, indústria, combate, equipamentos e salvamento) | Aprovada |
+| tests/run_tests.gd | 781 verificações, 0 falhas |
+| Regressão 0.0.5–0.5.0 (mundo, inventário, indústria, combate, equipamentos e salvamento) | Aprovada |
 | Clima: reprodução determinística, chuva, umidade, vento, estação, alteração de neblina/iluminação | Aprovada |
 | Abrigo: raycast sob telhado real, término de gotas no teto, quantidade limitada e interrupção em céu limpo | Aprovado |
 | Fisiologia: molhar/secar, diferenças térmicas, sono/fadiga, oxigênio, dano por afogamento sem sangramento | Aprovada |
@@ -26,11 +26,16 @@ Godot 4.8 stable, Linux headless; lógica, física, cenas e callbacks reais dos 
 | Cozinha de campo: preparo de peixe/carne, retirada sem perdas e compatibilidade de save | Aprovada |
 | Ecossistema: corte reduz fertilidade local, registro persistente, regeneração e recuperação de estoque de pesca | Aprovado |
 | Save v8, migração v7, campos inválidos rejeitados | Aprovados |
+| Indústria 0.6: 34 receitas executadas, matérias térmicas restritas, capacidade, cancelamento, bag cheia, transferências incompatíveis | Aprovados |
+| Oficina física, painel H, fundição de cobre, envio e molde, saída retirada pelo HUD | Aprovados |
+| Seis máquinas construídas em terreno real, registro individual, proteção de lote e conteúdo | Aprovados |
+| Save v9 e migração v8: produção persistente em JSON e streaming, validação de máquina órfã | Aprovados |
 | Importação, inicialização, exportação PCK e boot do pacote externo | Aprovados |
 | GitHub Actions da versão 0.2.1 | Aprovada: https://github.com/SrTristeSad/Afterfall-Rebuild/actions/runs/49892700812 |
 | GitHub Actions da versão 0.3.0 | Aprovada: https://github.com/SrTristeSad/Afterfall-Rebuild/actions/runs/49895917349 |
 | GitHub Actions da versão 0.4.0 | Aprovada: https://github.com/SrTristeSad/Afterfall-Rebuild/actions/runs/49897711289 |
-| GitHub Actions da versão 0.5.0 | Validar execução do commit publicado |
+| GitHub Actions da versão 0.5.0 | Aprovada: https://github.com/SrTristeSad/Afterfall-Rebuild/actions/runs/49899641043 |
+| GitHub Actions da versão 0.6.0 | Acompanhar execução do commit publicado |
 | Windows/Android, FPS, qualidade visual/auditiva e gestos em hardware real | Pendentes |
 
 Histórico 0.3.0: 290 verificações, 1 falha na comparação de slots JSON (números decimais versus inteiros canônicos). Após normalizar os slots antes da comparação, 290/0. Rodada final acrescentou o ciclo de água e passou 311/0.
@@ -38,5 +43,7 @@ Histórico 0.3.0: 290 verificações, 1 falha na comparação de slots JSON (nú
 Construção: primeira rodada 347/0, com aviso intermitente de referências ao encerrar. Repetição verbosa limpa. Rodada final com limpeza adicional e 43 verificações novas frente à 0.3.0: 354/0, sem erros de script, recursos retidos ou falhas. Pacote PCK de 1,9 MiB exportado e inicializado fora do projeto.
 
 0.5.0: rodada inicial da agricultura 409/0. Rodada ampliada 431/1: cenário de teste exigia margem alta demais para a geometria de margem existente; corrigido o seletor de terreno de teste para localizar margem seca real. Rodada final 437/0, sem erros. Importação, inicialização, PCK 2,2 MiB e execução a partir de diretório externo aprovadas.
+
+0.6.0: regressão com 505/0; rodada ampliada de indústria e integração 781/0. Importação, boot, exportação PCK de 2,3 MiB e inicialização externa aprovados; logs sem erros de script, falhas ou avisos.
 
 Reproduzir com `godot --headless --path . --editor --import` e `godot --headless --path . -s tests/run_tests.gd`, ou `test.bat`. Saves e preferências isolados. Catálogo gerado com `tools/export_catalog.gd`.

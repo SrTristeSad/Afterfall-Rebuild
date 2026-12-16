@@ -21,6 +21,8 @@ const Farm=preload("res://systems/agriculture/farm.gd")
 const Fish=preload("res://systems/ecosystem/fish_stock.gd")
 const Building=preload("res://systems/construction/build_layout.gd")
 const Placement=preload("res://systems/construction/build_placement.gd")
+const Industry=preload("res://systems/industry/recipes.gd")
+const Machine=preload("res://systems/industry/machine.gd")
 var failures := 0
 var checks := 0
 
@@ -507,7 +509,7 @@ func run() -> void:
 	verify(world.region.coord==Vector2i(1,0) and world.region.door_open and not world.region.targets.has("casa_maca"),"door and loot restored after regional unload")
 	verify(world.save_world(false),"save from outside origin")
 	var regional := Save.read(world.seed_value)
-	verify(regional.format==8 and regional.regions.has("0,0") and regional.regions.has("1,0"),"regional format retains both changes")
+	verify(regional.format==9 and regional.regions.has("0,0") and regional.regions.has("1,0"),"regional format retains both changes")
 	verify(regional.position[0]>122.0,"global coordinates saved")
 	var invalid := regional.duplicate(true)
 	invalid.regions["5,0"]={"collected":[],"door_open":false}
@@ -523,7 +525,7 @@ func run() -> void:
 	legacy_file.store_string(JSON.stringify(legacy))
 	legacy_file.close()
 	var upgraded := Save.read_file(Save.path_for(world.seed_value)+".legacy",world.seed_value)
-	verify(upgraded.format==8 and upgraded.regions["0,0"].collected.has(first_tree_id) and upgraded.regions["0,0"].door_open,"v1 file migrates without losing collected tree or door")
+	verify(upgraded.format==9 and upgraded.regions["0,0"].collected.has(first_tree_id) and upgraded.regions["0,0"].door_open,"v1 file migrates without losing collected tree or door")
 	main.leave_world()
 	await settle()
 	main.enter_world(638412,regional)
@@ -675,7 +677,7 @@ func run() -> void:
 		version2.regions[key].erase("drops")
 	verify(Save.validate(version2,world.seed_value),"v2 save accepted")
 	var migrated:=Save.upgrade(version2)
-	verify(migrated.format==8 and migrated.regions["1,0"].collected.has("casa_maca") and migrated.regions["1,0"].containers.is_empty(),"v2 migration preserves visited regional state")
+	verify(migrated.format==9 and migrated.regions["1,0"].collected.has("casa_maca") and migrated.regions["1,0"].containers.is_empty(),"v2 migration preserves visited regional state")
 	# Backpack pickup at rural site via real ray, equipment and quickbar UI.
 	world.player.position=world.stream.ground_at(0,-Layout.SIZE+16)+Vector3.UP*0.15
 	world.player.velocity=Vector3.ZERO
@@ -756,7 +758,7 @@ func run() -> void:
 	v3.erase("inventory_slots")
 	verify(Save.validate(v3,world.seed_value),"v3 counts-only save still valid")
 	var v4:=Save.upgrade(v3)
-	verify(v4.format==8 and v4.inventory_slots.size()==12 and v4.equipment.hand=="axe","v3 migration preserves axe and capacity")
+	verify(v4.format==9 and v4.inventory_slots.size()==12 and v4.equipment.hand=="axe","v3 migration preserves axe and capacity")
 	var legacy_current:=gear_save.duplicate(true)
 	legacy_current.format=5
 	for key in ["oxygen","wetness","body_temperature","sleep_debt"]:
@@ -765,7 +767,7 @@ func run() -> void:
 	var canonical_current:=Inventory.new()
 	canonical_current.capacity=Gear.expected_capacity(gear_save.equipment)
 	canonical_current.restore_slots(gear_save.inventory_slots)
-	verify(Save.validate(legacy_current,world.seed_value) and migrated_current.format==8 and migrated_current.needs.oxygen==100.0 and migrated_current.inventory_slots==canonical_current.slots_snapshot(),"v5 migration preserves exact durable inventory, adds survival defaults")
+	verify(Save.validate(legacy_current,world.seed_value) and migrated_current.format==9 and migrated_current.needs.oxygen==100.0 and migrated_current.inventory_slots==canonical_current.slots_snapshot(),"v5 migration preserves exact durable inventory, adds survival defaults")
 	var legacy4:=gear_save.duplicate(true)
 	legacy4.format=4
 	legacy4.equipment.erase("torso")
@@ -858,6 +860,7 @@ func run() -> void:
 	await test_construction(world,origin_region)
 	await test_farming(world,world.stream.regions[Vector2i.ZERO])
 	await test_wildlife(world,world.stream.regions[Vector2i.ZERO])
+	await test_industry(world,world.stream.regions[Vector2i.ZERO])
 	main.queue_free()
 	await settle(12)
 	var test_dir := DirAccess.open(Save.directory)
@@ -1010,7 +1013,7 @@ func test_farming(world:Node3D,region:Node3D)->void:
 	for sector in old.regions.values():
 		for field in ["plots","fish_cells","regrowth"]:
 			sector.erase(field)
-	verify(Save.validate(old,world.seed_value) and Save.upgrade(old).format==8,"v7 migration preserves built world")
+	verify(Save.validate(old,world.seed_value) and Save.upgrade(old).format==9,"v7 migration preserves built world")
 	var inv:=Inventory.new()
 	verify(inv.change({"seed_greens":2,"seed_carrot":1,"seed_tomato":1,"seed_apple":1,"raw_water":2,"compost":1}),"farm test supplies")
 	var row:=Farm.make(Vector2i.ZERO,0.3,0.0,0.72)
@@ -1206,3 +1209,132 @@ func test_wildlife(world:Node3D,region:Node3D)->void:
 		verify(is_instance_valid(region.deer),"deer population returns after game-clock cooldown")
 		verify(region.fish_cells.is_empty(),"fish pressure expires after game-clock cooldown")
 		verify(Save.validate(world.snapshot(),world.seed_value),"recovered environment save consistent")
+
+func test_industry(world:Node3D,region:Node3D)->void:
+	# Every recipe is executable and all intermediate IDs are known.
+	for id in Industry.RECIPES:
+		var recipe:Dictionary=Industry.RECIPES[id]
+		var row:=Machine.make(recipe.kind)
+		verify(Machine.select(row,id),"select industry recipe "+id)
+		for item in recipe["in"]:
+			verify((Catalog.has(item) or Industry.THERMAL.has(item)) and Industry.accepts(recipe.kind,item),"valid recipe input "+item)
+		for item in recipe.out:
+			verify((Catalog.has(item) or Industry.THERMAL.has(item)) and Industry.produces(recipe.kind,item),"valid recipe output "+item)
+		verify(Machine.push(row.input,recipe["in"]) and Machine.start(row,100.0),"start batch "+id)
+		verify(Machine.valid(row,recipe.kind,100.0) and not Machine.step(row,100.0),"active batch valid "+id)
+		verify(Machine.step(row,100.0+float(recipe.time)) and row.output==recipe.out and row.input.is_empty(),"finish batch exactly "+id)
+	for item in Industry.THERMAL:
+		verify(not Catalog.has(item) and Industry.produces("furnace",item) and Industry.accepts("recycler",item),"thermal machine-only "+item)
+	var furnace:=Machine.make("furnace")
+	var recycler:=Machine.make("recycler")
+	var bag:=Inventory.new()
+	bag.change({"scrap_iron":4,"wood":2})
+	verify(Machine.deposit(furnace,bag,"scrap_iron",2) and Machine.deposit(furnace,bag,"wood",1),"deposit materials")
+	verify(Machine.start(furnace,0.0) and Machine.cancel(furnace) and furnace.input=={"scrap_iron":2,"wood":1},"cancel refunds inputs")
+	verify(Machine.start(furnace,0.0) and Machine.step(furnace,8.0),"melt scrap")
+	verify(not Machine.withdraw(furnace,bag,"output","hot_iron",1),"no thermal in player inventory")
+	verify(not Machine.transfer(furnace,furnace,"hot_iron",1) and not Machine.transfer(furnace,Machine.make("mixer"),"hot_iron",1),"reject invalid transfer")
+	verify(Machine.transfer(furnace,recycler,"hot_iron",2) and Machine.start(recycler,8.0) and Machine.step(recycler,12.0),"furnace to recycler chain")
+	var full:=Inventory.new()
+	full.capacity=1
+	full.change({"wood":10})
+	verify(not Machine.withdraw(recycler,full,"output","iron_bar",1) and recycler.output.iron_bar==1,"full bag preserves industry output")
+	verify(Machine.withdraw(recycler,bag,"output","iron_bar",1) and bag.amount("iron_bar")==1,"withdraw molded bar")
+	furnace.input={"scrap_iron":2,"wood":1}
+	furnace.output={"hot_iron":40}
+	verify(not Machine.start(furnace,12.0) and furnace.input.scrap_iron==2,"full output blocks start without loss")
+	furnace.output={}
+	verify(Machine.start(furnace,12.0) and Machine.push(furnace.input,{"wood":40}) and not Machine.cancel(furnace),"full input prevents unsafe cancel")
+	verify(not Machine.valid({"kind":"furnace","input":{"apple":1},"output":{},"active":"","selected":"melt_iron","finish":0},"furnace",0),"invalid material rejected")
+	# Fixed pair uses real HUD and target rays; old F remains compatible.
+	world.inventory=Inventory.new()
+	world.equipment=Gear.new()
+	verify(world.inventory.change({"scrap_copper":2,"wood":1}),"copper batch materials")
+	var fixed:Node3D=region.targets["furnace"]
+	await aim(world,"furnace",fixed.global_position+Vector3(0,0.12,2.0))
+	world.manage_structure()
+	verify(world.hud.selected_panel=="industry" and not world.player.active,"fixed furnace H opens industry panel")
+	world.hud.industry_action.emit("select",{"recipe":"melt_copper"})
+	world.hud.industry_action.emit("deposit",{"item":"scrap_copper","qty":2})
+	world.hud.industry_action.emit("deposit",{"item":"wood","qty":1})
+	world.hud.industry_action.emit("start",{})
+	verify(region.machines.furnace.active=="melt_copper","HUD starts advanced furnace")
+	world.toggle_pause()
+	world.elapsed+=9.0
+	world.stream.step_ecology(world.elapsed)
+	await aim(world,"furnace",fixed.global_position+Vector3(0,0.12,2.0))
+	world.manage_structure()
+	world.hud.industry_action.emit("transfer",{"dest":"recycler","item":"hot_copper","qty":2})
+	world.toggle_pause()
+	var fixed_recycler:Node3D=region.targets["recycler"]
+	await aim(world,"recycler",fixed_recycler.global_position+Vector3(0,0.12,2.0))
+	world.manage_structure()
+	world.hud.industry_action.emit("select",{"recipe":"copper_wire"})
+	world.hud.industry_action.emit("start",{})
+	verify(region.machines.recycler.active=="copper_wire","HUD direct thermal transfer and molding")
+	world.toggle_pause()
+	world.elapsed+=5.0
+	world.stream.step_ecology(world.elapsed)
+	await aim(world,"recycler",fixed_recycler.global_position+Vector3(0,0.12,2.0))
+	world.manage_structure()
+	world.hud.industry_action.emit("withdraw",{"buffer":"output","item":"copper_wire","qty":2})
+	verify(world.inventory.amount("copper_wire")==2,"HUD collects produced copper wire")
+	world.toggle_pause()
+	# Physical placement, individual machine buffers and save persistence.
+	var supplies:=Inventory.new()
+	supplies.capacity=24
+	verify(supplies.change({"wood":70,"iron_bar":25,"gear":2,"electronic_parts":1}),"building materials available")
+	var ids:Dictionary={}
+	for kind in Industry.KINDS:
+		var placed:=false
+		for z in range(-24,24):
+			for x in range(-24,24):
+				var cell:=Vector2i(x,z)
+				var floor_trial:=Placement.candidate(region,cell,"floor",0)
+				if not floor_trial.reason.is_empty():
+					continue
+				if not region.place_build(floor_trial.row,supplies):
+					continue
+				await settle()
+				var trial:=Placement.candidate(region,cell,kind,0)
+				if not trial.reason.is_empty():
+					continue
+				if region.place_build(trial.row,supplies):
+					var id:=Building.key(cell,kind,0)
+					ids[kind]=id
+					placed=true
+					verify(region.machines.has(id) and region.targets[id].get_meta("action")=="industry","built "+kind+" registers machine target")
+					await settle()
+					break
+			if placed:
+				break
+		verify(placed,"physical construction "+kind)
+	if ids.has("processor"):
+		var id:String=ids.processor
+		var row:Dictionary=region.machines[id]
+		verify(Machine.push(row.input,{"salvaged_appliance":1}) and Machine.start(row,world.elapsed),"constructed processor processes appliance")
+		verify(not region.can_remove_build(id),"active device protected from demolition")
+		var snapshot:Dictionary=world.snapshot()
+		verify(Save.validate(snapshot,world.seed_value) and Save.write(world.seed_value,snapshot),"industry saves in-progress lot")
+		var restored:=Save.read(world.seed_value)
+		verify(restored.regions["0,0"].machines[id].active=="appliance","active process roundtrips JSON")
+		var invalid:=snapshot.duplicate(true)
+		invalid.regions["0,0"].machines["orphan"]=Machine.make("processor")
+		verify(not Save.validate(invalid,world.seed_value),"orphan machine rejected")
+		world.stream.unload_region(Vector2i.ZERO)
+		world.stream.load_region(Vector2i.ZERO)
+		world.region=world.stream.regions[Vector2i.ZERO]
+		region=world.region
+		await settle()
+		verify(region.machines[id].active=="appliance","machine persists across streaming")
+		world.elapsed+=10.0
+		world.stream.step_ecology(world.elapsed)
+		verify(region.machines[id].output.get("scrap_copper",0)==2 and not region.can_remove_build(id),"unloaded/resumed production completes and stored output protected")
+	var old:Dictionary=world.snapshot()
+	old.format=8
+	for state in old.regions.values():
+		state.erase("machines")
+		for id in state.buildings.keys():
+			if state.buildings[id].kind in Industry.KINDS:
+				state.buildings.erase(id)
+	verify(Save.validate(old,world.seed_value) and Save.upgrade(old).format==9,"format 8 migration")

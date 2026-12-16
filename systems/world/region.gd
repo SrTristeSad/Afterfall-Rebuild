@@ -19,6 +19,10 @@ const CropArt=preload("res://systems/agriculture/crop_visuals.gd")
 const Fish=preload("res://systems/ecosystem/fish_stock.gd")
 const Furniture = preload("res://systems/world/furniture_art.gd")
 
+const Machine=preload("res://systems/industry/machine.gd")
+const Recipes=preload("res://systems/industry/recipes.gd")
+var machines:Dictionary={}
+
 var terrain := Terrain.new()
 var vegetation := Vegetation.new()
 var coord := Vector2i.ZERO
@@ -87,6 +91,7 @@ func setup(world_seed: int, region_coord: Vector2i, profile: RefCounted, state: 
 	terrain = profile.build(coord)
 	collected.assign(state.get("collected",[]))
 	storage.setup(state)
+	machines=state.get("machines",{}).duplicate(true)
 	extra_site=Sites.choose(seed_value,coord,terrain)
 	make_ground(profile)
 	if coord == Vector2i.ZERO:
@@ -333,6 +338,10 @@ func make_workshop() -> void:
 		collider(machine, Vector3(0, bounds.y * 0.5, 0), bounds)
 		var titles := {"furnace":"Fornalha universal", "recycler":"Recicladora universal", "bench":"Bancada de recuperação"}
 		register_target(machine, kind, titles[kind], kind)
+		if kind in Recipes.KINDS:
+			if not machines.has(kind):
+				machines[kind]=Machine.make(kind)
+			machine.set_meta("industry_id",kind)
 		var sign := Label3D.new()
 		sign.position = Vector3(0, 1.54, 0.1)
 		sign.text = {"furnace":"FORNALHA", "recycler":"RECICLADORA", "bench":"BANCADA"}[kind]
@@ -357,6 +366,10 @@ func make_abandoned_car() -> void:
 	if not collected.has("carro_sucata"):
 		register_target(car, "carro_sucata", "Carro abandonado • recuperar sucata", "salvage", {"scrap_iron": 6})
 	pickup("carro_placa", "scrap_iron", 3, ground_at(8.5, 18.5), 0.6)
+	pickup("carro_pneu","salvaged_tire",1,ground_at(10,18.5),0.46)
+	pickup("carro_motor","salvaged_motor",1,ground_at(11,17.5),0.45)
+	pickup("carro_aco","scrap_steel",3,ground_at(9,15),0.4)
+	pickup("carro_vidro","scrap_glass",2,ground_at(11,15.5),0.4)
 
 func make_outpost(at: Vector2) -> void:
 	var shelter := Node3D.new()
@@ -515,9 +528,15 @@ func register_storage(id: String,node: Node3D,title: String,initial: Dictionary)
 func state_snapshot() -> Dictionary:
 	var containers := storage.changes()
 	var container_slots := storage.slot_changes()
-	if collected.is_empty() and not door_open and containers.is_empty() and storage.drops.is_empty() and buildings.is_empty() and plots.is_empty() and fish_cells.is_empty() and regrowth.is_empty() and animal_wait==0.0 and (not is_instance_valid(deer) or not deer.dirtied) and (not is_instance_valid(threat) or not threat.dirty):
+	var machine_states:Dictionary={}
+	for id in machines:
+		if id not in ["furnace","recycler"] or not Machine.pristine(machines[id]):
+			machine_states[id]=machines[id].duplicate(true)
+	if collected.is_empty() and not door_open and containers.is_empty() and storage.drops.is_empty() and buildings.is_empty() and machine_states.is_empty() and plots.is_empty() and fish_cells.is_empty() and regrowth.is_empty() and animal_wait==0.0 and (not is_instance_valid(deer) or not deer.dirtied) and (not is_instance_valid(threat) or not threat.dirty):
 		return {}
 	var snapshot:={"collected":collected.duplicate(),"door_open":door_open,"containers":containers,"container_slots":container_slots,"drops":storage.drops.duplicate(true),"buildings":buildings.duplicate(true),"plots":plots.duplicate(true),"fish_cells":fish_cells.duplicate(true),"regrowth":regrowth.duplicate(true)}
+	if not machine_states.is_empty():
+		snapshot.machines=machine_states
 	if is_instance_valid(threat) and threat.dirty:
 		snapshot.threat=threat.snapshot()
 	if animal_wait>0.0:
@@ -614,6 +633,11 @@ func spawn_build(id:String)->void:
 	var kind:String=row.kind
 	var title:String=Build.ITEMS[kind].title
 	match kind:
+		"furnace","recycler","processor","sawmill","mixer","assembler":
+			if not machines.has(id):
+				machines[id]=Machine.make(kind)
+			register_target(piece,id,title,"industry")
+			piece.set_meta("industry_id",id)
 		"chest":
 			register_storage(id,piece,title,{})
 		"bed":
@@ -642,6 +666,8 @@ func place_build(row:Dictionary,inventory:RefCounted)->bool:
 	return true
 
 func can_remove_build(id:String)->bool:
+	if machines.has(id) and not Machine.empty(machines[id]):
+		return false
 	if not Build.removable(buildings,id):
 		return false
 	if storage.inventories.has(id) and not storage.inventories[id].contents.is_empty():
@@ -656,6 +682,7 @@ func erase_build(id:String)->void:
 		remove_child(piece)
 		piece.queue_free()
 	storage.forget(id)
+	machines.erase(id)
 	buildings.erase(id)
 
 func demolish_build(id:String,inventory:RefCounted)->bool:
@@ -697,7 +724,10 @@ func move_build(id:String,row:Dictionary)->bool:
 		return false
 	trial.row.hp=old.hp
 	var new_id:=Build.key(Build.cell_of(row),old.kind,int(row.turn))
+	var old_machine:Dictionary=machines.get(id,{}).duplicate(true)
 	erase_build(id)
+	if not old_machine.is_empty():
+		machines[new_id]=old_machine
 	buildings[new_id]=trial.row
 	spawn_build(new_id)
 	return true
@@ -789,6 +819,8 @@ func step_ecology(elapsed:float)->void:
 	if elapsed-ecology_tick<1.0 and ecology_tick>=0.0:
 		return
 	ecology_tick=elapsed
+	for machine in machines.values():
+		Machine.step(machine,elapsed)
 	for id in plots:
 		var row:Dictionary=plots[id]
 		Farm.advance(row,world_seed_value,elapsed)
@@ -856,3 +888,22 @@ func harvest_deer(inv:RefCounted,elapsed:float)->bool:
 	deer=null
 	animal_wait=elapsed+2160.0
 	return true
+
+
+func machine_links(id:String)->Dictionary:
+	var result:Dictionary={}
+	if not machines.has(id) or not targets.has(id):
+		return result
+	for dest in machines:
+		if dest==id or not targets.has(dest):
+			continue
+		if targets[id].global_position.distance_to(targets[dest].global_position)>Machine.LINK_REACH:
+			continue
+		var row:Dictionary=machines[dest]
+		result[dest]={"kind":row.kind,"title":Recipes.TITLES[row.kind]+" · "+("oficina" if dest in ["furnace","recycler"] else dest),"free":Machine.CAPACITY-Machine.total(row.input)}
+	return result
+
+func transfer_machine(id:String,dest:String,item:String,qty:int)->bool:
+	if not machine_links(id).has(dest):
+		return false
+	return Machine.transfer(machines[id],machines[dest],item,qty)

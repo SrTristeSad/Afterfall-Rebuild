@@ -32,5 +32,39 @@ Gerado por `godot --headless --path . -s tools/export_catalog.gd`. Fonte: `data/
 | cooked_fish | Peixe preparado | Alimentos | 6 | 0.35 kg | Consumir para recuperar fome. |
 | raw_meat | Carne crua | Alimentos | 6 | 0.60 kg | Preparar na cozinha de campo. |
 | cooked_meat | Carne preparada | Alimentos | 6 | 0.50 kg | Consumir para recuperar fome. |
+| scrap_steel | Sucata de aço | Sucata | 12 | 0.45 kg | Fundir na fornalha. |
+| scrap_aluminum | Sucata de alumínio | Sucata | 12 | 0.45 kg | Fundir na fornalha. |
+| scrap_copper | Sucata de cobre | Sucata | 12 | 0.45 kg | Fundir na fornalha. |
+| scrap_plastic | Plástico recuperado | Sucata | 12 | 0.45 kg | Aquecer na fornalha. |
+| scrap_glass | Vidro quebrado | Sucata | 12 | 0.45 kg | Fundir na fornalha. |
+| salvaged_appliance | Eletrodoméstico danificado | Objetos recuperados | 4 | 1.20 kg | Separar na processadora. |
+| salvaged_electronics | Eletrônico danificado | Objetos recuperados | 4 | 1.20 kg | Desmontar na processadora. |
+| salvaged_tire | Pneu danificado | Objetos recuperados | 4 | 1.20 kg | Triturar na processadora. |
+| salvaged_motor | Mecanismo danificado | Objetos recuperados | 4 | 1.20 kg | Desmontar na processadora. |
+| recovered_rubble | Entulho recuperado | Objetos recuperados | 4 | 1.20 kg | Triturar na processadora. |
+| crushed_rubble | Entulho triturado | Materiais industriais | 12 | 0.45 kg | Misturar concreto reciclado. |
+| electronic_parts | Componentes eletrônicos | Componentes | 12 | 0.45 kg | Fabricar circuitos. |
+| mechanical_parts | Componentes mecânicos | Componentes | 12 | 0.45 kg | Montar máquinas e motores. |
+| rubber | Borracha reciclada | Materiais industriais | 12 | 0.45 kg | Material para futuras peças e vedações. |
+| steel_bar | Barra de aço | Metais recuperados | 12 | 0.45 kg | Fabricar componentes e máquinas. |
+| aluminum_bar | Barra de alumínio | Metais recuperados | 12 | 0.45 kg | Fabricar componentes. |
+| copper_bar | Barra de cobre | Metais recuperados | 12 | 0.45 kg | Reserva de cobre recuperado. |
+| iron_plate | Chapa de ferro | Componentes | 12 | 0.45 kg | Montar e reparar máquinas. |
+| aluminum_plate | Chapa de alumínio | Componentes | 12 | 0.45 kg | Fabricar componentes leves. |
+| iron_pipe | Tubo de ferro | Componentes | 12 | 0.45 kg | Material para tubulações. |
+| screws | Parafusos | Componentes | 12 | 0.45 kg | Montar kits e equipamentos. |
+| gear | Engrenagem | Componentes | 12 | 0.45 kg | Montar mecanismos. |
+| copper_wire | Fio de cobre | Componentes | 12 | 0.45 kg | Montar circuitos e motores. |
+| plastic_sheet | Chapa plástica | Componentes | 12 | 0.45 kg | Montar circuitos e equipamentos. |
+| plastic_container | Recipiente plástico | Componentes | 12 | 0.45 kg | Construir armazenamento e redes de água. |
+| glass_panel | Painel de vidro | Componentes | 12 | 0.45 kg | Material de construção. |
+| plank | Tábua | Materiais industriais | 12 | 0.45 kg | Produzir estruturas e equipamentos. |
+| beam | Viga de madeira | Materiais industriais | 12 | 0.45 kg | Produzir estruturas e equipamentos. |
+| sawdust | Serragem | Materiais industriais | 12 | 0.45 kg | Misturar composto orgânico. |
+| animal_feed | Ração vegetal | Materiais industriais | 12 | 0.45 kg | Produção para futura pecuária. |
+| concrete | Concreto reciclado | Materiais industriais | 12 | 0.45 kg | Material de construção. |
+| industrial_motor | Motor industrial | Componentes | 12 | 0.45 kg | Montar máquinas e transporte. |
+| circuit | Circuito montado | Componentes | 12 | 0.45 kg | Montar controladores. |
+| repair_kit | Kit de peças | Componentes | 12 | 0.45 kg | Reparo e montagem industrial. |
 
 Pesos informativos. Capacidade: 12 espaços padrão, 20 com mochila de expedição equipada, 24 por recipiente. Pilhas reais, organização, transferência, equipamentos referenciados e atalhos. Machado e colete possuem condição individual (0–100); qualidade, validade e categorias adicionais serão integradas progressivamente.

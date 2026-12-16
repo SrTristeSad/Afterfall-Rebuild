@@ -4,8 +4,8 @@
 - Mundo finito de 81 regiões; variedade ampliada com cinco classes adicionais, porém arquitetura dos galpões compartilha estrutura e ainda requer diferenciação artística. Edifícios da origem mantêm posição fixa; ainda faltam bairros, indústrias, cavernas e mais biomas.
 - Primeira variante de infectado e combate corpo a corpo disponíveis; agricultura, pesca e cervo disponíveis em escopo inicial; sem veículos dirigíveis.
 - Inventário por pilhas físicas, drag-and-drop, equipamento e barra rápida funcionais. Condição, proteção e reparos iniciais disponíveis; faltam validade e maior variedade de equipamentos. A mão/torso escolhem automaticamente a unidade utilizável de melhor condição quando há várias do mesmo ID. O arraste foi validado por callbacks de controles, não por interação gráfica em dispositivo.
-- Máquinas representam as receitas iniciais de ferro; não há sistema de energia, dutos ou esteiras.
-- Corte de árvores e descanso são interações simplificadas; desgaste de ferramentas integrado, sem ciclo natural de reposição.
+- Seis máquinas e 34 receitas manuais disponíveis; não há energia, dutos, esteiras nem automação. A oficina original tem estoque rápido independente do painel universal (compatibilidade); alguns produtos ainda aguardam usos de automação/transporte. Modelos low-poly novos precisam de revisão visual.
+- Corte de árvores e descanso são interações simplificadas; desgaste de ferramentas integrado, árvores têm regeneração virtual limitada.
 - IA usa cone/percepção sonora e desvios locais, sem caminho global em obstáculos complexos. Os parâmetros de combate/desgaste são provisórios e precisam de balanceamento; os infectados iniciais têm locais fixos e não reaparecem quando derrotados.
 - Natação e mergulho funcionais; animações específicas ainda pendentes. Sonolência, exposição e clima são simulação simplificada; agricultura integrada ao clima; faltam fraturas, infecção/intoxicação e alimentos perecíveis.
 - Custo da geração síncrona de uma região por quadro ainda precisa de medição e otimização em hardware. Pontes e estradas iniciais não foram validadas com veículo.

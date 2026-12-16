@@ -2,6 +2,7 @@ extends RefCounted
 ## Placement uses the real physics world, not merely grid occupancy.
 const Build=preload("res://systems/construction/build_layout.gd")
 const Terrain=preload("res://systems/world/terrain.gd")
+const Furniture=preload("res://systems/world/furniture_art.gd")
 const Storage=preload("res://systems/inventory/regional_storage.gd")
 
 static func floor_height(region:Node3D,cell:Vector2i,records:Dictionary)->Dictionary:
@@ -74,6 +75,10 @@ static func physics_reason(region:Node3D,row:Dictionary,ignore_id:String="")->St
 		"bench":
 			center=Vector3(0,0.51,0)
 			size=Vector3(1.42,0.96,0.84)
+	if row.kind in Build.MACHINE_KINDS:
+		var bounds:Vector3=Furniture.SIZES[row.kind]
+		center=Vector3(0,bounds.y*0.5+0.015,0)
+		size=bounds+Vector3(-0.02,-0.04,-0.02)
 	var basis:=Basis(Vector3.UP,float(row.turn)*PI/2.0)
 	var shape:=BoxShape3D.new()
 	shape.size=size

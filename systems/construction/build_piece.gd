@@ -80,6 +80,10 @@ func _ready()->void:
 		"bench":
 			Furniture.attach(self,"bench",1.0,Vector3.ZERO,tint if preview else null)
 			collider(Vector3(0,0.5,0),Furniture.SIZES.bench)
+		"furnace","recycler","processor","sawmill","mixer","assembler":
+			Furniture.attach(self,row.kind,1.0,Vector3.ZERO,tint if preview else null)
+			var bounds:Vector3=Furniture.SIZES[row.kind]
+			collider(Vector3(0,bounds.y*0.5,0),bounds)
 	batch_boards()
 	if preview:
 		for mesh in find_children("*","MeshInstance3D",true,false):

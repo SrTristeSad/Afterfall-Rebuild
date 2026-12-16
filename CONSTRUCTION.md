@@ -1,4 +1,4 @@
-# Construção modular — 0.4.0
+# Construção modular — 0.6.0
 
 O ciclo conecta madeira cortada com machado e barras moldadas de sucata a uma base ocupável. Não há mineração nem criação gratuita de material.
 
@@ -6,7 +6,7 @@ O ciclo conecta madeira cortada com machado e barras moldadas de sucata a uma ba
 2. A prévia informa por cor e mensagem se o encaixe pode ser usado. F confirma; Esc cancela. Uma transação só consome materiais após reavaliar os requisitos.
 3. Cada piso tem 4 × 4 m. Paredes, portas, janelas, cercas e portões compartilham bordas; não há duplicação de uma borda entre pisos vizinhos. O módulo de telhado tem dois apoios estruturais ou mais. Rampas exigem chão seco na saída.
 4. F abre/fecha portas e portões, utiliza baú, cama e bancada. As folhas verificam obstáculos no arco de abertura e têm colisão real. H abre manutenção: reparo de até 40 HP por madeira; desmontagem recupera metade arredondada para baixo; móveis vazios podem ser reposicionados.
-5. Cada setor guarda até 160 peças e 24 baús próprios (respeitando também o limite de 32 recipientes). Fundações devem estar em terreno seco e aproximadamente plano, não sobre obstáculos sólidos. O mesmo encaixe guarda um móvel por piso. Não é possível desmontar sustentação se houver peças dependentes, ou desmontar baú com conteúdo.
+5. Cada setor guarda até 160 peças e 24 baús próprios (respeitando também o limite de 32 recipientes). Fundações devem estar em terreno seco e aproximadamente plano, não sobre obstáculos sólidos. O mesmo encaixe guarda um móvel por piso. Não é possível desmontar sustentação se houver peças dependentes, ou desmontar baú ou máquina com conteúdo. Até 24 máquinas construídas por setor compartilham os encaixes de mobiliário. Lotes ativos impedem desmontagem e reposicionamento; F abre o painel, H a manutenção.
 
 | Peça | Materiais | Integridade |
 |---|---|---:|
@@ -21,7 +21,13 @@ O ciclo conecta madeira cortada com machado e barras moldadas de sucata a uma ba
 | Baú (24 slots) | 5 madeira | 100 |
 | Cama | 4 madeira, 2 tecido | 80 |
 | Bancada | 6 madeira, 2 barras de ferro | 110 |
+| Fornalha universal | 3 madeira, 3 barras de ferro | 160 |
+| Recicladora universal | 4 madeira, 4 barras de ferro | 160 |
+| Processadora | 3 madeira, 4 barras de ferro | 150 |
+| Serraria | 4 madeira, 3 barras de ferro | 140 |
+| Misturadora | 3 madeira, 3 barras de ferro | 150 |
+| Montadora | 4 madeira, 3 barras de ferro, 2 engrenagens, 1 componente eletrônico | 160 |
 
-Valores técnicos iniciais, revisáveis por teste de jogabilidade. A arquitetura usa regras e registros independentes em `systems/construction/build_layout.gd`, validação física em `build_placement.gd` e geometria com colisão em `build_piece.gd`. O save v7 preserva encaixes, saúde, posição, ângulo, passagem e conteúdo dos baús. Telhados têm as mesmas colisões que o clima consulta; não é necessário declarar artificialmente que o abrigo está fechado.
+Valores técnicos iniciais, revisáveis por teste de jogabilidade. A arquitetura usa regras e registros independentes em `systems/construction/build_layout.gd`, validação física em `build_placement.gd` e geometria com colisão em `build_piece.gd`. O save v9 preserva encaixes, saúde, posição, ângulo, passagem e conteúdo dos baús. Telhados têm as mesmas colisões que o clima consulta; não é necessário declarar artificialmente que o abrigo está fechado.
 
 Limitações: um pavimento, telhado plano, sem construção que cruza fronteiras de setores, sem ataque de infectados às estruturas e sem estabilidade simulada por física. As peças protegidas por suporte ou conteúdo não são destruídas automaticamente.
