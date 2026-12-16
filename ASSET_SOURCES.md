@@ -1,0 +1,26 @@
+# Fontes de recursos
+
+Arte incorporada por reaproveitamento seletivo do Dead Harvest (revisão fixada em MIGRATION_REPORT.md):
+- [Kenney Food Kit 2.0](https://kenney.nl/assets/food-kit): maçã e conserva, textura original CC0.
+- [Kenney Furniture Kit 2.0](https://kenney.nl/assets/furniture-kit): cama, armário, cadeira, geladeira, mesa, estante; CC0.
+- [Kenney Car Kit 3.1](https://kenney.nl/assets/car-kit): sedan, chapa de sucata e textura; CC0.
+- [Quaternius](https://quaternius.com/): personagem Sam animado (Ultimate Platformer Pack, conforme licença do projeto anterior), modelos de sobrevivência (garrafa, madeira, machado). CC0 conforme arquivos de licença preservados.
+- Vegetação, terreno e geometria das estações: autoria/código do Dead Harvest autorizado para reaproveitamento.
+- Casa e barra de ferro: geometria própria da versão atual. Não são recursos de jogos proprietários.
+
+## Triagem de dependências (16/12/2026)
+
+| Projeto | Licença pública identificada | Aplicação / decisão inicial |
+|---|---|---|
+| [Terrain3D](https://github.com/TokisanGames/Terrain3D) | MIT | Terreno regional editável; GDExtension C++, testar renderer e Android antes de adotar. |
+| [ProtonScatter](https://github.com/HungryProton/scatter) | MIT ([Godot Asset Store](https://store.godotengine.org/asset/hungryproton/protonscatter/)) | Colocação de props; versão atual marcada instável. Alternativa às ferramentas próprias. |
+| [LimboAI](https://github.com/limbonaut/limboai) | MIT | Árvores de comportamento/máquinas de estado e demo; avaliar exportação 4.8. |
+| [GLoot](https://github.com/peter-kish/gloot) | MIT ([LICENSE](https://github.com/peter-kish/gloot/blob/master/LICENSE)) | Inventário de Godot (4.4+), protótipos e pilhas; avaliar migração na 0.2. |
+| [Godot Easy Vehicle Physics](https://github.com/DAShoe1/Godot-Easy-Vehicle-Physics) | MIT | Veículos raycast para Godot 4.2+; candidato ao marco 0.8. |
+| [Factory Core Lite](https://github.com/openclawaimac/godot-factory-core-lite) | MIT | GDScript tipado, esteiras, máquinas, divisores e testes; prioridade para investigar em 0.7. |
+| [FactoryForge](https://github.com/malgaroshy-maker/factoryforge) | MIT | Simulador de fábrica/PLC 3D; evitar dependências de PLC; avaliar arte separadamente. |
+| [ForestWorld](https://github.com/marcencar-lab/ForestWorld) | MIT | Geração procedural de sobrevivência Godot 4.7; avaliar código offline e origem dos assets. |
+| [Mindustry](https://github.com/Anuken/Mindustry) | GPL-3.0 | Referência conceitual de logística, sem copiar código. |
+| [Cataclysm-DDA](https://github.com/CleverRaven/Cataclysm-DDA) | CC BY-SA 3.0 principal; exceções próprias | Referência conceitual sistêmica, sem importar código ou conteúdo. |
+
+Existência e licenças acima verificadas em páginas públicas/documentos do projeto. Nenhum desses addons foi ainda incorporado: antes de importar, fixar revisão, auditar arquivos e recursos separadamente, executar teste de compatibilidade. Deste modo evitamos dependências nativas prematuras e conteúdo sem licença individual confirmada.

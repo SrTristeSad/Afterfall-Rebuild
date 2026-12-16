@@ -1,0 +1,47 @@
+# Auditoria e migração — 0.0.5
+
+**Origem única:** [Dead Harvest, commit 785feb8d5242271a912046bfb6ba10856be34e7c](https://github.com/SrTristeSad/Dead-Harvest/tree/785feb8d5242271a912046bfb6ba10856be34e7c). O projeto informa 0.89.8 no project.godot, mas o HEAD já contém fundição de sucata, água, energia e higiene. O Afterfall estava vazio, em main. Não houve alteração de arquivos rastreados nem publicação no repositório anterior.
+
+## Inventário exato
+
+- 619 arquivos rastreados (54.202.779 bytes).
+- 333 GDScripts: 170 de jogo e 163 de testes.
+- 53 FBX, 35 GLB, 19 glTF, 25 WAV, 42 SVG, 12 PNG.
+- [Inventário integral com hash, tamanho, referências e triagem preliminar](docs/dead_harvest_inventory.tsv), gerado a partir da árvore Git.
+- O inventário cobre **todos os arquivos**, mas não equivale a uma revisão funcional manual de cada um. A auditoria detalhada por subsistema continua antes de cada migração.
+
+## Migração selecionada
+
+| Origem | Destino/uso |
+|---|---|
+| player_movement.gd | actors/player/movement.gd — aceleração, salto com buffer |
+| terrain.gd + rural_bridge.gd + rural_paths.gd | systems/world — grade, sementes, água, auxílio de caminhos |
+| day_cycle.gd | systems/environment — ciclo visual |
+| vegetation_visuals.gd | systems/environment — malhas de árvores e arbustos |
+| wounds.gd | systems/survival — ferimentos e pulsos de sangramento, integrado a necessidades (combate futuro) |
+| furniture_art.gd | systems/world — somente três estações; removidos casos e referências não usados |
+| trecho de world.gd | components/model_fit.gd — ajuste de escala dos modelos |
+| shaders de terreno, água submersa e vento | shaders/ — caminhos adaptados |
+| modelos selecionados e licenças | assets/ e licenses/ — preservação CC0, sem importar tudo |
+
+## Avaliação dos subsistemas antigos
+
+| Sistema legado | Decisão |
+|---|---|
+| Movimento, terreno, vegetação, ferimentos, relógio | Compilar e testar; selecionados e integrados. |
+| Regras, inventário, carry_slots, crafting, save_store | Funcionais em vários testes, mas acoplados a regras antigas; novo contrato atômico, catálogo e formato de save. |
+| Fundição/recycling/foundry_panel | Fluxo de sucata já funcional; reaplicada a separação de sucata, líquido e produto, capacidade e preservação. Sem importar world.gd/survival.gd monolíticos. |
+| Câmeras, primeira pessoa, HUD e UI antigos | Referência de controles e aparência; adaptar de forma gradual, novo HUD mínimo. |
+| Construção, abrigos, móveis, portas | Módulos build*, site_door, shelter_rain; avaliar arquitetura e migração na 0.4. |
+| Agricultura, pesca, animais | homestead, crop_visuals, fish_population, wildlife*; recursos licenciados candidatos, requisitos novos de ecossistema exigem dados regionais. |
+| Inteligência artificial e zumbis | actor, zombie_motion, zombie_perception, zombie_activity; adaptar à região e IA simplificada a distância. |
+| Veículos | vehicle_survival, vehicle_contact, vehicle_ground, roadside_vehicles; candidatos na 0.8. |
+| Eletricidade e água | power, water_network, water_station; avaliar redes existentes antes da automação. |
+| Áudio, animações e efeitos | Candidatos: validar origem dos WAVs e parâmetros em jogo. |
+| Rede, multiplayer, mineração, objetivos obrigatórios, pedreiras | Não migrar. Referências de mineração no legado não fazem parte das regras de Afterfall. |
+
+## Evidência de execução
+
+No Godot 4.8, validados 332 scripts do legado sem falhas de compilação; testes de movimento, ferimentos e vegetação aprovados. Reciclagem/fabricação: 269 verificações, 0 falhas. O teste legado de terreno 0.22 falhou em 224 pares de vértices: análise constatou 224 pares submersos, zero pares secos e zero pares de transição. A grade de água profunda é intencional e foi preservada; no Afterfall o teste de inclinação seca e a natação de superfície foram acrescentados.
+
+A licença e a versão dos addons externos candidatos foram pesquisadas; nenhum foi incorporado ainda. Consulte ASSET_SOURCES.md e THIRD_PARTY_LICENSES.md.

@@ -1,0 +1,23 @@
+# Roadmap oficial
+
+O planejamento e os trinta requisitos de Alfa permanecem integralmente em AGENTS.md, seções 35 e 36.
+
+| Marco | Estado |
+|---|---|
+| 0.0.1 Auditoria e preparação | Inventário integral dos arquivos e auditoria inicial; avaliação aprofundada por sistema continua. |
+| 0.0.2 Arquitetura/documentação | Fundamentos implementados; documentação viva. |
+| 0.0.3 Importação/padronização | Primeiros modelos e módulos importados. |
+| 0.0.4 Personagem/movimentação | Primeira/terceira pessoa, caminhada/corrida/pulo, natação na superfície; Android pendente. |
+| 0.0.5 Primeira região | Implementada em escopo representativo e testada por execução headless. |
+| 0.1 Mundo procedural/exploração | Próximo: regiões, distribuição de sítios, estradas, carregamento e persistência regional. |
+| 0.2 Inventário/itens/interações | Base pronta; expandir inventário por pilhas, transferência UI, recipientes e soltura. |
+| 0.3 Sobrevivência/alimentação/ameaças | Base pronta; expandir condições, tratamento, zumbis, clima, áudio. |
+| 0.4 Construção/armazenamento/abrigo | Pendente. |
+| 0.5 Agricultura/animais/ecossistema | Pendente. |
+| 0.6 Reciclagem/indústria | Cadeia inicial ligada ao jogo; expandir materiais, produção e máquinas universais. |
+| 0.7 Automação/eletricidade/hidráulica | Pendente. |
+| 0.8 Veículos/transporte | Pendente; carro estático como fonte de sucata. |
+| 0.9 Integração, desempenho, salvamento | Pendente. |
+| Alfa 1 | Não concluído. |
+
+Marcos representam sistemas conectados, e não mera quantidade de arquivos.

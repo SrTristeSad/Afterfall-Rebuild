@@ -1,0 +1,35 @@
+# Afterfall: Rebuild — 0.0.5
+
+Sobrevivência sandbox pós-apocalíptica 3D, single-player e offline. Projeto autoral de SrTristeSad, construído em Godot 4/GDScript. **Marco pré-alfa**: primeira região jogável e cadeia de reaproveitamento, não o Alfa 1.
+
+## Jogar no Windows
+
+1. Instale o Godot 4.8 (ou use o executável correspondente na pasta do projeto).
+2. Clone este repositório e execute `run.bat`, ou importe `project.godot` no editor.
+3. Crie um mundo com semente numérica (opcional) ou continue um mundo já salvo.
+
+| Controle | Ação |
+|---|---|
+| WASD + mouse | Andar e olhar |
+| Shift / espaço | Correr / pular |
+| F | Interagir com o objeto sob a mira |
+| Tab | Abrir a mochila e consumir comida/água |
+| V | Alternar primeira/terceira pessoa |
+| Esc | Pausar, salvar e retornar ao menu |
+
+## O que experimentar
+
+- Explore a casa em frente ao local inicial. Abra a porta, recupere maçãs, conservas, água e madeira; use a cama.
+- Na estrada, recupere sucata de um carro abandonado. Ele não é dirigível nesta versão.
+- Na oficina coberta, use a fornalha: até quatro sucatas de ferro + uma madeira por lote de 8 s.
+- Use a recicladora para moldar barras (uma unidade líquida = uma barra).
+- Com duas barras e uma madeira, fabrique um machado na bancada. Mire nas árvores e interaja para conseguir madeira.
+- Salve, feche e carregue o mundo: recursos recolhidos, árvores cortadas, porta, necessidades e produção persistem.
+
+Nenhuma jazida, mineração, multiplayer, dependência de servidor ou compra. As estações iniciais estão disponíveis na oficina; construção e automação avançadas ainda virão.
+
+## Desenvolvimento e testes
+
+`test.bat` importa e testa; `update.bat` atualiza sem apagar alterações locais; `diagnostics.bat` identifica dependências; `build.bat` e `build_android.bat` preparam exportações de teste com templates da engine e SDK Android quando disponíveis. Android ainda não validado em aparelho. Use Godot 4.8 para reproduzir a validação local.
+
+Leia [AGENTS.md](AGENTS.md), [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md), [ROADMAP.md](ROADMAP.md), [MIGRATION_REPORT.md](MIGRATION_REPORT.md) e [TEST_REPORT.md](TEST_REPORT.md).

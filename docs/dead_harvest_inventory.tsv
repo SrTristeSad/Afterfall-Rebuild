@@ -1,0 +1,620 @@
+arquivo_origem	sha	bytes	classificacao_preliminar	destino_ou_motivo	referencias_res
+.github/workflows/godot-validation.yml	d32f715931db0c7604df77e7416aa7dc1e092a9b	4891	referencia	documentação, configuração ou ferramenta do legado	-
+.gitignore	6664cd44a3bd3ac84c6c7d58779420c3123fa5e1	20	referencia	documentação, configuração ou ferramenta do legado	-
+JOGAR.bat	6577628e93c3263b9558c846ef22b58bcc790e89	322	referencia	documentação, configuração ou ferramenta do legado	-
+README.md	89ec02d0b9933f730bad8fccede6732ad088262d	97553	referencia	documentação, configuração ou ferramenta do legado	-
+ROADMAP.md	e2aa5c9aea9b5eedf2ba32ab81d6a1bd00c4e6fa	2851	referencia	documentação, configuração ou ferramenta do legado	-
+assets/blaster/Textures/colormap.png	503090ecc583f594653399b2b461c36f51a3e554	10223	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/blaster/blaster-a.glb	ef5ee1220fee62da6a2a57400fa86d85964382bd	44992	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/blaster/blaster-e.glb	ebeef732780bcd21b9b40cd95777237cedc4b034	75444	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/blaster/blaster-k.glb	3212ae2cdd6997e61a847b8c0f23a1885d88d0e7	35676	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/blaster/blaster-r.glb	394b9c272e336c4c9bdc14d460c09feefb8c5102	48920	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/blaster/crate-small.glb	85ebd409c098ac6b18296d875d9cb3193d4aedb4	59020	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/car/Textures/colormap.png	5c4b1857dafd7abd1ca9836285f1bd589f75ccb0	12371	reaproveitado	assets/car/Textures/colormap.png	-
+assets/car/debris-bumper.glb	0fc70f29b45db13d8df1e87db2074c5200f40c61	11312	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/car/debris-drivetrain.glb	521f532f65a507cbb0f6cdac8eeb629584f7cc1b	36896	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/car/debris-plate-a.glb	0e914d0a06fd12110cb015e53623189843b85150	5048	reaproveitado	assets/car/debris-plate-a.glb	-
+assets/car/debris-tire.glb	e6b9ce16f22d5a5c5b59191567e63781596d133f	26548	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/car/hatchback-sports.glb	964c4db4004b62468ea19fdc75cb6ae19a4fc6ad	197804	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/car/sedan.glb	6bc9f1e3f9f30e51307c3454ff00cbbbb0d79d49	172216	reaproveitado	assets/car/sedan.glb	-
+assets/car/truck.glb	c0be5b33cfdc3d7b0c3192b745324394403f13a0	176360	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/characters/Characters_GermanShepherd.gltf	c7a53bf8678dc07500f18d680fc6e794463b1039	1377304	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/characters/Characters_GermanShepherd_Zombie_Atlas.png	8cfd8816e2c9bc699d85fd235e9b6269a23185c1	6008	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/characters/Characters_Sam.gltf	74b4922c44e42cbe1278a5a5d04092485907e75c	2913497	reaproveitado	assets/characters/Characters_Sam.gltf	-
+assets/characters/Characters_Sam_Zombie_Atlas.png	8cfd8816e2c9bc699d85fd235e9b6269a23185c1	6008	reaproveitado	assets/characters/Characters_Sam_Zombie_Atlas.png	-
+assets/characters/Zombie_Arm.gltf	4c6030b200970ef531d9ffa731cea71a2fdaa0d5	1313936	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/characters/Zombie_Arm_Zombie_Atlas.png	c5333ad41ac115ec086dc249619828d98c0b1064	3524	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/characters/Zombie_Basic.gltf	5c108264ed01bc5bf9edad604c5e172694fda9a7	1703033	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/characters/Zombie_Basic_Zombie_Atlas.png	848fad1741fb76b89f57a143ae2fa43f487fdb43	6256	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/characters/Zombie_Chubby.gltf	988f9f086d7ee55f5bca70a21a9ca52761225ae0	1671276	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/characters/Zombie_Chubby_Zombie_Atlas.png	c5333ad41ac115ec086dc249619828d98c0b1064	3524	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/construction/weathered_metal.png	5812eb0e4739ec864a730c9582438dd4fc3c8f35	40940	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/construction/wood_grain.png	858da85eee8fde8bb3fd52f951ceb476d2335ea0	19302	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/environment/Container_Green.gltf	97835bac2bd5aac94c103d7c645803442e8f3c06	129355	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/environment/Container_Green_Zombie_Atlas.png	c5333ad41ac115ec086dc249619828d98c0b1064	3524	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/environment/Container_Red.gltf	cfc0b9f7ddcb27ad567d3a33c104ee1742a68280	102263	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/environment/Container_Red_Zombie_Atlas.png	c5333ad41ac115ec086dc249619828d98c0b1064	3524	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/fish/ArmoredCatfish.glb	724d41964ddd687933db08a36f969a3551782c67	130404	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/fish/Betta.glb	f71a92182e7145fea07574e4239182afcecba7af	128908	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/fish/FlowerHorn.glb	621f2192cc8047b012e8d18930180093ab4caf70	140860	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/fish/Goldfish.glb	95f8156ee4b80cae114f69c68053ffdd8eb0ec0e	152568	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/fish/Koi.glb	76451ade7efd65b7ab3140bd375408b89e8467e3	144620	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/fish/License.txt	376205bc4e19e940c153551e88dc57e6f58eda06	350	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/fish/README.md	b71a1f00d986b2ebec741e70b67f879671c21753	4194	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/fish/Tetra.glb	2516f5e1113bea5c4fd0e1eb903986ec97a5f23e	159848	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/food/Textures/colormap.png	1dfac9e6c4639266b629ad4c43e3048c2117d520	10715	reaproveitado	assets/food/Textures/colormap.png	-
+assets/food/apple.glb	a6046a0d202bca268900e4ba0a05eb1161746e21	14376	reaproveitado	assets/food/apple.glb	-
+assets/food/burger-cheese.glb	80cd26c6757485455eb3e391159a1909d678ab82	25900	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/food/can-small.glb	4e86a144af632cdd85108a471e14549de7764ca4	15964	reaproveitado	assets/food/can-small.glb	-
+assets/furniture/bedSingle.glb	eb79d7ae7cb9a69dc8e27c5c37db72e6759ce0a0	18636	reaproveitado	assets/furniture/bedSingle.glb	-
+assets/furniture/bookcaseOpen.glb	9a0cce7691e94277f3409719e9e68c910c25aa2c	18020	reaproveitado	assets/furniture/bookcaseOpen.glb	-
+assets/furniture/cabinetTelevision.glb	eb73b4c130f066eefdf8e586b543449bf4e7cf10	10524	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/furniture/cardboardBoxClosed.glb	923e2359c0bc07cf22285f351fc98dce563f66da	5400	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/furniture/chair.glb	2d57af4fef2a32910e3af9283d1e45f177068d63	10756	reaproveitado	assets/furniture/chair.glb	-
+assets/furniture/chairDesk.glb	131101f3dbc72f41ca624ddd77ce53d8bafea9ed	39016	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/furniture/desk.glb	8ca187070cd666239ab1d93dda2e98105f7de776	15048	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/furniture/kitchenCabinet.glb	6292e587214afb9543734486db449c47a5e52730	10444	reaproveitado	assets/furniture/kitchenCabinet.glb	-
+assets/furniture/kitchenFridge.glb	936da186152577e3336f81e150fcc5eb2c2a7117	20116	reaproveitado	assets/furniture/kitchenFridge.glb	-
+assets/furniture/loungeSofa.glb	7761b15cc9d53b9cd5e28d5a5dc5eaea72a648a7	9644	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/furniture/table.glb	8add1baf8a97bd813524a441c947a9e1457f4b13	8196	reaproveitado	assets/furniture/table.glb	-
+assets/furniture/tableCoffee.glb	945caf455a089fcdd2dbe909db6f78326b9b4cc3	8256	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/furniture/wall.glb	ba5b8d2a16bdb6042750d1bef5e7afe78c9b0091	3340	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/furniture/wallDoorway.glb	ea8af570824cc2197500f2a69676eede7195bd0b	6444	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/sounds/ambient_night.wav	8958ceeb0864d38d567eb885022ed6f867d72246	352844	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/sounds/ambient_rain.wav	32067ae4e1a69d11af73fa2330c512c6c2abc0ad	352844	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/sounds/ambient_wind.wav	8a787cebc56c98e2257d564a0a3ee7240436c7a7	352844	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/sounds/fishing_bite.wav	ff8e2baf1ea092c66f96207d11083320484839cc	18566	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/sounds/fishing_splash.wav	e960d6edc80b52b3ec34ac13a75c9e0620380444	15478	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/sounds/impact.wav	397cb46233a9285aeaa092817cbcf76ca068e364	5776	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/sounds/mine.wav	62af048ad7fa415cd1111f307dbf728c3a31aec1	8422	excluido/revisar	multiplayer, progressão compulsória ou mineração; não copiar diretamente	-
+assets/sounds/shot.wav	bce5d10ade39ace6313ff1e99e06deb5738e9506	5114	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/sounds/step_dirt.wav	a1c19619a75dedd45e555a1b39d079af08b48bc6	9304	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/sounds/step_water.wav	7d1049858cd8e3c16a4518cd491c463194d8aa37	14156	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/sounds/structure_break.wav	d4602c0bb4706c93bd9908a0b401f9908677b66e	37088	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/sounds/structure_chest.wav	09afd3ab52a5581ff804df4a8dec764522b0f6bb	17684	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/sounds/structure_gate_close.wav	ef9dc1b8188636cf972f0d48c7ced99323afbc8d	31796	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/sounds/structure_gate_open.wav	9d4c970f604f952bf3a076fa9f2d97e3f1602014	30032	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/sounds/structure_place.wav	c17fdb7e54311a1c711a5fbb670da95546d79bd1	18566	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/sounds/structure_repair.wav	c74b24b9aec2b6b008cedf11ceee9378f9512e8b	22976	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/sounds/swing.wav	c026c185e581b84d086f119e4b9bcf0b868b3787	4674	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/sounds/vehicle_engine.wav	d21c7fb5f1eda96552c4e391f34f08e761433872	88244	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/sounds/vehicle_roll.wav	2843c7551b7241aa951685dfcd2faab1e4db785e	88244	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/sounds/vehicle_start.wav	065e40f644c73efc056333471d30a52668088efa	30032	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/sounds/zombie_alert.wav	f84644fcd8a58149c27205b81a33f0e68750fa96	37528	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/sounds/zombie_attack.wav	898537368a578c3432147ba00696585d2d32d484	18566	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/sounds/zombie_death.wav	1f59df8841309380f9eb278703d6ce7d49d04d98	49436	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/sounds/zombie_hurt.wav	d94a79e670fa8186b25cf113ffb3ef1adaf46074	15038	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/sounds/zombie_idle.wav	1f5d9f2090ac1762fd520b6a4a862f3524d28c68	46348	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/survival/Axe.fbx	66998970f21837874bfec79bdbb7dc98fcb914a1	20620	reaproveitado	assets/survival/Axe.fbx	-
+assets/survival/Axe_Small.fbx	04d87339c5acf386f0be3808776a25d76226c051	19628	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/survival/Backpack.fbx	05af404c6b7f2ebecab3b2434b48713afa85fae0	48844	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/survival/Bandages.fbx	64fbdf9b05a00b54f95da8ef12d77be1dbb4de03	17468	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/survival/Battery_Big.fbx	f6bc5d21a0be638da512118f0118a220f0f54d63	18060	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/survival/Battery_Small.fbx	53e7fb730ddfa3f49b0f169f0b08da16c87c17a5	18380	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/survival/BearTrap_Closed.fbx	4241d3cd091575deadd8c8da2dd52a130ed980c4	25324	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/survival/BearTrap_Open.fbx	be6cff4ef3a189b798a4dc07fde3febdf142a92b	23948	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/survival/Bonfire.fbx	10dfd85e1aeb63bc729a883d2eb64e6ecb3f0e58	28060	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/survival/Bonfire_Fire.fbx	4bee4dff1ee2e2a7564fd981ebe9a45ada8fa6b4	32092	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/survival/Can_Broken.fbx	a94b5488c2f2496d4ca61a710be63ad3f1b7df06	21612	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/survival/Can_Closed.fbx	1bb935ce7cb61df90d22855fc2e1cbcef57a393d	20828	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/survival/Can_Open.fbx	78b09c695a4c2cb7e287a9f712d28f073d2b0be2	21084	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/survival/Can_Red.fbx	4d1873627a868b391975d4ab85db7992da815a1d	20924	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/survival/Compass_Closed.fbx	d4164b8e510b417cf4a29e61eb2c15535b7bf511	23356	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/survival/Compass_Open.fbx	0666c8c619c374faa4c4d9503b09805970bee9d3	28988	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/survival/FirstAidKit.fbx	28bb6f14f159ae009711b539e22f36a09b128497	27644	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/survival/FirstAidKit_Hard.fbx	f27f62dfd2ea8727bd4f1280d6939572a278d80a	21164	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/survival/FlareGun.fbx	a9541bff226dce3d83fe8db6d1c7417f21799381	24284	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/survival/GasCan.fbx	e950b497be10486c4098ee6464bab78b98811237	29212	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/survival/Knife.fbx	8bb9fd86f5ba014016aa8c25fd8eb1de93e82101	25004	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/survival/Match.fbx	02fbb9175f72c4c2f1fe7e3359c33bed62e00206	16092	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/survival/Match_Burnt.fbx	ae515a8234ca8d4632d5f15d59e76e8cb1932fcf	15964	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/survival/Match_Fire.fbx	6672a6ab01c6796a2b63f4ddb8b0a838abe0390a	17532	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/survival/Matchbox.fbx	8b16e5da0c99886ee89f018b10c66c5749396d2e	23500	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/survival/Pan.fbx	def29fe96b5a90322d5835bc9e2a45782f948b40	20396	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/survival/Pan_Small.fbx	34e85b91fe023f243349dde0390d3f0d59b82c8e	20428	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/survival/Phone.fbx	081e99637aa286e29adb655444a10ef5c81d08be	19612	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/survival/Pistol_1.fbx	210d2d28009af7c405ec29acbc9a06260a0344f7	36428	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/survival/Pistol_2.fbx	2a1a2d0cc04fe88fb472e7c18399c9cb157e5b9c	37356	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/survival/Pot.fbx	7246d4ced558cc3fd8f875298dc0908081cf0af5	20284	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/survival/Pot_Small.fbx	c8072c67962ef558c0d31222c6d4fea2088a4bf3	20332	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/survival/PropaneTank.fbx	c11e6cc2cec29210af13c4560f37b7e2d5df24b8	25468	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/survival/Radio.fbx	08953688722e1cea8709ce1def70f89206311e97	24140	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/survival/Raft.fbx	d3643a26eeb07f4a7704c60feed4b0899b445535	32764	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/survival/Raft_Paddle.fbx	cbaadb092d7e71b244524678bf6dc35af043e009	19324	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/survival/Revolver_1.fbx	fb1e1ab23d5adae39b4c93526f161d7199c696b3	32700	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/survival/Revolver_2.fbx	0939cb0c64dd199bf6caf13d85e09d23479dfb63	31676	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/survival/Revolver_3.fbx	88233ce44710a6dc6878a1708ec571c7eb5f0d37	38044	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/survival/Shotgun_1.fbx	2de76797695d778df936ecc8a7129a93666ef060	36876	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/survival/Shotgun_2.fbx	5b5dd6b872b2ac8a874da31201b64623e386a57f	33564	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/survival/Shotgun_SawedOff.fbx	82a5a1bc2deb87c5cd0e5d018a8f740a739c1645	33948	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/survival/Shotgun_ShortStock.fbx	3f355058c4ac95b87db35ec2a264f9e9bd943335	39756	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/survival/Shovel.fbx	2544607ccec1691ff032443bfdb18004e3103060	23484	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/survival/Tent.fbx	d01a1b8738fe64a663b8dda22e8bbc7cd90493ca	29244	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/survival/Torch.fbx	68e0a88e12862c5ed1383a1ad2952a32e79cdbbf	28188	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/survival/Trashcan.fbx	05f8a21fe77c82e41111a34c19ed9bc2c8efa71f	27948	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/survival/WaterBottle_1.fbx	017c2dafbf9471ac8872fb1d9d8580319add2808	17772	reaproveitado	assets/survival/WaterBottle_1.fbx	-
+assets/survival/WaterBottle_2.fbx	814cd8da2a96ca8bc08bb8cbc0975195423c5a59	21532	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/survival/WaterBottle_3.fbx	580fb4a137ba74bcb0453f0b58167aba9459a627	20748	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/survival/WoodLog.fbx	dd0761b0b7be6edcd1725efe8da734ca396817ed	19836	reaproveitado	assets/survival/WoodLog.fbx	-
+assets/survival/WoodenTorch.fbx	a82f99f046a5147024bec52fa1e1f3992602295f	25932	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/survival/WoodenTorch_Fire.fbx	e9e50311291ce4bf971d4110e3d3c0a67f940dee	28476	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/tools/mining_pick_head.obj	faad81e2a3a8ece0b98c27fc7af56b1e4ab1a5ed	4002	excluido/revisar	multiplayer, progressão compulsória ou mineração; não copiar diretamente	-
+assets/ui/ammo.svg	5ea9544531efea7b49f6e93f1a7c48e6db010c02	179	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/ui/armor.svg	265235cb4a8adabc2c8f6065faca02a132a313bb	240	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/ui/axe.svg	0f26ada6f5cab696b5f1fbbb192186eb0ba1c6f1	260	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/ui/backpack.svg	8872a02347b631218d6572892bc0fd41f72f159f	257	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/ui/bandage.svg	9e0e16bd9d9073af03efc17e9523bfe5b45b96a6	277	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/ui/bed.svg	e0f240af0c6e61848b0cd7b4660a508d41ba0af9	197	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/ui/bench.svg	eba7c39f02bc8d5c05076a447e5eb929ddfbcce5	224	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/ui/build.svg	628ce0ae147138fe97b32a5a0e054acb1330f2d6	167	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/ui/camp.svg	db3e5541cb5bef726c8499c9a79693e6b87e8ce3	208	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/ui/chest.svg	a9fa0ac01fc727f51edbfd0e220f274f82ab0b27	228	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/ui/cloth.svg	05fbc7785139d6145a7cbcb132f76ba036e0a171	230	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/ui/dirty_water.svg	548ae30e0c6ffa4451fe7336b77621fffc5c90ea	332	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/ui/eat.svg	e28ef666a2030f795fc8c0cac2bd72ac4539925a	266	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/ui/farm.svg	73b3dd1efe750eb7d4121a60e5767a031f5295b7	298	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/ui/fish.svg	b7d30ac861eee428a73b4a63ba6e4e82b63141fa	221	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/ui/forage.svg	8dc2c155afc614d7c5dc115d008b29afa2215fa8	254	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/ui/fuel.svg	eaf5f445ba03162993c60da84c195d9da93df7df	232	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/ui/furnace.svg	3aae7eec836e59c830439a85e3c8ba3b295e238e	260	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/ui/furniture_chair.svg	482c7f4543107eda9577b395d0035dc38030925f	255	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/ui/furniture_shelf.svg	ca7ed7b39458ae21c7b92a47cfaf9423ec9c33c1	223	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/ui/furniture_sofa.svg	42f82d963913468bbf96bcc130fbff793262632c	272	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/ui/furniture_table.svg	7776d22418c0a1102798d31286dd81caa1edca91	257	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/ui/glass.svg	201e27421146a3d45e7f8ee35d27d98bd0a4b933	355	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/ui/light.svg	7b808334f0eddf0a28f21bb68e38625a28f92611	248	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/ui/medkit.svg	3255bb767dcc1b6eae57a64760402512b7acc71b	261	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/ui/metal.svg	4bd5d3c6cbd3f8fab2722231cd81b15c727f7579	215	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/ui/pipe_kit.svg	4c2c4e16cdbb29e0a07170aabb1791f81e30966d	400	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/ui/rain_collector.svg	3755f18b750388e50ed5164897e995e3a0b1c012	424	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/ui/rod.svg	7610df3913a52c72c019bf311c41f9db75984743	498	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/ui/stone.svg	92cdedc87b16e1087ef9e8b267fa2d48b399f8be	250	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/ui/tool.svg	61260318ca15422cd7fe67cdfd8a169ef57bc6b0	186	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/ui/vehicle_battery.svg	f045629da5ba558f02bbffcf5d3e7649c04f5b3f	331	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/ui/vehicle_engine.svg	e20079c24aef015a43c31e4431ffa7b3e1743ff2	331	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/ui/vehicle_tank.svg	ec1c065bc4a4de2632a4f9bbbe3244c66b981e3c	289	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/ui/vehicle_tire.svg	f551c5be309826a3c6da48f9dc61821ed24a3457	383	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/ui/vest_ballistic.svg	e182b01e30893eb410138b0363d24978c9e25a01	583	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/ui/vest_improvised.svg	42e6b9528580a1e93ec895f3e32d3968e511b6d5	497	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/ui/water.svg	2ff579f7a7ba1a7111571725f3545afaedc2ab5f	190	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/ui/water_station.svg	ef30ca2882a9039ecbd968cc9fd685443a3ea483	490	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/ui/water_tank.svg	5f2db066fb06e7e715305658df795906a8aca86c	409	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/ui/weapon.svg	a35f7e87695ecc8a6e4879de559eeece9597b201	236	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/ui/wood.svg	8046312eb37a4aacfada3774db1aa3bc3fe061fa	189	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/wildlife/Alpaca.gltf	4d90b58d1b969170107792a519295802f515b486	1435679	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/wildlife/Bull.gltf	2c501bc7f6d6237322206db027e4b7fb41eace37	3110158	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/wildlife/Cow.gltf	f90a67b34818693e418c1cf6ae5c9565ec1d90fc	3114187	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/wildlife/Deer.gltf	7c8abdd5018ea0869a85d6eb8056c0d4f673fd0e	3288813	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/wildlife/Donkey.gltf	52dd3463b169fc22284a74c88ab52351c12a603b	3564269	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/wildlife/Fox.gltf	fded2c7ed91ef52729d6fe7c1345d8438620f33d	3163174	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/wildlife/Horse.gltf	cc92939e01fab7bacadea3f440214b1fdcdd6ecf	3610082	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/wildlife/Horse_White.gltf	cc4f88f02a932377771e4bd1923fbf6711965653	3607730	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/wildlife/Husky.gltf	cece6d1fc74ad0c0e37ac59cb766274838e938c3	3059335	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/wildlife/License.txt	f55d873d20718a1d16c086bb9cc4ac3dcbff901e	364	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/wildlife/PROVENANCE.json	9b8f39ff66b3ee2974a04371bb4ae986dbfcfe89	1394	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/wildlife/README.md	4b24cc800405c0b0dcf8ed2ec347306a13001d85	5300	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/wildlife/ShibaInu.gltf	132db537c19e98fde409e8c8c4407e88e1b0e4ff	2894445	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/wildlife/Stag.gltf	9bf3b64fdb88aa7d50645a32ed6c2828e8085a03	3224724	asset candidato	verificar licença individual, dependências e adequação visual	-
+assets/wildlife/Wolf.gltf	36f718eabfc65c25c971acfd3ef73b5fcc3fc7b9	3175890	asset candidato	verificar licença individual, dependências e adequação visual	-
+docs/CHANGELOG_0.66.md	256b93a1927695512a43994eac19cc5efbde768f	1555	referencia	documentação, configuração ou ferramenta do legado	-
+docs/CHANGELOG_0.67.md	7cd017cea112835983b24250d2795430a08554ba	4327	referencia	documentação, configuração ou ferramenta do legado	-
+docs/CHANGELOG_0.68.md	20a9913dbc652a8fe777480313fb5df361ad8087	2206	referencia	documentação, configuração ou ferramenta do legado	-
+docs/CHANGELOG_0.69.md	ae24b2227af4a7e14a8191b8241676dc8d444e76	2051	referencia	documentação, configuração ou ferramenta do legado	-
+docs/CHANGELOG_0.70.md	e4712c20bda9dcbf354a9e5caf451083e3e28894	1802	referencia	documentação, configuração ou ferramenta do legado	-
+docs/CHANGELOG_0.71.md	c4e246aed279cc58b02225665884e20ea5ee5899	1898	referencia	documentação, configuração ou ferramenta do legado	-
+docs/CHANGELOG_0.72.md	8991ff1d25f3324013008f508a67a536563444e4	1680	referencia	documentação, configuração ou ferramenta do legado	-
+docs/CHANGELOG_0.73.md	f4509e092f43ccf03c1073d86a6d27666b875fb6	1439	referencia	documentação, configuração ou ferramenta do legado	-
+docs/CHANGELOG_0.74.md	c780fcd06f871390d179f300712b550dff435bb2	1980	referencia	documentação, configuração ou ferramenta do legado	-
+docs/CHANGELOG_0.75.md	bb86efacab0e8b5bec48d258fce2d37f7a5fffe7	1940	referencia	documentação, configuração ou ferramenta do legado	-
+docs/CHANGELOG_0.76.md	64d679baabfba1e0fb3ffb133730d82b0666cebd	2113	referencia	documentação, configuração ou ferramenta do legado	-
+docs/CHANGELOG_0.77.md	c8034382752855b16be0b7aab406e92b8eeadd97	1714	referencia	documentação, configuração ou ferramenta do legado	-
+docs/CHANGELOG_0.78.md	5f0ba5f1e5e369018de59516abbf9aacd25bf0d4	1700	referencia	documentação, configuração ou ferramenta do legado	-
+docs/CHANGELOG_0.79.md	3513549f7591d95d21f355e218bca47ca55849c3	1700	referencia	documentação, configuração ou ferramenta do legado	-
+docs/CHANGELOG_0.80.md	7a2722b12e50d113240b2a7df57c7dee14d686f8	756	referencia	documentação, configuração ou ferramenta do legado	-
+docs/CHANGELOG_0.81.md	c1ec177c8554bd09693dff6c61d34e0773487ea5	912	referencia	documentação, configuração ou ferramenta do legado	-
+docs/CHANGELOG_0.82.md	98635e1b0136abcbde78fb98b391f01913fcb882	871	referencia	documentação, configuração ou ferramenta do legado	-
+docs/CHANGELOG_0.83.md	0ee28e5d28b23382bc0b41e92d4d4f943288557b	915	referencia	documentação, configuração ou ferramenta do legado	-
+docs/CHANGELOG_0.84.md	a31f4b8f58d97c2d4042f01a4989ef9065b2c2c7	817	referencia	documentação, configuração ou ferramenta do legado	-
+docs/CHANGELOG_0.85.md	e749ea079a274ef33cc9df6e83a22b1dedaa8505	769	referencia	documentação, configuração ou ferramenta do legado	-
+docs/CHANGELOG_0.86.md	2bffd045b95c462f1a461c2fbeb796c4bd3bab5d	1023	referencia	documentação, configuração ou ferramenta do legado	-
+docs/CHANGELOG_0.87.md	af99523d634fc7611309311a7bd63dd350a78864	1351	referencia	documentação, configuração ou ferramenta do legado	-
+docs/CHANGELOG_0.88.1.md	1b1eb09fb306f27a622fddef7cc0f0af5ab688c6	1122	referencia	documentação, configuração ou ferramenta do legado	-
+docs/CHANGELOG_0.88.2.md	54858a1a12e1f1f7fd2711b57e1f0abdc16a0210	1477	referencia	documentação, configuração ou ferramenta do legado	-
+docs/CHANGELOG_0.88.3.md	4279ea8d1cd0715a5d6c9038d11f43d3dd34344e	1299	referencia	documentação, configuração ou ferramenta do legado	-
+docs/CHANGELOG_0.88.4.md	eb66b6b522be8783e6e6012b47dda79ac3686138	1525	referencia	documentação, configuração ou ferramenta do legado	-
+docs/CHANGELOG_0.88.md	ecd808dac295c6e72f04b9be765eac2f03ba7b25	1255	referencia	documentação, configuração ou ferramenta do legado	-
+docs/CHANGELOG_0.89.1.md	2eabaf7536e1cc1d2ff7e4a089c5556c491430d6	1708	referencia	documentação, configuração ou ferramenta do legado	-
+docs/CHANGELOG_0.89.2.md	10bd496fe0ef9508d6aa954aec95f49ddf667873	1700	referencia	documentação, configuração ou ferramenta do legado	-
+docs/CHANGELOG_0.89.3.md	9ec384d2ac89459e7fbee6572c642e0dbd0dfb57	1919	referencia	documentação, configuração ou ferramenta do legado	-
+docs/CHANGELOG_0.89.4.md	2e92c7963c3c5857777b5f991726625bb27926a6	1837	referencia	documentação, configuração ou ferramenta do legado	-
+docs/CHANGELOG_0.89.5.md	619e84eeca40834996f09e9b4396e4b3b08e4285	1685	referencia	documentação, configuração ou ferramenta do legado	-
+docs/CHANGELOG_0.89.6.md	ca8e437376b655febf2e0c7f78b4b61865c81d02	2152	referencia	documentação, configuração ou ferramenta do legado	-
+docs/CHANGELOG_0.89.7.md	af4e13d6e0ab5b1825e3d6092cc8fe063aa4b046	1889	referencia	documentação, configuração ou ferramenta do legado	-
+docs/CHANGELOG_0.89.8.md	8f79a1de002da05bcdbd49ceb5b7140836a50fa0	1878	referencia	documentação, configuração ou ferramenta do legado	-
+docs/CHANGELOG_0.89.md	df2a1f53bfb5d6ef9426c2c28dd35ce827da38d8	2085	referencia	documentação, configuração ou ferramenta do legado	-
+docs/IMPORT_0.01.md	8b99b45fdf3131da1886cba7a81ca7ad5ae4db9c	1261	referencia	documentação, configuração ou ferramenta do legado	-
+docs/README_0.08.3.md	6a9f8d26a702a3d570a4e929656767f993f225b1	12606	referencia	documentação, configuração ou ferramenta do legado	-
+docs/VALIDACAO_0.26.md	3fd659e3185b8e62c0b3338f503557e6a1549140	4813	referencia	documentação, configuração ou ferramenta do legado	-
+docs/urban-io/CHANGELOG_0.10.md	5f33e5c6ca637e8720f77490340a4be837be08a2	5681	referencia	documentação, configuração ou ferramenta do legado	-
+docs/urban-io/CHANGELOG_0.11.md	af5f4186bf42fa3f79a48ab7302599d132654d08	7530	referencia	documentação, configuração ou ferramenta do legado	-
+docs/urban-io/CHANGELOG_0.12.md	6e6447b75ef0dbe2e3f0c308d1f3920212f592ef	10093	referencia	documentação, configuração ou ferramenta do legado	-
+docs/urban-io/CHANGELOG_0.13.md	2664da137f668bcb5f883b33f8fb86b83a4252d5	13736	referencia	documentação, configuração ou ferramenta do legado	-
+docs/urban-io/CHANGELOG_0.14.md	75dc78701a6fca91abb02f76017e53cfc82669e2	15220	referencia	documentação, configuração ou ferramenta do legado	-
+docs/urban-io/CHANGELOG_0.15.md	feea46043ef545a2f4c1d82cd973d65730df1712	17191	referencia	documentação, configuração ou ferramenta do legado	-
+docs/urban-io/CHANGELOG_0.16.md	557d6298abef65d8f776d119e00326955e33815c	17607	referencia	documentação, configuração ou ferramenta do legado	-
+docs/urban-io/CHANGELOG_0.17.md	09133b317cedceca9b7af61c5fff5d33398de55a	19573	referencia	documentação, configuração ou ferramenta do legado	-
+docs/urban-io/CHANGELOG_0.18.md	960822ba8aa3a4db894958fa862fc6c53dfca3d5	2989	referencia	documentação, configuração ou ferramenta do legado	-
+docs/urban-io/CHANGELOG_0.19.md	f336efd7148712c23f65c5ab5206b1b70bf23428	3544	referencia	documentação, configuração ou ferramenta do legado	-
+docs/urban-io/CHANGELOG_0.20.md	dac00b2bb9bee8639e8c6c4a11eeab4d527c5939	3112	referencia	documentação, configuração ou ferramenta do legado	-
+docs/urban-io/CHANGELOG_0.21.md	1a9a67b67dedff0d834aae1add31710593c21a04	3755	referencia	documentação, configuração ou ferramenta do legado	-
+docs/urban-io/CHANGELOG_0.22.md	a494e3df33d24506a5567e9335de7e14900e4c26	4692	referencia	documentação, configuração ou ferramenta do legado	-
+docs/urban-io/CHANGELOG_0.23.md	a416395faef6fd5fb9203c892ae15c45960bb1f6	5676	referencia	documentação, configuração ou ferramenta do legado	-
+docs/urban-io/CHANGELOG_0.24.md	62753484c59b6796a74270ee951c4e6945386b07	7247	referencia	documentação, configuração ou ferramenta do legado	-
+docs/urban-io/CHANGELOG_0.25.md	af4d55a5656d10e9cfb20dcf2586dd7233ec5a23	8292	referencia	documentação, configuração ou ferramenta do legado	-
+docs/urban-io/CHANGELOG_0.26.md	c3747bfb4c7a513cb569ba1ffdfbaa794512733a	9317	referencia	documentação, configuração ou ferramenta do legado	-
+docs/urban-io/CHANGELOG_0.27.md	208ebc40910d7bd68b0461ea27fa0257376d7607	10256	referencia	documentação, configuração ou ferramenta do legado	-
+docs/urban-io/CHANGELOG_0.28.md	156bbb2a337fc52493b2be7f5e3c34891007742c	11608	referencia	documentação, configuração ou ferramenta do legado	-
+docs/urban-io/CHANGELOG_0.29.md	85ada7447799d45bf14653531d0105006c8b2e7b	13111	referencia	documentação, configuração ou ferramenta do legado	-
+docs/urban-io/CHANGELOG_0.30.md	3b1a7e8af54f84bfd94ef9610199d2a03efa9310	14441	referencia	documentação, configuração ou ferramenta do legado	-
+docs/urban-io/CHANGELOG_0.31.md	bf25497001e662a5442b7b598f076d731f18c578	16011	referencia	documentação, configuração ou ferramenta do legado	-
+docs/urban-io/CHANGELOG_0.32.md	91bfc2d27c3c916af3e531f484447dbb47f23fe1	17388	referencia	documentação, configuração ou ferramenta do legado	-
+docs/urban-io/CHANGELOG_0.8.md	df9dc98a2af34aa08ce9eacbdaa7e0445831ad62	14540	referencia	documentação, configuração ou ferramenta do legado	-
+docs/urban-io/CHANGELOG_0.9.md	c58bb8f0b257cd8d4ae5e279edbc786debed338d	4645	referencia	documentação, configuração ou ferramenta do legado	-
+docs/urban-io/README.md	f487c528a8fa9ffd99365c177ba0e12db588dc95	18862	referencia	documentação, configuração ou ferramenta do legado	-
+game/actor.gd	3a39bc7bce5cec9b9100d15c5d371115e62e4429	20763	candidato	avaliar dependências e integração por sistema	res://game/combat_zones.gd;res://game/zombie_activity.gd;res://game/zombie_motion.gd;res://game/zombie_perception.gd;res://game/zombie_types.gd
+game/aim_motion.gd	4bdee9f9afa7fdfa17218016282f8a6ace24268e	1007	candidato	avaliar dependências e integração por sistema	-
+game/ambient_audio.gd	fc5c558af231992631b36a0199b697ec47ef73f0	7813	candidato	avaliar dependências e integração por sistema	res://assets/sounds/ambient_night.wav;res://assets/sounds/ambient_rain.wav;res://assets/sounds/ambient_wind.wav;res://assets/sounds/fishing_bite.wav;res://assets/sounds/fishing_splash.wav;res://assets/sounds/step_dirt.wav;res://assets/sounds/step_water.wav;res://game/footstep_surface.gd
+game/aquatic_cover.gd	6efa0fe5b188f1f5ab5286531b02e61175465a70	8933	candidato	avaliar dependências e integração por sistema	res://game/aquatic_cover.gdshader;res://game/terrain.gd;res://game/vegetation_visuals.gd
+game/aquatic_cover.gdshader	f538b341c1e0082ad599df27b1c2ee5ee94fcced	1387	candidato	avaliar dependências e integração por sistema	res://game/underwater_lighting.gdshaderinc
+game/aquatic_movement.gd	76f3b17d7df8b52e3c32d6d6485e847b03ae024e	1617	candidato	avaliar dependências e integração por sistema	-
+game/atmosphere_sky.gdshader	0d8ef47c69b8ad7dd703159e5eba4150e7f29e73	2122	candidato	avaliar dependências e integração por sistema	-
+game/blueprints.gd	4fa6e058a7922c74d944338c1f1dbf5e1ad72337	1926	candidato	avaliar dependências e integração por sistema	-
+game/build_frame.gd	524ff45abb97399a1adaa8a8210da940e11bd5dd	3695	candidato	avaliar dependências e integração por sistema	res://game/build_layout.gd
+game/build_icon.gd	ffd35e8c8c8938fc5ef9ae9440402e970a7bf15b	2799	candidato	avaliar dependências e integração por sistema	res://game/build_layout.gd
+game/build_layout.gd	f7d88cde73af82abb1507fbdf1e02aefedb60bec	14458	candidato	avaliar dependências e integração por sistema	-
+game/build_menu.gd	b5e335c6d40d916c55b732e5d798acecd9f055df	12250	candidato	avaliar dependências e integração por sistema	res://game/build_icon.gd;res://game/build_layout.gd;res://game/build_placement.gd;res://game/build_tools.gd;res://game/build_wheel.gd;res://game/creative_catalog.gd;res://game/ui_identity.gd
+game/build_piece.gd	53c63657245b3b038bfca6b319428603c3395101	19535	candidato	avaliar dependências e integração por sistema	res://assets/construction/weathered_metal.png;res://assets/construction/wood_grain.png;res://game/build_layout.gd;res://game/build_visual.gd;res://game/build_wear.gd
+game/build_placement.gd	50bfb3b514c4721490aadf05a09e01b0f70746ca	8490	candidato	avaliar dependências e integração por sistema	res://game/build_layout.gd
+game/build_site.gd	ecec8a8d5371114b1a6239e7924d6c7217aec163	6052	candidato	avaliar dependências e integração por sistema	res://game/build_frame.gd;res://game/build_layout.gd;res://game/build_stability.gd
+game/build_stability.gd	4e2f25e064e20754be1aed8c0a298b76711bcce5	2246	candidato	avaliar dependências e integração por sistema	res://game/build_layout.gd
+game/build_tools.gd	0db1d95545087a205755b94b2f2e577be1f09b6f	10967	candidato	avaliar dependências e integração por sistema	res://game/build_layout.gd;res://game/build_placement.gd;res://game/interaction_highlight.gd;res://game/ui_identity.gd
+game/build_visual.gd	2c18f5ea10b6c43601a4d35f2c94dd02e581b9cd	12471	candidato	avaliar dependências e integração por sistema	res://game/build_layout.gd
+game/build_wear.gd	5934e69c466ca17f63517d389892eadc559ef5e3	4562	candidato	avaliar dependências e integração por sistema	res://game/build_visual.gd
+game/build_wheel.gd	2e9cf446e1f09ec5ac9045814c60bbe31a7cbe08	4934	candidato	avaliar dependências e integração por sistema	res://game/build_icon.gd;res://game/build_layout.gd;res://game/ui_identity.gd
+game/carry_slot_button.gd	902fa4009c321a5100bb6c32822fb0b7ecc0364a	637	candidato	avaliar dependências e integração por sistema	-
+game/carry_slots.gd	ae9a44f771c15ad4a10dc5833b809edb8715153a	15309	candidato	avaliar dependências e integração por sistema	res://game/fishing_rods.gd;res://game/protection.gd
+game/carry_sync_cache.gd	8de3d2ec10bba89a0c1be824c46cd733441f30de	1138	candidato	avaliar dependências e integração por sistema	res://game/carry_slots.gd
+game/combat_fx.gd	32833bbe0716adfabdb58c1c0a892f47bec10711	14163	candidato	avaliar dependências e integração por sistema	res://assets/sounds/impact.wav;res://assets/sounds/mine.wav;res://assets/sounds/shot.wav;res://assets/sounds/swing.wav;res://game/impact_profile.gd
+game/combat_zones.gd	e777b2515905c1cca0f472a9d6a33c16fa98f5ea	566	candidato	avaliar dependências e integração por sistema	-
+game/community_sites.gd	1bc11a4ba49e4ab442ec1167c34397914e9fda9b	4887	candidato	avaliar dependências e integração por sistema	res://assets/survival/GasCan.fbx;res://game/site_finish.gd;res://game/site_interiors.gd
+game/consumption_motion.gd	ebf2b5b1db07fa813a9aca33e0966815ec04c0b5	1535	candidato	avaliar dependências e integração por sistema	-
+game/cottage.gd	62dd6963e2d34a145d3097f2463e7898dcc29b29	3028	candidato	avaliar dependências e integração por sistema	res://game/build_layout.gd;res://game/build_piece.gd
+game/cover_exclusion.gd	3d77b66a635404b1174e6c0a7ec679d06d720682	3535	candidato	avaliar dependências e integração por sistema	res://game/build_layout.gd
+game/craft_grid.gd	167ca5632da812f0b6f45a2538a99fe41ca76fd1	25195	candidato	avaliar dependências e integração por sistema	res://assets/ui/%s.svg;res://game/carry_slots.gd;res://game/craft_item_preview.gd;res://game/free_craft.gd;res://game/furniture.gd;res://game/medical.gd;res://game/portable_light.gd;res://game/recipe_parts.gd;res://game/rules.gd;res://game/structure_audio.gd;res://game/tool_parts.gd;res://game/ui_identity.gd;res://game/water_network.gd;res://game/workbench_timing.gd
+game/craft_ingredient_button.gd	a62df0d321573532f266b7990cff30bedc6a0a24	620	candidato	avaliar dependências e integração por sistema	-
+game/craft_item_preview.gd	4b2595e5fe4105c47ffa55efeffc3601935baa1b	7145	candidato	avaliar dependências e integração por sistema	res://assets/survival/Backpack.fbx;res://game/furniture_art.gd;res://game/held_resource.gd;res://game/portable_light.gd;res://game/recipe_parts.gd;res://game/rules.gd;res://game/visual_upgrade.gd;res://game/workbench_timing.gd
+game/creative_catalog.gd	ae23708abb4701fa477261fc0262141381132a46	6923	candidato	avaliar dependências e integração por sistema	res://game/carry_slots.gd;res://game/furniture.gd;res://game/item_presentation.gd;res://game/rules.gd;res://game/ui_identity.gd
+game/crop_visuals.gd	1ad043ec0b8bdc1ecce60750aa4d32d0482e6707	6407	candidato	avaliar dependências e integração por sistema	res://game/vegetation_visuals.gd
+game/day_cycle.gd	1b6957f4aac07550df0bdeb1480917b4df4418a8	2623	adaptado/reaproveitado	systems/environment/day_cycle.gd	-
+game/distraction.gd	5ada9b1dc5f6bf5b4af783872a2f654b08bdd624	2113	candidato	avaliar dependências e integração por sistema	res://game/carry_slots.gd
+game/exploration_events.gd	7ca93905d6e167b2c1d9cec6fca4cbdedbe308eb	9124	candidato	avaliar dependências e integração por sistema	res://game/loot.gd;res://game/zombie_types.gd
+game/first_person_hands.gd	e6c43af7de41bda946e7ae3d53097404754b39d1	9912	candidato	avaliar dependências e integração por sistema	-
+game/fish_population.gd	f46439d77546932cfc384a4b0496253e0548643f	17763	candidato	avaliar dependências e integração por sistema	res://assets/fish/;res://game/fishing_bait.gd
+game/fishing_bait.gd	788320a924ab6a816eab91e9c83c59f4587bf762	1569	candidato	avaliar dependências e integração por sistema	res://game/carry_slots.gd
+game/fishing_line.gd	23cd66d2a1007b8115f0328841ef1269eae1c7dc	5818	candidato	avaliar dependências e integração por sistema	res://game/fishing_motion.gd
+game/fishing_motion.gd	9b2f124a1ae056b906facc76a9bd5a8febfe9620	1234	candidato	avaliar dependências e integração por sistema	-
+game/fishing_rods.gd	b79233d858c0ce3b5acfc4ecebaa9595fdd92f41	2088	candidato	avaliar dependências e integração por sistema	-
+game/fishing_species.gd	f36673921acd42a490c35b1130c1edf33e3024aa	840	candidato	avaliar dependências e integração por sistema	-
+game/fixture_motion.gd	3357afc2e485937b5cf48084e7f2c29569bd6429	2628	candidato	avaliar dependências e integração por sistema	res://game/fixture_motion.gd
+game/fixture_pickup.gd	a6b1289a09d3be2f91e2c8ab642df2d549d74508	4029	candidato	avaliar dependências e integração por sistema	res://game/first_person_hands.gd
+game/fixture_stock.gd	d6c02f7cddc92d56e9cb7e1a1e8d5abd79e50707	7980	candidato	avaliar dependências e integração por sistema	res://game/fixture_motion.gd;res://game/fixture_stock.gd;res://game/held_resource.gd;res://game/loot.gd
+game/footstep_surface.gd	81d8e2cd8885e8db8ec66d48e1036d7fe08cfa04	3951	candidato	avaliar dependências e integração por sistema	res://game/site_lighting.gd
+game/forest_lighting.gd	995587e655a2b98448ca05fb118f25987ab7345c	1079	candidato	avaliar dependências e integração por sistema	-
+game/foundry_panel.gd	0d5ebef9d46e2cdedfe0439acba1f667895395d1	6970	candidato	avaliar dependências e integração por sistema	res://game/recycling.gd;res://game/ui_identity.gd
+game/free_craft.gd	60120d41ad60af9c84072589faff2dde4fabe03b	9167	candidato	avaliar dependências e integração por sistema	res://game/carry_slots.gd;res://game/craft_ingredient_button.gd;res://game/craft_item_preview.gd;res://game/item_presentation.gd;res://game/recipe_parts.gd
+game/furniture.gd	a10555b57271285fb7ec045ccdacb3745693f548	94373	candidato	avaliar dependências e integração por sistema	res://assets/survival/Battery_Big.fbx;res://game/carry_slots.gd;res://game/foundry_panel.gd;res://game/furniture_art.gd;res://game/hygiene.gd;res://game/item_presentation.gd;res://game/loot.gd;res://game/power.gd;res://game/recycling.gd;res://game/storage_card_button.gd;res://game/storage_drop_grid.gd;res://game/storage_transfer_fx.gd;res://game/storage_view.gd;res://game/tool_parts.gd;res://game/torch_light.gd;res://game/ui_identity.gd;res://game/utility_visual.gd;res://game/vehicle_survival.gd;res://game/water_network.gd;res://game/water_station.gd;res://game/wildlife_needs.gd
+game/furniture_art.gd	e55ff0594c660cf0cf09bdd9a03f0e4405e7243c	15012	adaptado/reaproveitado	systems/world/furniture_art.gd	res://assets/furniture/bookcaseOpen.glb;res://assets/furniture/chair.glb;res://assets/furniture/loungeSofa.glb;res://assets/furniture/table.glb;res://assets/survival/Bandages.fbx;res://assets/survival/FirstAidKit_Hard.fbx;res://assets/survival/Torch.fbx;res://assets/survival/WoodenTorch.fbx
+game/graphics_quality.gd	723f550b00b0d0bfa2c1dce4eb7baa5f6f6d8db8	2178	candidato	avaliar dependências e integração por sistema	-
+game/ground_cover.gd	1069d190e2fd9e88f33108dc9e5f4f6c6817e525	9435	candidato	avaliar dependências e integração por sistema	res://game/ground_cover.gdshader;res://game/landscape_habitat.gd
+game/ground_cover.gdshader	a42f9c83afa12fc73f7f31fc43816bc48798c7ed	2778	candidato	avaliar dependências e integração por sistema	-
+game/hand_slots.gd	0944b6be3421c3a3645e0d0cc4edc8c1aec45fcc	2135	candidato	avaliar dependências e integração por sistema	res://game/carry_slots.gd
+game/held_resource.gd	4be7e5adbcc4dfaf273590a27cfc68ba233d2c94	13379	candidato	avaliar dependências e integração por sistema	res://game/furniture_art.gd;res://game/portable_light.gd;res://game/survival_models.gd;res://game/tool_parts.gd;res://game/tool_visual.gd
+game/homestead.gd	4da0b47eef1d1847669740fb594729208ff62493	17038	candidato	avaliar dependências e integração por sistema	res://game/fishing_bait.gd;res://game/fishing_motion.gd;res://game/fishing_rods.gd;res://game/fishing_species.gd;res://game/rules.gd
+game/hotbar.gd	0e5dfd02b4a50ffbdae1df6b899b2a6690450069	2242	candidato	avaliar dependências e integração por sistema	-
+game/house_salvage.gd	bb0459baf3486e05471411bfc90dffbc39d90b27	6039	candidato	avaliar dependências e integração por sistema	res://game/hygiene.gd;res://game/loot.gd;res://game/recycling.gd;res://game/rural_houses.gd;res://game/site_supplies.gd
+game/hygiene.gd	64f58cf67ff7131165251df806f559bc63f65e71	965	candidato	avaliar dependências e integração por sistema	-
+game/illness.gd	53ba02d93524be9835b99886cfac8fc0e97d40b9	2733	candidato	avaliar dependências e integração por sistema	res://game/carry_slots.gd
+game/impact_profile.gd	16ede28f08a10cf1eb23f89391b04f84668bd1ef	1444	candidato	avaliar dependências e integração por sistema	-
+game/interaction_highlight.gd	483816e9892390c52918c4767e2087766dbc4a4f	1387	candidato	avaliar dependências e integração por sistema	-
+game/interaction_target.gd	58f35fbde0df869158c45abc3dd5fb35772675ff	697	candidato	avaliar dependências e integração por sistema	-
+game/inventory_craft.gd	eed327cdcb7b5f9915c29ce1e2e3ede8989df700	9499	candidato	avaliar dependências e integração por sistema	res://assets/ui/%s.svg;res://game/craft_grid.gd;res://game/craft_ingredient_button.gd;res://game/recipe_parts.gd
+game/inventory_view.gd	d2c5ea4bd7c13b6c619d8627adda59602f696594	41022	candidato	avaliar dependências e integração por sistema	res://assets/ui/armor.svg;res://assets/ui/vest_ballistic.svg;res://assets/ui/vest_improvised.svg;res://game/build_layout.gd;res://game/build_placement.gd;res://game/carry_slot_button.gd;res://game/carry_slots.gd;res://game/carry_sync_cache.gd;res://game/hotbar.gd;res://game/inventory_craft.gd;res://game/item_presentation.gd;res://game/loot.gd;res://game/rules.gd;res://game/ui_identity.gd;res://game/vest_model.gd;res://game/visual_upgrade.gd
+game/item_presentation.gd	f803c0b17100c7616dc8f29022d21dde14276bd6	4965	candidato	avaliar dependências e integração por sistema	res://assets/ui/%s.svg;res://assets/ui/chest.svg;res://game/loot.gd;res://game/protection.gd
+game/landscape_habitat.gd	7b6c63c6482ca7e74c11703db8cbc453562dc747	3557	candidato	avaliar dependências e integração por sistema	res://game/map_layout.gd
+game/local_settings.gd	4bada498ab73b703ad323bb0a208c47c69e57d9e	2968	candidato	avaliar dependências e integração por sistema	-
+game/loot.gd	faf6bb83aaa07872a66179711c5715d31d98c8f0	6564	candidato	avaliar dependências e integração por sistema	res://game/fishing_rods.gd;res://game/protection.gd
+game/loot_results.gd	44fd08bb3637c7d23dd5fd2ca92f19557fbe1bc0	8988	candidato	avaliar dependências e integração por sistema	res://game/carry_slots.gd;res://game/item_presentation.gd;res://game/loot.gd;res://game/ui_identity.gd
+game/main.tscn	5f1dca4f713b9fb5294ef1baba31e0ef8db990e2	162	candidato	avaliar dependências e integração por sistema	res://game/world.gd
+game/map_layout.gd	6fcae3b77c04210c4662e42dbfb1d80b9e99bddf	737	candidato	avaliar dependências e integração por sistema	-
+game/medical.gd	05216b4c1d259ca3affab10fccd0d9bde7ffb5eb	2697	candidato	avaliar dependências e integração por sistema	res://game/carry_slots.gd;res://game/wounds.gd
+game/mineral_visuals.gd	1857158942ec0cd7a06d6e0d3f9207cd99ceb512	5662	excluido/revisar	multiplayer, progressão compulsória ou mineração; não copiar diretamente	res://game/vegetation_visuals.gd
+game/nature_mesh_cache.gd	9482e628989c23e6d5da2376f4fdff2a4703fa51	1608	candidato	avaliar dependências e integração por sistema	-
+game/navigation.gd	d968892468ced0ec578100b949c64d01ded0009f	3192	candidato	avaliar dependências e integração por sistema	res://game/map_layout.gd
+game/network.gd	91d05167920980cbf6ce3acb987c1df9a419089f	25333	excluido/revisar	multiplayer, progressão compulsória ou mineração; não copiar diretamente	res://game/build_layout.gd;res://game/graphics_quality.gd;res://game/pose_buffer.gd;res://game/save_store.gd;res://game/ui_identity.gd
+game/network_avatar.gd	55623bdb1097dbc84f9e396ddaebbbb93eda3811	2747	excluido/revisar	multiplayer, progressão compulsória ou mineração; não copiar diretamente	-
+game/night_lighting.gd	b6d397b8b3d3c90bbda34bbcde244936b20e6eeb	2095	candidato	avaliar dependências e integração por sistema	res://game/day_cycle.gd;res://game/portable_light.gd
+game/objectives.gd	adf6eede42952caa87b4abf93d349e1a0da6733a	3567	excluido/revisar	multiplayer, progressão compulsória ou mineração; não copiar diretamente	-
+game/player.gd	b1e6d51f9ac46fc1c84c2f7bdd6cb232192fca9b	34185	candidato	avaliar dependências e integração por sistema	res://game/aim_motion.gd;res://game/aquatic_movement.gd;res://game/build_layout.gd;res://game/consumption_motion.gd;res://game/first_person_hands.gd;res://game/held_resource.gd;res://game/local_settings.gd;res://game/player_movement.gd;res://game/rules.gd;res://game/weapon_motion.gd
+game/player_movement.gd	800e79cd1e6f8cb73d259e10b9fbbba418f07287	2048	adaptado/reaproveitado	actors/player/movement.gd	-
+game/portable_light.gd	c05e00e22ea06dd71d252645f6a5c67d91d12839	3407	candidato	avaliar dependências e integração por sistema	res://game/carry_slots.gd;res://game/furniture_art.gd
+game/pose_buffer.gd	81cbc9758195637a79d12eaccb11e32b30ff517b	1440	candidato	avaliar dependências e integração por sistema	-
+game/power.gd	a99266294dc0995b01813803a997ae4b686c3160	6073	candidato	avaliar dependências e integração por sistema	res://game/carry_slots.gd
+game/presentation_cadence.gd	1c0318b28f4f228f21f3c2bfb93edfef9b81bfc5	543	candidato	avaliar dependências e integração por sistema	-
+game/protection.gd	cb281b8e0f9a1bd7cd389b35b57e0456d0ee6469	807	candidato	avaliar dependências e integração por sistema	-
+game/recipe_parts.gd	308a80b6e1921103918c74f44e779bb60cde1acc	4656	candidato	avaliar dependências e integração por sistema	-
+game/recycling.gd	0827184b12e17a0c6d95f42b82a0e7a7a39d4b6e	4267	candidato	avaliar dependências e integração por sistema	res://game/carry_slots.gd
+game/resident.gd	2b73ff0f154e2c82c15a2084fd1b4313a2028aff	4887	excluido/revisar	multiplayer, progressão compulsória ou mineração; não copiar diretamente	-
+game/resource_distribution.gd	e047b23b1663af65ce08d9e8870eedfce7ba060b	2706	candidato	avaliar dependências e integração por sistema	-
+game/resource_regrowth.gd	42b6792222a639107fd136db295fbc46a1394238	917	candidato	avaliar dependências e integração por sistema	-
+game/rest_recovery.gd	1c11bf6bbb35abfa8f9c49a23126c84710e20c4b	1686	candidato	avaliar dependências e integração por sistema	-
+game/reticle.gd	265daed26d4d113ed4d6687ed193adad0956da30	2289	candidato	avaliar dependências e integração por sistema	-
+game/roadside_vehicles.gd	44355903559b5d608e4389a253732ef53be625ec	1745	candidato	avaliar dependências e integração por sistema	-
+game/rules.gd	37b8d5e838933852022bbfb7662772d8b72ef506	32513	candidato	avaliar dependências e integração por sistema	res://game/blueprints.gd;res://game/carry_slots.gd;res://game/hand_slots.gd;res://game/protection.gd;res://game/tool_parts.gd
+game/rural_bridge.gd	76f45e07982d4d2852ceb5c67e4c6d0a86e05e28	3150	adaptado/reaproveitado	systems/world/rural_bridge.gd	res://game/rural_paths.gd
+game/rural_houses.gd	5f00173a4882d34914382468656f114675650c19	4940	candidato	avaliar dependências e integração por sistema	res://game/site_finish.gd;res://game/site_interiors.gd
+game/rural_paths.gd	0c893c2cf233902fc659cf51c2d4a8a1d7a08f9c	4679	adaptado/reaproveitado	systems/world/rural_paths.gd	-
+game/save_store.gd	25432d17656c6026e753bff034502e46aa8ab099	17744	candidato	avaliar dependências e integração por sistema	res://game/fish_population.gd;res://game/house_salvage.gd;res://game/illness.gd;res://game/power.gd;res://game/site_door.gd;res://game/site_notes.gd;res://game/site_supplies.gd;res://game/vehicle_survival.gd;res://game/water_network.gd;res://game/water_station.gd;res://game/wildlife_state.gd;res://game/wounds.gd
+game/settings_menu.gd	a33962bec79a3a2a10e374078dfcadc843b1cdf5	6802	candidato	avaliar dependências e integração por sistema	res://game/graphics_quality.gd;res://game/local_settings.gd;res://game/reticle.gd;res://game/ui_identity.gd
+game/settlement.gd	559e1625896762336216283a407b48d906f1fb33	14531	candidato	avaliar dependências e integração por sistema	res://assets/furniture/bedSingle.glb;res://assets/survival/;res://assets/survival/Battery_Big.fbx;res://assets/survival/Can_Closed.fbx;res://assets/survival/FirstAidKit_Hard.fbx;res://assets/survival/GasCan.fbx;res://assets/survival/PropaneTank.fbx;res://assets/survival/Radio.fbx;res://assets/survival/Shovel.fbx;res://assets/survival/WaterBottle_1.fbx;res://assets/survival/WoodLog.fbx;res://game/community_sites.gd;res://game/house_salvage.gd;res://game/rural_houses.gd;res://game/site_atmosphere.gd;res://game/site_door.gd;res://game/site_finish.gd;res://game/site_interiors.gd;res://game/site_notes.gd;res://game/site_supplies.gd;res://game/site_wardrobe.gd
+game/sheltered_rain.gd	94fb7dddb0b367a08ed57e89a912c8f5b9939cce	3910	candidato	avaliar dependências e integração por sistema	res://game/terrain.gd
+game/site_atmosphere.gd	178eec802cfbffaee0fcaa580c19f61b037b82fe	5957	candidato	avaliar dependências e integração por sistema	-
+game/site_door.gd	28099cf23e48213fee057b4bbe43a72f121197e9	8273	candidato	avaliar dependências e integração por sistema	-
+game/site_finish.gd	6826527bb60c555fcb2b01f7f4bb4bb226852793	1678	candidato	avaliar dependências e integração por sistema	res://game/site_finish.gdshader
+game/site_finish.gdshader	f7379b90d319a632bf9fad103d069256ef2813ee	1773	candidato	avaliar dependências e integração por sistema	-
+game/site_interiors.gd	74bad09a288ea9eaa969f3082424a5eb4ba58a60	8172	candidato	avaliar dependências e integração por sistema	res://assets/furniture/;res://assets/survival/;res://game/fixture_motion.gd;res://game/fixture_stock.gd
+game/site_lighting.gd	4664c7a700e10a076835a93ced0eee1465af4a94	3830	candidato	avaliar dependências e integração por sistema	-
+game/site_notes.gd	280667ae5b2ba2657e7787321beef37bd4952648	3078	candidato	avaliar dependências e integração por sistema	-
+game/site_supplies.gd	23f6af3036e04bf6c10d52de3ce7723cc0eb2304	5804	candidato	avaliar dependências e integração por sistema	res://assets/furniture/cardboardBoxClosed.glb;res://assets/survival/Backpack.fbx;res://assets/survival/Battery_Big.fbx;res://assets/survival/FirstAidKit_Hard.fbx;res://assets/survival/GasCan.fbx;res://assets/survival/WoodLog.fbx
+game/site_wardrobe.gd	449c0f1c8d663180a90bd0914be3a5da051d7b2b	1401	candidato	avaliar dependências e integração por sistema	res://game/site_door.gd
+game/sleep_panel.gd	21dc573523aa2862760c7c3e6235622e52890ab9	3898	candidato	avaliar dependências e integração por sistema	res://game/day_cycle.gd;res://game/ui_identity.gd
+game/social.gd	69c447142bc731badaf46d6e4ad036dc8562f849	12027	excluido/revisar	multiplayer, progressão compulsória ou mineração; não copiar diretamente	res://assets/characters/Characters_Sam.gltf;res://game/resident.gd
+game/starter_guide.gd	9c26ef8168013b6988ecb47fd9c7f783216b42e8	8224	excluido/revisar	multiplayer, progressão compulsória ou mineração; não copiar diretamente	res://game/build_layout.gd;res://game/carry_slots.gd;res://game/furniture.gd;res://game/rules.gd
+game/storage_card_button.gd	0b77f74320a91052db9c5ef883b811c4f4172d88	1055	candidato	avaliar dependências e integração por sistema	-
+game/storage_drop_grid.gd	332851d4c13a438203c758699d9c0e1a413bba7b	403	candidato	avaliar dependências e integração por sistema	-
+game/storage_transfer_fx.gd	af98284b72834f93c5bd34624b66be27b4bba100	4372	candidato	avaliar dependências e integração por sistema	res://game/item_presentation.gd;res://game/ui_identity.gd
+game/storage_view.gd	7ccaf0b7a25987f79c80d3cc9842a95f542fe538	2739	candidato	avaliar dependências e integração por sistema	res://game/loot.gd
+game/structure_audio.gd	7ff9723d306ea47d0eb49a0083ee3a7be9d1ee42	6419	candidato	avaliar dependências e integração por sistema	res://assets/sounds/mine.wav;res://assets/sounds/structure_break.wav;res://assets/sounds/structure_chest.wav;res://assets/sounds/structure_gate_close.wav;res://assets/sounds/structure_gate_open.wav;res://assets/sounds/structure_place.wav;res://assets/sounds/structure_repair.wav
+game/structure_menu.gd	dc1602cd0f0124afccbba2a32b29a85a53c461cf	9559	candidato	avaliar dependências e integração por sistema	res://game/build_layout.gd;res://game/ui_identity.gd
+game/survival.gd	e497b9c6beb7626bf897a89da5cf5f99637bda2e	56882	candidato	avaliar dependências e integração por sistema	res://assets/survival/;res://game/blueprints.gd;res://game/craft_grid.gd;res://game/crop_visuals.gd;res://game/exploration_events.gd;res://game/furniture.gd;res://game/homestead.gd;res://game/hygiene.gd;res://game/illness.gd;res://game/medical.gd;res://game/objectives.gd;res://game/portable_light.gd;res://game/power.gd;res://game/resource_regrowth.gd;res://game/rest_recovery.gd;res://game/rules.gd;res://game/save_store.gd;res://game/settlement.gd;res://game/sleep_panel.gd;res://game/starter_guide.gd;res://game/ui_identity.gd;res://game/wounds.gd
+game/survival_hud.gd	b0074243745c16853a0a1bf139d8a3daba92d77e	18624	candidato	avaliar dependências e integração por sistema	res://game/aquatic_movement.gd;res://game/carry_slots.gd;res://game/illness.gd;res://game/protection.gd;res://game/vehicle_survival.gd;res://game/wounds.gd
+game/survival_models.gd	25a810ff32e5165d88370224b024957d9d90284b	8088	candidato	avaliar dependências e integração por sistema	res://assets/survival/;res://assets/tools/mining_pick_head.obj;res://game/furniture_art.gd
+game/terrain.gd	07292f9691e87aa30f9dc3304ddee42f8b77c7bf	9328	adaptado/reaproveitado	systems/world/terrain.gd	res://game/rural_bridge.gd
+game/terrain.gdshader	1ef9f6b57a3ab1fc9d0be8a3c792350c23c57a33	4125	adaptado/reaproveitado	shaders/terrain.gdshader	res://game/underwater_lighting.gdshaderinc
+game/tool_parts.gd	ca16ed9fc05b3706ec4736a174570b2184202839	2856	candidato	avaliar dependências e integração por sistema	-
+game/tool_visual.gd	2c8edb7357ebbc8c54eeb103d4b0e2254d6d949b	2271	candidato	avaliar dependências e integração por sistema	-
+game/torch_light.gd	5a35a4fcfc4212e734db26a07668e3e71fea1b6a	3384	candidato	avaliar dependências e integração por sistema	res://game/carry_slots.gd;res://game/survival_models.gd
+game/tree_wind.gdshader	bf2367f830676ac73713ca5ebe14c29550fab6c3	957	adaptado/reaproveitado	shaders/tree_wind.gdshader	-
+game/ui_identity.gd	74803e08a1849a7ac4c909b9cbc25651fa81566a	2437	candidato	avaliar dependências e integração por sistema	-
+game/underwater_lighting.gd	071cbdeb8081d331a887d81384030c9c1d01730f	1155	candidato	avaliar dependências e integração por sistema	res://game/terrain.gd
+game/underwater_lighting.gdshaderinc	f5294bcd5e8e523e6e19019afd65724cb57b59c9	1619	adaptado/reaproveitado	shaders/underwater_lighting.gdshaderinc	-
+game/underwater_particles.gd	3386c7789492b02411acafc2966eae98a54654ab	6138	candidato	avaliar dependências e integração por sistema	res://game/terrain.gd;res://game/underwater_particles.gdshader
+game/underwater_particles.gdshader	d10e7a90dd4fda946e72f28ceadac3fff2f1fc6f	366	candidato	avaliar dependências e integração por sistema	-
+game/underwater_visibility.gd	d7dd4b3f9c0477447813b5ea258800ef00122744	2035	candidato	avaliar dependências e integração por sistema	-
+game/utility_visual.gd	da03c32d9072e880efe0d32a228f42c0b016913e	3371	candidato	avaliar dependências e integração por sistema	res://game/power.gd
+game/vegetation_contact.gd	7b09cf0579e690222befdf8edd0c24814adbe4c4	1545	candidato	avaliar dependências e integração por sistema	-
+game/vegetation_visuals.gd	f6bd5a7982477257b5d84b67fe616c22d9802e54	6405	adaptado/reaproveitado	systems/environment/vegetation_visuals.gd	res://game/tree_wind.gdshader
+game/vegetation_wind.gd	e5a3139c24a733cfdb8ffe16453ffafacd91e3a4	992	candidato	avaliar dependências e integração por sistema	-
+game/vehicle_audio.gd	19e8bdf99fa2977fd7089444763ebebb49ac8dd8	3429	candidato	avaliar dependências e integração por sistema	res://assets/sounds/vehicle_engine.wav;res://assets/sounds/vehicle_roll.wav;res://assets/sounds/vehicle_start.wav;res://game/vehicle_survival.gd
+game/vehicle_contact.gd	b30668af858969906e9577ece30c01033971f123	8619	candidato	avaliar dependências e integração por sistema	res://game/vehicle_survival.gd
+game/vehicle_ground.gd	e0e5b671383a13ce75b644a75aacff97c6e3a578	2305	candidato	avaliar dependências e integração por sistema	-
+game/vehicle_survival.gd	0fbc4e38e4262c2aa7a2bd84a5b8d2aabb734739	13973	candidato	avaliar dependências e integração por sistema	-
+game/vest_model.gd	ec722eb68069336b7cd96becbb29e8ef616a0d84	3235	candidato	avaliar dependências e integração por sistema	res://game/protection.gd
+game/visual_upgrade.gd	5ec9357d8df476c0c8ddf5f629915d9c08d1e145	9789	candidato	avaliar dependências e integração por sistema	res://assets/visual_upgrade/characters/;res://assets/visual_upgrade/manifest.json;res://assets/visual_upgrade/vehicles/
+game/water.gdshader	ef3c367a957085a87fc193682bbedb7e16301307	3860	candidato	avaliar dependências e integração por sistema	-
+game/water_appearance.gd	7c524f13c5cdf17fc3b4b1d1a32e7371b7eccedb	1000	candidato	avaliar dependências e integração por sistema	res://game/vegetation_wind.gd
+game/water_network.gd	6821576f3adbbba46af2ed6e3e761c09e23e4813	5760	excluido/revisar	multiplayer, progressão compulsória ou mineração; não copiar diretamente	res://game/carry_slots.gd;res://game/power.gd;res://game/water_station.gd
+game/water_station.gd	4f222fe4917571bfea46b8a54d27985dc4e3d775	2189	candidato	avaliar dependências e integração por sistema	res://game/carry_slots.gd
+game/weapon_motion.gd	4548627d7c093327142e96bf920744f8bf74433c	2192	candidato	avaliar dependências e integração por sistema	-
+game/weapon_visual.gd	1102aadd5d4e9e681160cacd92e9db350baaad88	3540	candidato	avaliar dependências e integração por sistema	res://assets/characters/Characters_Sam.gltf
+game/weather.gd	42a67e9bec031bdd6bea9df01afc7eb89d97ee69	1461	candidato	avaliar dependências e integração por sistema	res://game/sheltered_rain.gd
+game/wildlife_actor.gd	c9931710add5bd5c37c88b47668fbbf93971c5da	17304	candidato	avaliar dependências e integração por sistema	res://game/vehicle_contact.gd;res://game/wildlife_audio.gd;res://game/wildlife_breeding.gd;res://game/wildlife_ecology.gd;res://game/wildlife_ground.gd;res://game/wildlife_harvest.gd;res://game/wildlife_husbandry.gd;res://game/wildlife_infected.gd;res://game/wildlife_needs.gd;res://game/wildlife_policy.gd
+game/wildlife_audio.gd	a983c3086999666fd955d3516575e45f60bcdc9b	2100	candidato	avaliar dependências e integração por sistema	res://assets/sounds/impact.wav;res://assets/sounds/step_dirt.wav;res://assets/sounds/step_water.wav;res://assets/sounds/swing.wav;res://assets/sounds/zombie_attack.wav;res://assets/sounds/zombie_death.wav;res://assets/sounds/zombie_hurt.wav;res://game/zombie_audio.gd
+game/wildlife_breeding.gd	da3399249cef78f26f684db6d7f1317852a6cf07	1266	candidato	avaliar dependências e integração por sistema	res://game/wildlife_needs.gd
+game/wildlife_dairy.gd	531042f158abb382ba79b94844e483a17e71ddd5	1116	candidato	avaliar dependências e integração por sistema	res://game/carry_slots.gd;res://game/wildlife_needs.gd
+game/wildlife_ecology.gd	9b5607b7e0a58582635961bbfe2ebae8e7b74b14	1089	candidato	avaliar dependências e integração por sistema	-
+game/wildlife_ground.gd	3c9bcbcb53bb4dc44f4d29b52444bba6f78b20ee	3981	candidato	avaliar dependências e integração por sistema	res://game/map_layout.gd;res://game/terrain.gd
+game/wildlife_harvest.gd	e0c24bb51ab1d59f4435812fe91a6dcba3267cae	1402	candidato	avaliar dependências e integração por sistema	res://game/carry_slots.gd
+game/wildlife_husbandry.gd	8a91ef1c2700b8927ce8cd07e143e1e53fb03440	1220	candidato	avaliar dependências e integração por sistema	res://game/carry_slots.gd;res://game/wildlife_needs.gd
+game/wildlife_infected.gd	5d3a7bbd87eb93b77551bb38787dd3abf4f351b2	1613	candidato	avaliar dependências e integração por sistema	-
+game/wildlife_needs.gd	74156d2f8839bb6fcc1dd84770f051c224d35d5b	1865	candidato	avaliar dependências e integração por sistema	-
+game/wildlife_pen.gd	2ac22044e0b9ff7f36f576f278119a47bf3387c9	2076	candidato	avaliar dependências e integração por sistema	res://game/build_layout.gd
+game/wildlife_policy.gd	a3c78b0c606ab694bdc321e841622a0eaed76cb2	1589	candidato	avaliar dependências e integração por sistema	-
+game/wildlife_population.gd	f7aa23c3bd33ec4ea9cd580295337cff9200a02a	30209	candidato	avaliar dependências e integração por sistema	res://assets/wildlife/;res://game/carry_slots.gd;res://game/interaction_target.gd;res://game/loot.gd;res://game/wildlife_actor.gd;res://game/wildlife_audio.gd;res://game/wildlife_breeding.gd;res://game/wildlife_dairy.gd;res://game/wildlife_ecology.gd;res://game/wildlife_harvest.gd;res://game/wildlife_husbandry.gd;res://game/wildlife_infected.gd;res://game/wildlife_needs.gd;res://game/wildlife_pen.gd;res://game/wildlife_state.gd
+game/wildlife_state.gd	59992ca6216578c3f1719d5bd373c4fa5f2629dd	6356	candidato	avaliar dependências e integração por sistema	res://game/wildlife_breeding.gd;res://game/wildlife_dairy.gd;res://game/wildlife_ecology.gd;res://game/wildlife_harvest.gd;res://game/wildlife_husbandry.gd;res://game/wildlife_needs.gd
+game/workbench_timing.gd	61c52648798627181686cf088b2f4d492cdc2737	1188	candidato	avaliar dependências e integração por sistema	-
+game/world.gd	e020ae66361e72aca79733074994bd97420f6dbe	261807	adaptado/reaproveitado	components/model_fit.gd (somente a lógica de ajuste de escala)	res://assets/blaster/;res://assets/blaster/crate-small.glb;res://assets/car/;res://assets/characters/;res://assets/characters/Characters_Sam.gltf;res://assets/construction/wood_grain.png;res://game/actor.gd;res://game/aim_motion.gd;res://game/ambient_audio.gd;res://game/aquatic_cover.gd;res://game/atmosphere_sky.gdshader;res://game/build_frame.gd;res://game/build_layout.gd;res://game/build_menu.gd;res://game/build_piece.gd;res://game/build_placement.gd;res://game/build_site.gd;res://game/build_stability.gd;res://game/combat_fx.gd;res://game/cottage.gd;res://game/cover_exclusion.gd;res://game/day_cycle.gd;res://game/distraction.gd;res://game/first_person_hands.gd;res://game/fish_population.gd;res://game/fishing_line.gd;res://game/fixture_motion.gd;res://game/fixture_pickup.gd;res://game/fixture_stock.gd;res://game/footstep_surface.gd;res://game/forest_lighting.gd;res://game/furniture_art.gd;res://game/graphics_quality.gd;res://game/ground_cover.gd;res://game/hand_slots.gd;res://game/held_resource.gd;res://game/hygiene.gd;res://game/illness.gd;res://game/interaction_highlight.gd;res://game/interaction_target.gd;res://game/inventory_view.gd;res://game/landscape_habitat.gd;res://game/local_settings.gd;res://game/loot.gd;res://game/loot_results.gd;res://game/map_layout.gd;res://game/medical.gd;res://game/mineral_visuals.gd;res://game/nature_mesh_cache.gd;res://game/navigation.gd;res://game/network.gd;res://game/network_avatar.gd;res://game/night_lighting.gd;res://game/player.gd;res://game/portable_light.gd;res://game/presentation_cadence.gd;res://game/recycling.gd;res://game/resource_distribution.gd;res://game/resource_regrowth.gd;res://game/reticle.gd;res://game/roadside_vehicles.gd;res://game/rules.gd;res://game/rural_bridge.gd;res://game/rural_paths.gd;res://game/settings_menu.gd;res://game/site_lighting.gd;res://game/site_notes.gd;res://game/site_supplies.gd;res://game/structure_audio.gd;res://game/structure_menu.gd;res://game/survival.gd;res://game/survival_hud.gd;res://game/survival_models.gd;res://game/terrain.gd;res://game/terrain.gdshader;res://game/tool_visual.gd;res://game/ui_identity.gd;res://game/underwater_lighting.gd;res://game/underwater_particles.gd;res://game/underwater_visibility.gd;res://game/vegetation_contact.gd;res://game/vegetation_visuals.gd;res://game/vegetation_wind.gd;res://game/vehicle_audio.gd;res://game/vehicle_contact.gd;res://game/vehicle_ground.gd;res://game/vehicle_survival.gd;res://game/vest_model.gd;res://game/visual_upgrade.gd;res://game/water.gdshader;res://game/water_appearance.gd;res://game/weapon_visual.gd;res://game/weather.gd;res://game/wildlife_population.gd;res://game/wounds.gd;res://game/zombie_appearance.gd;res://game/zombie_audio.gd;res://game/zombie_types.gd;res://game/zombie_visibility.gd
+game/wounds.gd	69de6f3a41d3778e3c0206d1a5b000e769f91191	2830	adaptado/reaproveitado	systems/survival/wounds.gd	-
+game/zombie_activity.gd	da5bbbf2bbcde71e281ad855d994dcd8b6e40916	1456	candidato	avaliar dependências e integração por sistema	-
+game/zombie_appearance.gd	57c3d80b7ded478540a821b53567388225f87264	1648	candidato	avaliar dependências e integração por sistema	-
+game/zombie_audio.gd	5b871494632e9c30bf5c4e53d92a601aa79f3a2b	2175	candidato	avaliar dependências e integração por sistema	res://assets/sounds/zombie_alert.wav;res://assets/sounds/zombie_attack.wav;res://assets/sounds/zombie_death.wav;res://assets/sounds/zombie_hurt.wav;res://assets/sounds/zombie_idle.wav
+game/zombie_motion.gd	ee057d970f338cb0d1d66839420acde1cf1cdc0f	3614	candidato	avaliar dependências e integração por sistema	-
+game/zombie_perception.gd	e1d054b0dd38eda1c0de06058334b041c13d89ee	6549	candidato	avaliar dependências e integração por sistema	-
+game/zombie_types.gd	e90252330f87b4f40e6b3fb847517f98b1a14554	1634	candidato	avaliar dependências e integração por sistema	-
+game/zombie_visibility.gd	2175bb0b4096be395ce25b9ae5bcfe2857d0f8d8	3405	candidato	avaliar dependências e integração por sistema	res://game/day_cycle.gd;res://game/night_lighting.gd;res://game/power.gd;res://game/torch_light.gd;res://game/weather.gd
+licenses/Kenney-blaster.txt	cead2cc0c08ca9fa637aa2f6521605c660de6cb9	700	referencia	documentação, configuração ou ferramenta do legado	-
+licenses/Kenney-car.txt	60bca66ec72bbcb23fc0894d36d0f4a174cccd3e	696	reaproveitado	licenses/Kenney-car.txt	-
+licenses/Kenney-food.txt	73489658470ce839a05719f03268685ba374537f	711	reaproveitado	licenses/Kenney-food.txt	-
+licenses/Kenney-furniture.txt	f374e2fbe47f68afd9c53ed26fcdcc65dc5f4775	614	reaproveitado	licenses/Kenney-furniture.txt	-
+licenses/Quaternius-Survival.txt	f55d873d20718a1d16c086bb9cc4ac3dcbff901e	364	reaproveitado	licenses/Quaternius-Survival.txt	-
+licenses/Quaternius-Zombie.txt	88540924712d81d4500171f782bba37962f42254	374	reaproveitado	licenses/Quaternius-Zombie.txt	-
+licenses/texture-restoration-026.md	ed79ba419dd2e9a3d6a075fbe1f550bd51afb3a1	1742	referencia	documentação, configuração ou ferramenta do legado	-
+project.godot	9a5a791923240be141e7f474b2130dadca9290cf	483	referencia	documentação, configuração ou ferramenta do legado	res://game/main.tscn
+tests/activity_scenery_075_test.gd	c54ba9ab54751e014a6058d4dc061add6dcf8dfc	4899	teste legado	adaptar apenas contratos compatíveis	res://game/main.tscn;res://game/nature_mesh_cache.gd;res://game/zombie_activity.gd
+tests/aim_024_test.gd	1907bdb1d7a238f62d6a647cee67761f236c3f9e	1118	teste legado	adaptar apenas contratos compatíveis	res://game/aim_motion.gd
+tests/ambient_audio_048_test.gd	6e6ff14260d9fff65e25ea8349477819fe56813a	1684	teste legado	adaptar apenas contratos compatíveis	res://game/ambient_audio.gd;res://game/local_settings.gd
+tests/ammo_091_test.gd	e4915fb84599c17633d6ea84ac711e9ef6ecae5c	1889	teste legado	adaptar apenas contratos compatíveis	res://game/inventory_view.gd;res://game/rules.gd
+tests/aquatic_cover_test.gd	2649a88bd0165c0041a2123e30edb8a75d701b03	3219	teste legado	adaptar apenas contratos compatíveis	res://game/aquatic_cover.gd;res://game/main.tscn;res://game/terrain.gd
+tests/armor_inventory_040_test.gd	0876e64258c9ae83f35f336bfa28707235bc12a8	3054	teste legado	adaptar apenas contratos compatíveis	res://game/carry_slots.gd;res://game/furniture.gd;res://game/loot.gd;res://game/rules.gd
+tests/armor_slots_039_test.gd	318ce4e00c09a19b1cf0ec1dcbcb0e8478ebe7bd	1753	teste legado	adaptar apenas contratos compatíveis	res://game/objectives.gd;res://game/rules.gd
+tests/asset_import_test.gd	7fb17cdc7a0b6d11ec69e5f9967b513ed4bbf8d2	3602	teste legado	adaptar apenas contratos compatíveis	res://assets/blaster/;res://assets/blaster/crate-small.glb;res://assets/car/;res://assets/car/debris-bumper.glb;res://assets/car/debris-drivetrain.glb;res://assets/car/debris-plate-a.glb;res://assets/car/debris-tire.glb;res://assets/characters/Characters_Sam.gltf;res://assets/food/;res://game/weapon_visual.gd
+tests/automation_014_test.gd	ebf8bad92d0f8b292e2018857c28709418733f15	2011	teste legado	adaptar apenas contratos compatíveis	res://game/build_layout.gd;res://game/furniture.gd;res://game/power.gd
+tests/backpack_tiers_038_test.gd	fc5db2fe9a2d769b59c508b86db2fc128f560dc8	1389	teste legado	adaptar apenas contratos compatíveis	res://game/carry_slots.gd
+tests/blueprints_016_test.gd	5eb101af240cea554add99443d0f699a614a3183	1652	teste legado	adaptar apenas contratos compatíveis	res://game/blueprints.gd;res://game/loot.gd;res://game/rules.gd
+tests/build_sites_test.gd	3aa7067c00c266bcee90103b50cae4996c5ac30f	5619	teste legado	adaptar apenas contratos compatíveis	res://game/build_layout.gd;res://game/build_placement.gd;res://game/main.tscn
+tests/build_snap_058_test.gd	0e0aa54809ec36bafdb885670fb4c93311f159eb	1684	teste legado	adaptar apenas contratos compatíveis	res://game/build_layout.gd
+tests/build_textures_060_test.gd	838404228716e6bc85b34a74ee7af3dd83323dd6	1691	teste legado	adaptar apenas contratos compatíveis	res://game/build_layout.gd;res://game/build_piece.gd;res://game/build_visual.gd
+tests/build_visual_059_test.gd	95dfb735ff8805a84aceeeb0c79d13bb13e92c40	4437	teste legado	adaptar apenas contratos compatíveis	res://game/build_layout.gd;res://game/build_piece.gd;res://game/build_visual.gd
+tests/build_workshop_test.gd	06b2abf10169f3991e633053369a23ad27751d78	7601	teste legado	adaptar apenas contratos compatíveis	res://game/build_layout.gd;res://game/main.tscn
+tests/carry_028_test.gd	97117ab2a0dca693230eb409b76f723899136356	1719	teste legado	adaptar apenas contratos compatíveis	res://game/carry_slots.gd;res://game/rules.gd
+tests/character_animation_072_test.gd	17d7e1843277ea4593f0a2bcee1b497e4735b3e7	12212	teste legado	adaptar apenas contratos compatíveis	res://assets/characters/;res://assets/visual_upgrade/manifest.json;res://game/visual_upgrade.gd;res://game/weapon_motion.gd;res://game/zombie_appearance.gd;res://game/zombie_motion.gd
+tests/combat_authority_test.gd	9293072a0c21db0da0c8882cc8cd383c03f54981	2706	teste legado	adaptar apenas contratos compatíveis	res://game/main.tscn
+tests/combat_fx_026_test.gd	3389a5d49ce145c0cf225ac7d91c2dcaa62c8d40	2879	teste legado	adaptar apenas contratos compatíveis	res://game/combat_fx.gd;res://game/impact_profile.gd
+tests/combat_world_026_test.gd	057a4c62319ce654edc91aedece1d4afce9fc333	5672	teste legado	adaptar apenas contratos compatíveis	res://game/main.tscn
+tests/community_sites_070_test.gd	ad8c6df9413518d2ece3009f8523b324c51cc8d2	3227	teste legado	adaptar apenas contratos compatíveis	res://game/community_sites.gd;res://game/loot.gd;res://game/navigation.gd;res://game/settlement.gd;res://game/site_interiors.gd;res://game/terrain.gd
+tests/competition_test.gd	f81ac878caaac6a77989518ad3b159eee3f35880	1415	excluido/revisar	multiplayer, progressão compulsória ou mineração; não copiar diretamente	res://game/rules.gd
+tests/compile_all_test.gd	cd75aeffc68dddfa2eb192f7da6935cada9acc28	1030	teste legado	adaptar apenas contratos compatíveis	res://game;res://tests;res://tests/compile_all_test.gd
+tests/construction_placement_078_test.gd	cd02a8d3658a1268456d0bbc8a88e186633c14ae	26558	teste legado	adaptar apenas contratos compatíveis	res://game/build_layout.gd;res://game/build_piece.gd;res://game/build_placement.gd;res://game/build_wear.gd;res://game/combat_fx.gd;res://game/main.tscn
+tests/consumption_043_test.gd	e31d0a14813a64910e1f9031d6b97158b274f0e0	1198	teste legado	adaptar apenas contratos compatíveis	res://game/consumption_motion.gd;res://game/rules.gd
+tests/cover_exclusion_test.gd	a57978dce3c5e4a0c97d7d476b9ba063c5fb1d68	3256	teste legado	adaptar apenas contratos compatíveis	res://game/build_layout.gd;res://game/build_piece.gd;res://game/cover_exclusion.gd;res://game/graphics_quality.gd;res://game/ground_cover.gd;res://game/terrain.gd
+tests/craft_grid_069_test.gd	e50fa7a45aa21883e79c33985cdba62524069dc6	8881	teste legado	adaptar apenas contratos compatíveis	res://assets/ui/%s.svg;res://game/actor.gd;res://game/craft_grid.gd;res://game/furniture.gd;res://game/loot.gd;res://game/recipe_parts.gd;res://game/rules.gd;res://game/workbench_timing.gd
+tests/creative_mode_test.gd	97258d26690b7fd2b0c81fc9a4726537c46468b6	6008	teste legado	adaptar apenas contratos compatíveis	res://game/main.tscn;res://game/save_store.gd
+tests/crop_visuals_test.gd	719b80394f3783341809c2eb6da690980e3d61c5	3397	teste legado	adaptar apenas contratos compatíveis	res://game/crop_visuals.gd;res://game/main.tscn;res://game/survival.gd
+tests/day_cycle_026_test.gd	22bf9f889645cb069365f7e769bd4a2c88bd358a	1462	teste legado	adaptar apenas contratos compatíveis	res://game/day_cycle.gd
+tests/deck_support_test.gd	87f6939ea0b7c1839b1b19895c859c00bd1f5bac	5295	teste legado	adaptar apenas contratos compatíveis	res://game/build_layout.gd;res://game/build_placement.gd;res://game/build_stability.gd;res://game/main.tscn
+tests/door_locks_055_test.gd	5ed62b6d233c53aa4f3f92b365e2755d55eaac4d	2983	teste legado	adaptar apenas contratos compatíveis	res://game/build_layout.gd;res://game/build_piece.gd;res://game/main.tscn
+tests/doors_052_test.gd	d83882d84e0ca4667e069fc524ae6626b69e80c9	2969	teste legado	adaptar apenas contratos compatíveis	res://game/build_layout.gd;res://game/build_piece.gd;res://game/main.tscn
+tests/doors_053_test.gd	77079b28aef13fe44ab80c32d873f01de2ae9d1f	2461	teste legado	adaptar apenas contratos compatíveis	res://game/build_layout.gd;res://game/main.tscn
+tests/drive_build_test.gd	613435b53d9c735a7b32bfcfa6add8ccba32b2d7	5152	teste legado	adaptar apenas contratos compatíveis	res://game/main.tscn;res://game/vehicle_contact.gd;res://game/wildlife_actor.gd
+tests/drop_030_test.gd	6ea9f84ae551dd6d379ec1230b0101c6f0365eae	2205	teste legado	adaptar apenas contratos compatíveis	res://game/carry_slots.gd;res://game/loot.gd;res://game/rules.gd
+tests/equipment_012_test.gd	969c244c8c0ddb532d7ddc0782ac93d83a2f173a	2153	teste legado	adaptar apenas contratos compatíveis	res://game/rules.gd
+tests/evolution_test.gd	0900ff2d2a59d794dd4e24d8343dead8518c7a19	1704	teste legado	adaptar apenas contratos compatíveis	res://game/rules.gd
+tests/expansion_015_test.gd	04814e2b6544f54a101bf1864aabbe9764c6d9d8	1940	teste legado	adaptar apenas contratos compatíveis	res://game/combat_fx.gd;res://game/main.tscn;res://game/rules.gd
+tests/exploration_018_test.gd	22b9106da9ce4f16f58dab683495046ba6dbd553	1675	teste legado	adaptar apenas contratos compatíveis	res://game/blueprints.gd;res://game/loot.gd;res://game/settlement.gd;res://game/terrain.gd
+tests/exploration_061_test.gd	b36311ad1e425d17d757364d700a17b26b544cc3	1437	teste legado	adaptar apenas contratos compatíveis	res://game/blueprints.gd;res://game/loot.gd;res://game/settlement.gd;res://game/terrain.gd
+tests/exploration_events_067_test.gd	ee4cf76a22bb354024db89ef4b3b7d976a4e5013	4058	teste legado	adaptar apenas contratos compatíveis	res://game/exploration_events.gd;res://game/interaction_target.gd;res://game/loot.gd;res://game/site_notes.gd
+tests/farming_slots_031_test.gd	d48ebe8c8b644d0bddedae26b07e83e6c5e62dba	2733	teste legado	adaptar apenas contratos compatíveis	res://game/carry_slots.gd;res://game/loot.gd;res://game/rules.gd;res://game/survival.gd
+tests/fish_patrol_test.gd	f0dcc4892d39592faba3c5ad24d5e226b79026d4	2439	teste legado	adaptar apenas contratos compatíveis	res://game/fish_population.gd;res://game/terrain.gd
+tests/fish_population_test.gd	6b19af326a535870c6e04dcf0eba00e98839dbde	1407	teste legado	adaptar apenas contratos compatíveis	res://game/fish_population.gd;res://game/terrain.gd
+tests/fish_school_test.gd	3585da7a3a5e8ca6403135689889d5eb99dfbe05	3879	teste legado	adaptar apenas contratos compatíveis	res://game/fish_population.gd;res://game/main.tscn;res://game/terrain.gd
+tests/fishing_bait_test.gd	f4bf6d278ada98983157e4886f7a0bcdb4de0cfb	4601	teste legado	adaptar apenas contratos compatíveis	res://game/carry_slots.gd;res://game/fish_population.gd;res://game/fishing_bait.gd;res://game/main.tscn;res://game/survival.gd;res://game/terrain.gd
+tests/fishing_hook_test.gd	95cbac03a5dfda3cd1485fc3513497b043aad5ff	4410	teste legado	adaptar apenas contratos compatíveis	res://game/fish_population.gd;res://game/fishing_line.gd;res://game/fishing_motion.gd;res://game/main.tscn;res://game/survival.gd;res://game/terrain.gd
+tests/fishing_line_test.gd	5965d6ed6ceaf4f23b0e23b0214584788c8b5ed9	3885	teste legado	adaptar apenas contratos compatíveis	res://game/fishing_line.gd;res://game/fishing_motion.gd;res://game/main.tscn;res://game/survival.gd;res://game/terrain.gd
+tests/fishing_motion_047_test.gd	e5edc92260f0e5ba2fa7ec96d16bd9843c5eaeb8	1602	teste legado	adaptar apenas contratos compatíveis	res://game/first_person_hands.gd;res://game/fishing_motion.gd;res://game/homestead.gd
+tests/fishing_rods_test.gd	ca724d51d462cdc567878d16e03953c16b82d814	5029	teste legado	adaptar apenas contratos compatíveis	res://game/carry_slots.gd;res://game/craft_grid.gd;res://game/first_person_hands.gd;res://game/fish_population.gd;res://game/fishing_rods.gd;res://game/furniture.gd;res://game/loot.gd;res://game/main.tscn;res://game/recipe_parts.gd;res://game/rules.gd;res://game/survival.gd;res://game/terrain.gd
+tests/fishing_species_test.gd	e50676238fca4ae2ef280b7fbd2d14166f87c5ad	4526	teste legado	adaptar apenas contratos compatíveis	res://game/fish_population.gd;res://game/fishing_line.gd;res://game/fishing_motion.gd;res://game/fishing_species.gd;res://game/main.tscn;res://game/survival.gd;res://game/terrain.gd
+tests/forest_lighting_test.gd	a366c793696852c1250f667df43cdf17b3c89177	3464	teste legado	adaptar apenas contratos compatíveis	res://game/forest_lighting.gd;res://game/ground_cover.gd;res://game/landscape_habitat.gd;res://game/main.tscn;res://game/terrain.gd;res://game/terrain.gdshader
+tests/furniture_008_test.gd	643bd69676d6a801bd419661b1a6f5d14f7ec10d	5275	teste legado	adaptar apenas contratos compatíveis	res://game/furniture.gd;res://game/furniture_art.gd;res://game/loot.gd;res://game/torch_light.gd;res://game/water_network.gd
+tests/ground_cover_028_test.gd	69b13a7c96f571630953664d1947614f32fabfd4	6446	teste legado	adaptar apenas contratos compatíveis	res://game/aquatic_movement.gd;res://game/ground_cover.gd;res://game/map_layout.gd;res://game/terrain.gd
+tests/hand_slots_044_test.gd	91ede1470ce0e8005c8c9c2cfb97dc2d1858f45a	1835	teste legado	adaptar apenas contratos compatíveis	res://game/hand_slots.gd
+tests/hands_025_test.gd	a4597962a1718498aff8e787b6e20cb2ab0eb596	1264	teste legado	adaptar apenas contratos compatíveis	res://game/first_person_hands.gd
+tests/harvest_004_test.gd	079c34f1e4f4de92687be41df5549b6f760e2efb	1045	teste legado	adaptar apenas contratos compatíveis	res://game/build_layout.gd;res://game/build_piece.gd;res://game/survival.gd
+tests/held_resources_037_test.gd	7ac3adc63950ce3090aec9a97bc52478de6bf3f3	2056	teste legado	adaptar apenas contratos compatíveis	res://game/carry_slots.gd;res://game/first_person_hands.gd;res://game/held_resource.gd;res://game/tool_visual.gd
+tests/homestead_005_test.gd	d6757e896b91a3917eb670dd6c7876bea1471ef1	1169	teste legado	adaptar apenas contratos compatíveis	res://game/homestead.gd;res://game/rules.gd;res://game/survival.gd
+tests/hotbar_021_test.gd	3953ac8197a20e9f74bf84899e9addc1f8f091da	1764	teste legado	adaptar apenas contratos compatíveis	res://game/hotbar.gd;res://game/inventory_view.gd
+tests/house_salvage_test.gd	920d177565abc19bf397f4ec982443b31fea0e46	6914	teste legado	adaptar apenas contratos compatíveis	res://game/main.tscn
+tests/interaction_056_test.gd	3afd1f9869f20936fa44908a93bd3755577d350f	4461	teste legado	adaptar apenas contratos compatíveis	res://game/interaction_target.gd;res://game/main.tscn
+tests/interaction_highlight_057_test.gd	8b30cd711fbe5e5f1e3bf546f74f7093a1f98050	1759	teste legado	adaptar apenas contratos compatíveis	res://game/interaction_highlight.gd
+tests/inventory_032_test.gd	b9ca9e2dd0c0d55d56824bb7d81053ae1f894a3e	1883	teste legado	adaptar apenas contratos compatíveis	res://game/inventory_view.gd;res://game/rules.gd
+tests/inventory_ui_042_test.gd	7b611d2aa91d07baa366771c04f1756a715bf427	3549	teste legado	adaptar apenas contratos compatíveis	res://assets/ui/%s.svg;res://game/carry_slots.gd;res://game/inventory_view.gd;res://game/item_presentation.gd;res://game/loot.gd;res://game/loot_results.gd;res://game/rules.gd;res://game/ui_identity.gd
+tests/landscape_habitat_test.gd	639cd816221dac0ce4cc8a4e22cbb43cf0ec676d	2664	teste legado	adaptar apenas contratos compatíveis	res://game/graphics_quality.gd;res://game/ground_cover.gd;res://game/landscape_habitat.gd;res://game/map_layout.gd;res://game/terrain.gd
+tests/loot_033_test.gd	d11abe6b7347cf5b1ea292512bd4f9ba314f2e39	1274	teste legado	adaptar apenas contratos compatíveis	res://game/loot.gd;res://game/rules.gd
+tests/loot_world_033_test.gd	9dc8bb5fdeab0676fa2d3d13e7470450f9dd61be	2125	teste legado	adaptar apenas contratos compatíveis	res://game/main.tscn
+tests/maintenance_024_test.gd	3f046435d3d68657056e69b4aac8faaacd11e979	3506	teste legado	adaptar apenas contratos compatíveis	res://game/build_layout.gd;res://game/main.tscn
+tests/map_combat_test.gd	563426ef2cd8e91ec00388a32a3a4195de3a7f2b	1259	teste legado	adaptar apenas contratos compatíveis	res://game/combat_zones.gd;res://game/map_layout.gd
+tests/medical_test.gd	d3943d461fcb589017264b16ddeed860847294fa	9736	teste legado	adaptar apenas contratos compatíveis	res://game/carry_slots.gd;res://game/consumption_motion.gd;res://game/held_resource.gd;res://game/illness.gd;res://game/loot.gd;res://game/medical.gd;res://game/settlement.gd;res://game/water_network.gd;res://game/water_station.gd
+tests/metals_011_test.gd	924829eaa73340b74c27a707196e6e7c673bfb46	1861	teste legado	adaptar apenas contratos compatíveis	res://game/furniture.gd;res://game/loot.gd;res://game/rules.gd
+tests/mineral_visuals_test.gd	858ad48ef4539d447197aaaf3030fe954716cbe6	3219	excluido/revisar	multiplayer, progressão compulsória ou mineração; não copiar diretamente	res://game/main.tscn;res://game/mineral_visuals.gd
+tests/mineral_wear_test.gd	4663102a07e44856eb352089ad7e7549a9761f34	4523	excluido/revisar	multiplayer, progressão compulsória ou mineração; não copiar diretamente	res://game/carry_slots.gd;res://game/main.tscn;res://game/mineral_visuals.gd
+tests/modular_build_test.gd	dae13d39cf8359d77d031301c7ec444e0f644a3f	6344	teste legado	adaptar apenas contratos compatíveis	res://game/build_layout.gd;res://game/build_placement.gd;res://game/main.tscn
+tests/movement_023_test.gd	f48fd932d9463ebd1ac257ef3a93c135b8d09950	1842	teste legado	adaptar apenas contratos compatíveis	res://game/player_movement.gd
+tests/navigation_test.gd	559ed661685abbf33a4a510f6417c49e687d16e0	1062	teste legado	adaptar apenas contratos compatíveis	res://game/navigation.gd
+tests/network_smoke.gd	39d8b1007466f3013e2e1f323cece3b23793c5c8	3019	excluido/revisar	multiplayer, progressão compulsória ou mineração; não copiar diretamente	res://game/main.tscn
+tests/night_lighting_027_test.gd	8c37b02ca0f4c5b7a1519a2901a483c6b91d8b87	4068	teste legado	adaptar apenas contratos compatíveis	res://assets/survival/Torch.fbx;res://game/held_resource.gd;res://game/night_lighting.gd;res://game/portable_light.gd
+tests/objectives_022_test.gd	6bb5c8bb104b2464e43d5f27873d24421a2b11ce	1585	excluido/revisar	multiplayer, progressão compulsória ou mineração; não copiar diretamente	res://game/objectives.gd
+tests/open_frame_test.gd	f25242df73b727056bd503bb1f6a2d4f7a06f483	7541	teste legado	adaptar apenas contratos compatíveis	res://game/build_layout.gd;res://game/build_placement.gd;res://game/main.tscn;res://game/starter_guide.gd
+tests/pose_buffer_test.gd	6e32382c241c6df8c225ce90543cbdc00bb412a6	1448	teste legado	adaptar apenas contratos compatíveis	res://game/pose_buffer.gd
+tests/power_013_test.gd	37c2c4c115a64e78e9ed0dcee7117f0500230e4d	1851	teste legado	adaptar apenas contratos compatíveis	res://game/furniture.gd;res://game/loot.gd;res://game/power.gd;res://game/rules.gd
+tests/presentation_074_test.gd	fe5537336ea3a7a46134220432ba3afcbccc7a70	4028	teste legado	adaptar apenas contratos compatíveis	res://game/carry_slots.gd;res://game/carry_sync_cache.gd;res://game/inventory_view.gd;res://game/presentation_cadence.gd;res://game/reticle.gd
+tests/production_slots_032_test.gd	3b7f3cd1c03fcc41eae2c4779050b0b3e29f12c3	2336	teste legado	adaptar apenas contratos compatíveis	res://game/carry_slots.gd;res://game/loot.gd;res://game/rules.gd;res://game/survival.gd
+tests/protection_041_test.gd	e9757ab9df480d5bf299ba4cffff45451c793b25	1375	teste legado	adaptar apenas contratos compatíveis	res://assets/ui/%s.svg;res://game/blueprints.gd;res://game/carry_slots.gd;res://game/loot.gd;res://game/protection.gd;res://game/rules.gd
+tests/recycling_and_crafting_test.gd	f9ca61da8a822f776a506a8abc1d23035f1a1a32	6043	teste legado	adaptar apenas contratos compatíveis	res://game/free_craft.gd;res://game/main.tscn;res://game/recipe_parts.gd;res://game/recycling.gd
+tests/regrowth_020_test.gd	849e99395f77b82bbf70a2572e752328115ccdf8	977	teste legado	adaptar apenas contratos compatíveis	res://game/resource_regrowth.gd
+tests/reinforced_doors_054_test.gd	b096459fe9bba83e5414e673eb14d84857a0e045	3034	teste legado	adaptar apenas contratos compatíveis	res://game/build_layout.gd;res://game/build_piece.gd;res://game/main.tscn
+tests/resident_007_test.gd	84c77991823f094f16e938e007930841afd8cbab	1201	excluido/revisar	multiplayer, progressão compulsória ou mineração; não copiar diretamente	res://game/resident.gd;res://game/social.gd;res://game/survival.gd
+tests/resource_distribution_068_test.gd	c98e7042a68f5f894027a153324a17977aa874be	2111	teste legado	adaptar apenas contratos compatíveis	res://game/resource_distribution.gd;res://game/terrain.gd
+tests/resources_010_test.gd	5a0c8ea47388cc67fe6c458602de43c0ce912a27	1416	teste legado	adaptar apenas contratos compatíveis	res://game/furniture.gd;res://game/loot.gd;res://game/rules.gd
+tests/rest_recovery_test.gd	90476e8b7fb99f5d9a324a3488b66c79162ce755	1430	teste legado	adaptar apenas contratos compatíveis	res://game/rest_recovery.gd
+tests/results_026.txt	1fa2cd40485140fab9ad6a6c38f39685b765fbc9	2944	teste legado	adaptar apenas contratos compatíveis	-
+tests/roadside_vehicles_065_test.gd	b48f31fd99ad348bc866d1ea97eb7450f939b12b	1222	teste legado	adaptar apenas contratos compatíveis	res://game/roadside_vehicles.gd;res://game/rural_paths.gd
+tests/rod_slots_036_test.gd	d4e7c6c30943e6abc4f5c95704998388aef1a5e0	2202	teste legado	adaptar apenas contratos compatíveis	res://game/carry_slots.gd;res://game/furniture.gd;res://game/loot.gd;res://game/rules.gd
+tests/rules_test.gd	895efb8dd7251efc584b88ceec8388eb757f396d	1812	teste legado	adaptar apenas contratos compatíveis	res://game/rules.gd
+tests/rural_bridge_063_test.gd	94a436c8e819818af9c05659a3a6e433bdec7f16	2336	teste legado	adaptar apenas contratos compatíveis	res://game/rural_bridge.gd;res://game/rural_paths.gd;res://game/settlement.gd;res://game/terrain.gd;res://game/vehicle_ground.gd
+tests/rural_houses_066_test.gd	a44e2f4ec8f88ca356843b10ca362ce5db318b80	3679	teste legado	adaptar apenas contratos compatíveis	res://game/loot.gd;res://game/navigation.gd;res://game/rural_houses.gd;res://game/settlement.gd;res://game/site_finish.gd;res://game/site_interiors.gd;res://game/terrain.gd
+tests/rural_paths_062_test.gd	51a9e3d89a584ca4b3c97948412954f2420173cc	1291	teste legado	adaptar apenas contratos compatíveis	res://game/rural_paths.gd;res://game/settlement.gd;res://game/terrain.gd
+tests/save_recovery_076_test.gd	0e6e89fa216537d770ee330a9feacc515ddbf337	8261	teste legado	adaptar apenas contratos compatíveis	res://game/rules.gd;res://game/save_store.gd;res://game/wildlife_actor.gd;res://game/wildlife_harvest.gd;res://game/wildlife_state.gd
+tests/settings_031_test.gd	9a2e3793f4e3a3eef8d645aa9ff1817afb5b66af	2221	teste legado	adaptar apenas contratos compatíveis	res://game/local_settings.gd;res://game/main.tscn;res://game/reticle.gd
+tests/shelter_rain_069_test.gd	16867e0e45c92a745712e880a0d843bad354c2fa	1935	teste legado	adaptar apenas contratos compatíveis	res://game/sheltered_rain.gd;res://game/weather.gd
+tests/site_interiors_064_test.gd	4933eb71a63c535cbc03eb6d17f4ef7a82207edc	3945	teste legado	adaptar apenas contratos compatíveis	res://game/fixture_stock.gd;res://game/settlement.gd;res://game/site_atmosphere.gd;res://game/site_interiors.gd;res://game/terrain.gd
+tests/site_supplies_test.gd	a35be7b1d6f3e3e52b0089e6a191a8815bcd31f5	3698	teste legado	adaptar apenas contratos compatíveis	res://game/loot.gd;res://game/settlement.gd;res://game/site_supplies.gd
+tests/sleep_and_cargo_test.gd	a6b3a226f29cd17cf628f86f2a1a0531d42dc2ec	7607	teste legado	adaptar apenas contratos compatíveis	res://game/main.tscn
+tests/social_006_test.gd	71dccecb62a97414b6198b0b237c4d72d2108362	1402	excluido/revisar	multiplayer, progressão compulsória ou mineração; não copiar diretamente	res://game/social.gd
+tests/stacks_029_test.gd	ed4d59346b2b142099a40efd4478dfe084ed9197	1765	teste legado	adaptar apenas contratos compatíveis	res://game/carry_slots.gd;res://game/rules.gd
+tests/starter_guide_077_test.gd	c983f55c67598b0424ba47564d49e87473a8956a	6584	excluido/revisar	multiplayer, progressão compulsória ou mineração; não copiar diretamente	res://game/carry_slots.gd;res://game/rules.gd;res://game/starter_guide.gd
+tests/storage_drag_035_test.gd	61e848c303484fbada423e7f6af705a6a156e9d1	2358	teste legado	adaptar apenas contratos compatíveis	res://game/furniture.gd;res://game/storage_card_button.gd;res://game/storage_drop_grid.gd
+tests/storage_grid_034_test.gd	75730000088277d3b591b09f845f5a50ae52e472	1667	teste legado	adaptar apenas contratos compatíveis	res://game/carry_slots.gd;res://game/furniture.gd
+tests/storage_organization_079_test.gd	542fc5718d9b6f845780e6c4a42ad9ea90b1ad95	5978	teste legado	adaptar apenas contratos compatíveis	res://game/carry_slots.gd;res://game/furniture.gd;res://game/rules.gd;res://game/storage_transfer_fx.gd;res://game/storage_view.gd;res://game/vehicle_survival.gd
+tests/storage_slots_033_test.gd	356b65f403d9dd57b3ce2501b3ff6a01b3087f01	2795	teste legado	adaptar apenas contratos compatíveis	res://game/carry_slots.gd;res://game/furniture.gd;res://game/rules.gd;res://game/vehicle_survival.gd
+tests/structure_audio_051_test.gd	eb3cede604bf72794fc65e40fb5869f54df47729	3829	teste legado	adaptar apenas contratos compatíveis	res://game/structure_audio.gd;res://game/workbench_timing.gd
+tests/support_attack_045_test.gd	698536f9b9bf9489addfe0fd0c4e28ab702b768e	1835	teste legado	adaptar apenas contratos compatíveis	res://game/hand_slots.gd;res://game/rules.gd
+tests/survival_009_test.gd	8f905ca2825d3877ab21321569a041f418d6c5a5	2460	teste legado	adaptar apenas contratos compatíveis	res://game/furniture.gd;res://game/loot.gd;res://game/rules.gd
+tests/survival_hud_073_test.gd	e2a8868a18c813557aaa61422de749ff13391df7	16802	teste legado	adaptar apenas contratos compatíveis	res://game/player.gd;res://game/survival_hud.gd;res://game/vehicle_audio.gd;res://game/vehicle_survival.gd
+tests/survival_models_test.gd	fed1ca659b57194f8a21d4dbb000c1c7588a9ff2	4508	teste legado	adaptar apenas contratos compatíveis	res://game/craft_item_preview.gd;res://game/held_resource.gd;res://game/main.tscn;res://game/rules.gd;res://game/survival.gd;res://game/survival_models.gd;res://game/torch_light.gd
+tests/terrain_022_test.gd	19ff21dc16d07e4fa0f4ec6cd5f2f892db285161	2116	teste legado	adaptar apenas contratos compatíveis	res://game/terrain.gd
+tests/tools_027_test.gd	33048696f469c7605530b8f7de1963d4da2600bc	2041	teste legado	adaptar apenas contratos compatíveis	res://game/hotbar.gd;res://game/rules.gd
+tests/town_003_test.gd	913b205555966e78fac6b02ac1a3969cd69fa7e3	1306	teste legado	adaptar apenas contratos compatíveis	res://game/settlement.gd;res://game/terrain.gd
+tests/underwater_lighting_test.gd	2f6df41f87d79a9672d0190ea8fe081509d6baca	2920	teste legado	adaptar apenas contratos compatíveis	res://game/main.tscn;res://game/terrain.gd;res://game/terrain.gdshader;res://game/underwater_lighting.gd
+tests/underwater_particles_test.gd	c4c998f5f78b2de81b1d094ce9bc4105aad80a56	2991	teste legado	adaptar apenas contratos compatíveis	res://game/aquatic_movement.gd;res://game/main.tscn;res://game/terrain.gd;res://game/underwater_particles.gd
+tests/underwater_visibility_test.gd	37e8b6206165b4301f00fa659f5a3b62a9c5a774	3994	teste legado	adaptar apenas contratos compatíveis	res://game/main.tscn;res://game/terrain.gd;res://game/underwater_visibility.gd
+tests/upgrades_017_test.gd	894a80c91204ef284a182e32532187fd44c60398	2145	teste legado	adaptar apenas contratos compatíveis	res://game/inventory_view.gd;res://game/rules.gd
+tests/utility_grid_test.gd	c9d907c9ea66dce842a79f41377efb53a1780fb1	8437	teste legado	adaptar apenas contratos compatíveis	res://game/hygiene.gd;res://game/main.tscn;res://game/power.gd;res://game/recycling.gd
+tests/vegetation_contact_test.gd	6765131aa5e531ed7c5cf26e0778d44e5e338af8	1809	teste legado	adaptar apenas contratos compatíveis	res://game/ground_cover.gdshader;res://game/vegetation_contact.gd
+tests/vegetation_visual_test.gd	4c3aa65a0ec2d64044159ab8b06b39504bb31d54	2589	teste legado	adaptar apenas contratos compatíveis	res://game/ground_cover.gd;res://game/main.tscn;res://game/vegetation_visuals.gd
+tests/vegetation_wind_test.gd	60199a99ddeab202c4776780fce3880efe48be73	2837	teste legado	adaptar apenas contratos compatíveis	res://game/graphics_quality.gd;res://game/ground_cover.gd;res://game/main.tscn;res://game/vegetation_wind.gd;res://game/weather.gd
+tests/vehicle_audio_050_test.gd	ad64079c9f87287b75be9c2a49390124644b48b0	1117	teste legado	adaptar apenas contratos compatíveis	res://game/vehicle_audio.gd
+tests/vehicle_authority_test.gd	91e1d8ab0b9f32629e9c1c0e4ba5cb9d74e31702	2254	teste legado	adaptar apenas contratos compatíveis	res://game/main.tscn
+tests/vehicle_contact_test.gd	c7e1e1897efb59ed5ece85f0c43dfa97d775c117	3559	teste legado	adaptar apenas contratos compatíveis	res://game/main.tscn;res://game/vehicle_contact.gd;res://game/wildlife_actor.gd
+tests/vehicle_ground_025_test.gd	16bc0e75f1cac80d6bb3535d321f48d5826d03b0	1941	teste legado	adaptar apenas contratos compatíveis	res://game/vehicle_ground.gd
+tests/vehicle_slope_test.gd	23cfaaad8c08d7b87ccf53b01a2bc867d5f1f088	3750	teste legado	adaptar apenas contratos compatíveis	res://game/main.tscn
+tests/vehicles_019_test.gd	e0518e8e54d9d320fbb41370b8a8951ee11db54d	1618	teste legado	adaptar apenas contratos compatíveis	res://game/furniture.gd;res://game/loot.gd;res://game/vehicle_survival.gd
+tests/vest_models_046_test.gd	cf181cebf1aad437f493ce0057a06e5cfff5f8d1	1253	teste legado	adaptar apenas contratos compatíveis	res://game/loot.gd;res://game/protection.gd;res://game/vest_model.gd
+tests/water_023_test.gd	c541e10043d07bdc441a8cc2addbb8a01c796df2	2103	teste legado	adaptar apenas contratos compatíveis	res://game/terrain.gd
+tests/water_appearance_test.gd	1ad429a6cfe065f1a147d4002d754a59f7629267	2941	teste legado	adaptar apenas contratos compatíveis	res://game/main.tscn;res://game/terrain.gd;res://game/water_appearance.gd;res://game/weather.gd
+tests/weapon_motion_030_test.gd	650800d4a92ddddbe33e4de248a115de75b77340	3275	teste legado	adaptar apenas contratos compatíveis	res://game/combat_fx.gd;res://game/rules.gd;res://game/weapon_motion.gd
+tests/weather_029_test.gd	374b6da15b5a7c0ecbd30c72f11873780f4c99a2	12776	teste legado	adaptar apenas contratos compatíveis	res://game/ambient_audio.gd;res://game/day_cycle.gd;res://game/footstep_surface.gd;res://game/graphics_quality.gd;res://game/ground_cover.gdshader;res://game/main.tscn;res://game/terrain.gdshader;res://game/weather.gd
+tests/wildlife_assets_test.gd	6654f361848e962cbbba8fde2b072b8f77f9b750	6595	teste legado	adaptar apenas contratos compatíveis	res://assets/wildlife/License.txt;res://game/main.tscn;res://game/wildlife_actor.gd;res://game/wildlife_audio.gd;res://game/wildlife_infected.gd;res://game/wildlife_population.gd;res://game/wildlife_state.gd
+tests/wildlife_breeding_test.gd	4cba95f4a298cd7857954883fe12954e656e11f6	2709	teste legado	adaptar apenas contratos compatíveis	res://game/wildlife_actor.gd;res://game/wildlife_breeding.gd;res://game/wildlife_state.gd
+tests/wildlife_dairy_test.gd	8d4269ce0fd0367d54f6310f2abc69310aa20dc0	2427	teste legado	adaptar apenas contratos compatíveis	res://game/carry_slots.gd;res://game/wildlife_actor.gd;res://game/wildlife_dairy.gd;res://game/wildlife_state.gd
+tests/wildlife_ecology_test.gd	69ee1029f6462ddfd59437abac1096bf383ab079	2587	teste legado	adaptar apenas contratos compatíveis	res://game/wildlife_actor.gd;res://game/wildlife_ecology.gd;res://game/wildlife_state.gd
+tests/wildlife_ground_test.gd	d905dc7d3e4192022a90e51a9478f41b7d2623f6	2902	teste legado	adaptar apenas contratos compatíveis	res://game/terrain.gd;res://game/wildlife_actor.gd;res://game/wildlife_ground.gd
+tests/wildlife_husbandry_test.gd	db1598d29a12356735dbf40ebcfe8dec918dcf14	2481	teste legado	adaptar apenas contratos compatíveis	res://game/build_layout.gd;res://game/carry_slots.gd;res://game/wildlife_husbandry.gd;res://game/wildlife_pen.gd;res://game/wildlife_state.gd
+tests/wildlife_needs_test.gd	00d3cdd6b517959c4bf1c6155295ab5040db6fe4	3786	teste legado	adaptar apenas contratos compatíveis	res://game/furniture.gd;res://game/wildlife_actor.gd;res://game/wildlife_breeding.gd;res://game/wildlife_dairy.gd;res://game/wildlife_needs.gd;res://game/wildlife_state.gd
+tests/wildlife_policy_test.gd	1b6cc8e7f01bef565756adca34dbe0d230e82b8a	1561	teste legado	adaptar apenas contratos compatíveis	res://game/wildlife_harvest.gd;res://game/wildlife_policy.gd
+tests/wildlife_zombie_test.gd	60e668424578240f75b9a6ba630bdefaa5851a3d	3746	teste legado	adaptar apenas contratos compatíveis	res://game/main.tscn;res://game/wildlife_actor.gd;res://game/wildlife_ecology.gd;res://game/wildlife_population.gd
+tests/world_013_test.gd	6b508bfdbbfa6f23b2e5cf6287e89cc1841e868b	906	teste legado	adaptar apenas contratos compatíveis	res://game/main.tscn
+tests/world_014_test.gd	e295880f8b2a5e07c95704efc8a0731b926a9885	1161	teste legado	adaptar apenas contratos compatíveis	res://game/combat_fx.gd;res://game/main.tscn
+tests/world_016_test.gd	b8ae189e8e2417d9ee42bada7fe037ce0437bb95	1841	teste legado	adaptar apenas contratos compatíveis	res://game/main.tscn;res://game/map_layout.gd;res://game/navigation.gd
+tests/world_017_test.gd	a6fe4251a574b6ced66ff35fa03ca56dda19ed04	1090	teste legado	adaptar apenas contratos compatíveis	res://game/actor.gd
+tests/world_018_test.gd	1152754652812317451f027b5d0ec021d9754357	1364	teste legado	adaptar apenas contratos compatíveis	res://game/main.tscn
+tests/world_020_test.gd	9ed180bfa77f1d76cabfcdf42dc29c6b84eab285	3028	teste legado	adaptar apenas contratos compatíveis	res://game/build_layout.gd;res://game/main.tscn
+tests/world_021_test.gd	bd666e4cd5179896110a77e2e6011a9caeca3e03	3149	teste legado	adaptar apenas contratos compatíveis	res://game/build_layout.gd;res://game/main.tscn
+tests/world_picker_test.gd	7b9c766d59f2e1f212521a2cab2b50e6922b70b9	8013	teste legado	adaptar apenas contratos compatíveis	res://game/main.tscn;res://game/save_store.gd
+tests/world_smoke_026_test.gd	3436be0c4bc0c487206f369bd72a34a3c2f08b6c	93223	teste legado	adaptar apenas contratos compatíveis	res://assets/survival/Axe.fbx;res://game/main.tscn
+tests/wounds_test.gd	1136771663349d238ac82cbaa439381271a6ad64	2107	teste legado	adaptar apenas contratos compatíveis	res://game/carry_slots.gd;res://game/medical.gd;res://game/wounds.gd
+tests/zombie_audio_049_test.gd	ea7071d882ef4dfcad6e082210e5f463bec795ea	1134	teste legado	adaptar apenas contratos compatíveis	res://game/zombie_audio.gd
+tests/zombie_perception_071_test.gd	30f58a33df2a858374af8cb680c498ca00a9e2e4	39586	teste legado	adaptar apenas contratos compatíveis	res://game/actor.gd;res://game/distraction.gd;res://game/main.tscn;res://game/navigation.gd;res://game/player_movement.gd;res://game/site_door.gd;res://game/site_interiors.gd;res://game/site_lighting.gd;res://game/site_wardrobe.gd;res://game/zombie_perception.gd;res://game/zombie_visibility.gd
+tests/zombie_types_015_test.gd	b8901a4e3e4863efc2204b277dd680b202ff629c	1457	teste legado	adaptar apenas contratos compatíveis	res://game/actor.gd;res://game/zombie_types.gd
+tools/generate_ambient_audio.py	7dcd484b88dc52bac68da448de5cce54487af0c5	2269	referencia	documentação, configuração ou ferramenta do legado	-
+tools/generate_construction_textures.py	29bffabd545d079a9588e6359cce304c25599529	1580	referencia	documentação, configuração ou ferramenta do legado	-
+tools/generate_structure_audio.py	2724eb2c7ae377920d616510846952e1546931f0	1704	referencia	documentação, configuração ou ferramenta do legado	-
+tools/generate_vehicle_audio.py	7354b3b89130e1aeb022f4146bb8b3b872c7320b	981	referencia	documentação, configuração ou ferramenta do legado	-
+tools/generate_zombie_audio.py	c9e62c0132683661ab31627288f02d8fd066d1ff	1112	referencia	documentação, configuração ou ferramenta do legado	-

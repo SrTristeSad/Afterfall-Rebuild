@@ -1,0 +1,68 @@
+name: Godot validation
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      GODOT_VERSION: 4.8-stable
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Godot
+        shell: bash
+        run: |
+          set -euo pipefail
+          file="Godot_v${GODOT_VERSION}_linux.x86_64"
+          curl --fail --location --retry 3 "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}/${file}.zip" -o "$RUNNER_TEMP/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          chmod +x "$RUNNER_TEMP/$file"
+          ln -s "$RUNNER_TEMP/$file" "$RUNNER_TEMP/godot"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Import assets and validate
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --version
+          godot --headless --editor --path . --import 2>&1 | tee "$RUNNER_TEMP/import.log"
+          if grep -Eq 'SCRIPT ERROR|Parse Error|Compile Error|Failed to load script|^ERROR:' "$RUNNER_TEMP/import.log"; then exit 1; fi
+          godot --headless --path . --quit-after 10 2>&1 | tee "$RUNNER_TEMP/boot.log"
+          if grep -Eq 'SCRIPT ERROR|Parse Error|Compile Error|^ERROR:' "$RUNNER_TEMP/boot.log"; then exit 1; fi
+      - name: Run isolated gameplay tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          export XDG_DATA_HOME="$RUNNER_TEMP/afterfall_tests"
+          mkdir -p "$XDG_DATA_HOME"
+          timeout 110 godot --headless --path . -s tests/run_tests.gd 2>&1 | tee "$RUNNER_TEMP/tests.log"
+          if grep -Eq 'SCRIPT ERROR|Parse Error|Compile Error|FAIL:|^ERROR:' "$RUNNER_TEMP/tests.log"; then exit 1; fi
+      - name: Export package
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          godot --headless --path . --export-pack "Windows Desktop" build/Afterfall-Rebuild.pck 2>&1 | tee "$RUNNER_TEMP/pack.log"
+          test -s build/Afterfall-Rebuild.pck
+          if grep -Eq '^ERROR:|SCRIPT ERROR' "$RUNNER_TEMP/pack.log"; then exit 1; fi
+      - name: Package artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: afterfall-game-pack
+          path: build/Afterfall-Rebuild.pck
+      - name: Logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: validation-logs
+          path: |
+            ${{ runner.temp }}/import.log
+            ${{ runner.temp }}/boot.log
+            ${{ runner.temp }}/tests.log
+            ${{ runner.temp }}/pack.log
