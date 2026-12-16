@@ -1,6 +1,6 @@
-# Estado atual — 0.2.0
+# Estado atual — 0.2.1
 
-**Última implementação:** inventário visual por espaços reais, pilhas independentes, arrastar/soltar e seleção por toque, equipamento de mão/mochila, barra rápida e migração de salvamentos. Mantidos todos os sistemas de mundo e armazenamento. O documento AGENTS.md contém o prompt autoral original integralmente. Esta é a primeira pré-alfa, não o Alfa 1.
+**Última implementação:** fabricação por receitas, manutenção, durabilidade individual, proteção e primeira ameaça animada, com combate e ferimentos conectados. Mantidos todos os sistemas de mundo e armazenamento. O documento AGENTS.md contém o prompt autoral original integralmente. Esta é a primeira pré-alfa, não o Alfa 1.
 
 ## Funcional
 - Menu, nova semente, continuar e mundos separados.
@@ -8,7 +8,7 @@
 - Movimento/corrida/pulo/natação superficial, animações do personagem e duas câmeras.
 - HUD contextual PT-BR, bússola, mochila, necessidades, consumo e descanso básico.
 - Recuperação finita de sucata; processamento com duração, molde sem perda em mochila cheia, fabricação de machado, coleta de madeira.
-- Salvamento JSON v4 com migração de v1/v2/v3, autosave, gravação segura, backup, restauração de objetos cortados/coletados e processo industrial.
+- Salvamento JSON v5 com migração de v1/v2/v3/v4, autosave, gravação segura, backup, restauração de objetos cortados/coletados e processo industrial.
 - Depósitos de distribuição, oficinas mecânicas, propriedades rurais, postos médicos e mercearias adicionados sobre terreno existente, com rampas e recursos contextuais.
 - Recipientes de 24 espaços (pilhas), transferência bilateral por quantidade, estoque vazio persistente, soltura de itens e recuperação em piso seco.
 - Curativos +18 vida e −1 nível de sangramento; kit médico +50 e encerra sangramento. Mapa de setores visitados, com detalhes do local.
@@ -16,16 +16,19 @@
 - Machado equipado na mão (auto-equipado ao fabricar, para manter o fluxo original). Mochila de expedição recuperável em propriedade rural, capacidade 20 e proteção contra retirada indevida.
 - Quatro atalhos configuráveis para ações de alimento, medicamento e ferramenta; disponibilidade e equipamento sincronizados.
 - Correção de acessórios embutidos no Sam: apenas o machado equipado permanece visível; mochila ancorada ao torso.
+- Bancada com três receitas, reparo e desmontagem; tecido finito em recipientes rurais e médicos.
+- Durabilidade individual de machado e colete preservada em transferências, drops e saves; quebra impede uso até reparar.
+- Colete improvisado equipável com redução real de dano; combate com punhos/machado, infectados animados com visão, memória e retorno. Infectados derrotados não reaparecem.
 - Testes reais de execução headless e workflow CI configurado.
 
 ## Parcial
 - Controles digitais de toque (não testados no aparelho).
-- Inventário por slots com compatibilidade de contagens; faltam durabilidade, equipamentos de proteção, reparos abrangentes e catálogo extenso. Modelo de mochila e ferramenta ainda precisam de avaliação visual.
-- Ferimentos com módulo selecionado, sem combate.
+- Inventário por slots com durabilidade em duas classes; faltam validade, catálogo extenso, reparos e proteção mais abrangentes. Modelos de equipamentos ainda precisam de avaliação visual.
+- Combate e ferimentos integrados em escopo inicial: IA sem navegação por malha, apenas infectados de um tipo em locais selecionados; falta áudio, outras ameaças, armas e variedade.
 - Estações fixas na oficina, somente ferro; sem colocação pelo jogador.
 
 ## Próxima tarefa
-**Próximo: 0.2.1 / transição para 0.3.** Ampliar receitas e materiais contextualizados, preparar ferramentas/equipamentos de proteção e sua durabilidade; ligar ameaça, combate e ferimentos à saúde e à recuperação. Avaliar qualidade visual, desempenho e entradas em hardware; continuar expandindo o mundo.
+**Próximo: 0.3.0.** Expandir sobrevivência, condições ambientais, clima e áudio; aprimorar percepção/obstáculos e variedade de ameaças, condições de recuperação e interface. Avaliar qualidade visual, desempenho e entradas em hardware; depois avançar para construção (0.4).
 
 A geração regional é a fundação: cidades extensas, fábricas, cavernas e agricultura ativa ainda não existem; a propriedade rural é um abrigo/estoque inicial, não uma fazenda funcional.
 

@@ -8,6 +8,7 @@ const Model = preload("res://components/model_fit.gd")
 const Catalog = preload("res://data/item_catalog.gd")
 const Storage = preload("res://systems/inventory/regional_storage.gd")
 const Sites = preload("res://systems/world/exploration_sites.gd")
+const Zombie=preload("res://actors/threats/zombie.gd")
 const Furniture = preload("res://systems/world/furniture_art.gd")
 
 var terrain := Terrain.new()
@@ -25,6 +26,7 @@ var house: Node3D
 var door: StaticBody3D
 var door_open: bool = false
 var tree_instances: Dictionary = {}
+var threat: CharacterBody3D
 
 func material(color: Color) -> StandardMaterial3D:
 	var key := color.to_html()
@@ -83,6 +85,7 @@ func setup(world_seed: int, region_coord: Vector2i, profile: RefCounted, state: 
 	make_forest()
 	make_shrubs()
 	make_boundary()
+	make_threat(state.get("threat",{}))
 
 func make_boundary() -> void:
 	if absi(coord.x) == Layout.RADIUS:
@@ -469,9 +472,12 @@ func register_storage(id: String,node: Node3D,title: String,initial: Dictionary)
 func state_snapshot() -> Dictionary:
 	var containers := storage.changes()
 	var container_slots := storage.slot_changes()
-	if collected.is_empty() and not door_open and containers.is_empty() and storage.drops.is_empty():
+	if collected.is_empty() and not door_open and containers.is_empty() and storage.drops.is_empty() and (not is_instance_valid(threat) or not threat.dirty):
 		return {}
-	return {"collected":collected.duplicate(),"door_open":door_open,"containers":containers,"container_slots":container_slots,"drops":storage.drops.duplicate(true)}
+	var snapshot:={"collected":collected.duplicate(),"door_open":door_open,"containers":containers,"container_slots":container_slots,"drops":storage.drops.duplicate(true)}
+	if is_instance_valid(threat) and threat.dirty:
+		snapshot.threat=threat.snapshot()
+	return snapshot
 
 func spawn_drop(id: String) -> void:
 	var data: Dictionary=storage.drops[id]
@@ -485,6 +491,7 @@ func spawn_drop(id: String) -> void:
 	var bounds: Vector3=art.get_meta("model_size") if art else Vector3.ONE*0.3
 	collider(root,Vector3(0,bounds.y/2,0),bounds+Vector3.ONE*0.28)
 	register_target(root,id,"%s ×%d" % [Catalog.label(data.item),int(data.qty)],"drop_pickup",{data.item:int(data.qty)})
+	root.set_meta("condition",int(data.get("condition",-1)))
 
 func remove_drop(id: String) -> void:
 	if not storage.drops.has(id) or not targets.has(id):
@@ -514,3 +521,37 @@ func mark_collected(id: String) -> void:
 func toggle_door() -> void:
 	door_open = not door_open
 	door.rotation.y = -PI / 2 if door_open else 0
+
+func make_threat(saved: Dictionary) -> void:
+	# Origin remains a safe learning area; first threat lies beyond it.
+	if coord not in [Vector2i(0,1),Vector2i(2,0),Vector2i(-2,0),Vector2i(0,-2)] or collected.has("zombie_0"):
+		return
+	var at:=Vector3.ZERO
+	var found:=false
+	for z in [72.0,84.0,96.0,-72.0,-84.0]:
+		var p:=ground_at(road_x(z),z)
+		if p.y>Terrain.WATER_Y+0.15 and not site_near(Vector2(p.x,p.z),8.0):
+			at=p+Vector3.UP*0.2
+			found=true
+			break
+	if not found:
+		return
+	threat=Zombie.new()
+	add_child(threat)
+	threat.position=at
+	threat.home=threat.global_position
+	if not saved.is_empty():
+		threat.dirty=true
+		threat.hp=int(saved.hp)
+		var p: Array=saved.position
+		threat.position=Vector3(p[0],p[1],p[2])
+	register_target(threat,"zombie_0","Infectado","threat")
+
+func remove_threat() -> void:
+	if not is_instance_valid(threat):
+		return
+	collected.append("zombie_0")
+	targets.erase("zombie_0")
+	threat.remove_meta("target_id")
+	threat.queue_free()
+	threat=null

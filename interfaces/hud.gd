@@ -1,4 +1,5 @@
 extends CanvasLayer
+signal workbench_requested(action: String,id: String,index: int)
 signal selected_consumption(id: String)
 signal treatment_requested(id: String)
 signal transfer_requested(id: String, quantity: int, deposit: bool)
@@ -182,6 +183,9 @@ func _ready() -> void:
 	body.add_child(back_button)
 	panel.hide()
 
+const Workbench=preload("res://systems/crafting/workbench.gd")
+const Wounds=preload("res://systems/survival/wounds.gd")
+
 func render(needs: RefCounted, elapsed: float, yaw: float, target_label: String, location: String = "") -> void:
 	bars.VIDA.value = needs.hp
 	bars.FOME.value = needs.food
@@ -190,6 +194,9 @@ func render(needs: RefCounted, elapsed: float, yaw: float, target_label: String,
 	var directions := ["N", "NE", "L", "SE", "S", "SO", "O", "NO"]
 	var index := posmod(roundi(-rad_to_deg(yaw) / 45.0), 8)
 	status.text = "%s   |   %s%s" % [directions[index], Clock.clock_text(elapsed), "\n"+location if not location.is_empty() else ""]
+	var wound:=Wounds.description(needs.wound_state)
+	if not wound.is_empty():
+		status.text+="\n"+wound
 	prompt.text = target_label
 	prompt.visible = selected_panel.is_empty()
 	reticle.visible = selected_panel.is_empty()
@@ -318,3 +325,28 @@ func close() -> void:
 	selected_panel = ""
 	panel.hide()
 	back_button.show()
+
+
+func open_workbench(inventory: RefCounted) -> void:
+	selected_panel="workbench"
+	heading.text="Bancada de recuperação"
+	clear_list()
+	for id in Workbench.RECIPES:
+		var button:=action_button("Fabricar %s — %s" % [Catalog.label(id),Workbench.describe(Workbench.RECIPES[id])],func() -> void: workbench_requested.emit("craft",id,-1))
+		button.disabled=not Workbench.craft(inventory,id,false)
+	var heading_service:=Label.new()
+	heading_service.text="Manutenção e reaproveitamento"
+	list.add_child(heading_service)
+	for i in range(inventory.capacity):
+		var item: Dictionary=inventory.slot(i)
+		var id: String=item.get("id","")
+		if not Workbench.REPAIRS.has(id):
+			continue
+		var line:=Label.new()
+		line.text="%s · espaço %d · condição %d/%d" % [Catalog.label(id),i+1,item.condition,Catalog.max_condition(id)]
+		list.add_child(line)
+		var repair:=action_button("Reparar +%d — %s" % [Workbench.REPAIR_AMOUNT,Workbench.describe(Workbench.REPAIRS[id])],func() -> void: workbench_requested.emit("repair",id,i))
+		repair.disabled=not Workbench.service(inventory,i,"repair",false)
+		var dismantle:=action_button("Desmontar → %s" % Workbench.describe(Workbench.DISMANTLE[id]),func() -> void: workbench_requested.emit("dismantle",id,i))
+		dismantle.disabled=not Workbench.service(inventory,i,"dismantle",false)
+	panel.show()

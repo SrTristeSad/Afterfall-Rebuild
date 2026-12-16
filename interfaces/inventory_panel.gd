@@ -118,6 +118,8 @@ func show_details() -> void:
 	var id: String=item.id
 	var definition:=Catalog.definition(id)
 	heading.text="%s ×%d  ·  %s  ·  %.2f kg/un" % [definition.name,item.qty,definition.category,float(definition.weight)]
+	if item.has("condition"):
+		heading.text+="  ·  Condição %d/%d" % [item.condition,Catalog.max_condition(id)]
 	heading.add_theme_font_size_override("font_size",18)
 	details.add_child(heading)
 	var description:=Label.new()
@@ -158,7 +160,7 @@ func show_details() -> void:
 		if Catalog.edible(id) or Catalog.medicine(id):
 			make_action(actions,"Usar",func() -> void: command.emit("use",context))
 	if selected_side=="bag" and equipment!=null and definition.has("equip"):
-		var equipped: bool=equipment.hand==id or equipment.backpack==id
+		var equipped: bool=equipment.hand==id or equipment.backpack==id or equipment.torso==id
 		make_action(actions,"Desequipar" if equipped else "Equipar",func() -> void: command.emit("unequip" if equipped else "equip",context))
 	if selected_side=="bag" and equipment!=null and Catalog.quickable(id):
 		var bind_row:=HBoxContainer.new()

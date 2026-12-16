@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1 — 16/12/2026
+- Bancada de fabricação por lista de receitas, reparo e desmontagem com movimentações atômicas.
+- Tecido finito recuperado em abrigos rurais e postos médicos; curativo e colete improvisado fabricáveis.
+- Durabilidade por objeto (machado e colete), desgaste por corte/combate, quebra sem descarte automático, condição preservada em slots, recipientes e drops.
+- Colete equipável no torso, redução de 25% do dano de contato antes da aplicação de sangramento.
+- Primeiros infectados regionais animados, alcance, visibilidade, perseguição com desistência, combate corpo a corpo e persistência de inimigos feridos/derrotados.
+- Save v5 com migração de v1–v4; layout e equipamento preservados.
+
 ## 0.2.0 — 16/12/2026
 - Inventário por espaços reais, pilhas divisíveis, fusão, troca interna, organização e transferência por destino entre mochila/recipientes.
 - Interface de grades e ícones do legado, arraste e seleção por toque, inspeção, ação e quantidade.

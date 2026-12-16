@@ -70,13 +70,18 @@ static func valid_slot_overrides(raw: Variant, counts: Dictionary) -> bool:
 			return false
 	return true
 
-func add_drop(id: String, qty: int, at: Vector3) -> String:
+func add_drop(id: String, qty: int, at: Vector3,condition: int=-1) -> String:
 	if not Catalog.has(id) or qty<=0 or qty>10000 or drops.size()>=MAX_DROPS:
+		return ""
+	var maximum:=Catalog.max_condition(id)
+	if maximum>0 and not Catalog.valid_condition(id,condition if condition>=0 else maximum):
 		return ""
 	for i in range(MAX_DROPS):
 		var key := DROP_PREFIX+str(i)
 		if not drops.has(key):
 			drops[key] = {"item":id,"qty":qty,"position":[at.x,at.y,at.z]}
+			if maximum>0:
+				drops[key].condition=condition if condition>=0 else maximum
 			return key
 	return ""
 
@@ -106,6 +111,10 @@ static func valid_drops(data: Variant, edge: float) -> bool:
 			return false
 		var qty: Variant=drop.get("qty")
 		if not (qty is int or qty is float) or not is_finite(float(qty)) or float(qty)!=floorf(float(qty)) or qty<=0 or qty>10000:
+			return false
+		if Catalog.max_condition(drop.item)>0 and not Catalog.valid_condition(drop.item,drop.get("condition",Catalog.max_condition(drop.item))):
+			return false
+		if Catalog.max_condition(drop.item)==0 and drop.has("condition"):
 			return false
 		var p: Variant=drop.get("position")
 		if not p is Array or p.size()!=3:

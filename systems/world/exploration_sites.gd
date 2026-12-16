@@ -120,7 +120,7 @@ static func build(region: Node3D, plan: Dictionary) -> void:
 			stash(region,site,"oficina_pecas",Vector3(-3.5,0.12,-1.7),{"scrap_iron":4,"wood":3})
 			region.pickup("oficina_parachoque","scrap_iron",4,Vector3(0,0.12,-2.8),0.85,site,"res://assets/car/debris-bumper.glb")
 		"rural":
-			stash(region,site,"rural_despensa",Vector3(-3.4,0.12,2.3),{"apple":4,"clean_water":4,"canned_food":2})
+			stash(region,site,"rural_despensa",Vector3(-3.4,0.12,2.3),{"apple":4,"clean_water":4,"canned_food":2,"cloth":4})
 			stash(region,site,"rural_lenha",Vector3(3.4,0.12,1.9),{"wood":8})
 			var bed: Node3D=region.add_prop(site,"res://assets/furniture/bedSingle.glb",Vector3(3.4,0.12,-1.5),0.68)
 			region.register_target(bed,"rural_cama","Cama da propriedade","rest")
@@ -131,7 +131,7 @@ static func build(region: Node3D, plan: Dictionary) -> void:
 			region.register_storage("clinica_medicamentos",desk,"Armário de medicamentos",{"bandage":3,"medkit":1})
 			var bed: Node3D=region.add_prop(site,"res://assets/furniture/bedSingle.glb",Vector3(3.2,0.12,1.5),0.68)
 			region.register_target(bed,"clinica_cama","Leito • descansar","rest")
-			stash(region,site,"clinica_suprimentos",Vector3(-3.4,0.12,-1.4),{"clean_water":3,"bandage":1})
+			stash(region,site,"clinica_suprimentos",Vector3(-3.4,0.12,-1.4),{"clean_water":3,"bandage":1,"cloth":6})
 		"store":
 			var fridge: Node3D=region.add_prop(site,"res://assets/furniture/kitchenFridge.glb",Vector3(-3.9,0.12,2.1),1.85)
 			region.register_storage("mercearia_geladeira",fridge,"Geladeira desligada",{"clean_water":5})

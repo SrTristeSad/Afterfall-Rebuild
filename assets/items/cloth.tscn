@@ -1,0 +1,83 @@
+[gd_scene load_steps=9 format=3]
+
+[sub_resource type="StandardMaterial3D" id="M0"]
+
+albedo_color = Color(0.45, 0.42, 0.3, 1)
+
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="B0"]
+
+material = SubResource("M0")
+
+size = Vector3(0.26, 0.05, 0.19)
+
+[sub_resource type="StandardMaterial3D" id="M1"]
+
+albedo_color = Color(0.64, 0.59, 0.44, 1)
+
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="B1"]
+
+material = SubResource("M1")
+
+size = Vector3(0.23, 0.025, 0.18)
+
+[sub_resource type="StandardMaterial3D" id="M2"]
+
+albedo_color = Color(0.54, 0.5, 0.39, 1)
+
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="B2"]
+
+material = SubResource("M2")
+
+size = Vector3(0.18, 0.026, 0.17)
+
+[sub_resource type="StandardMaterial3D" id="M3"]
+
+albedo_color = Color(0.34, 0.29, 0.23, 1)
+
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="B3"]
+
+material = SubResource("M3")
+
+size = Vector3(0.04, 0.013, 0.19)
+
+[node name="RecoveredCloth" type="Node3D"]
+
+[node name="Part0" type="MeshInstance3D" parent="."]
+
+position = Vector3(0, 0.035, 0)
+
+rotation = Vector3(0, 0.08, 0)
+
+mesh = SubResource("B0")
+
+[node name="Part1" type="MeshInstance3D" parent="."]
+
+position = Vector3(0.015, 0.071, 0.003)
+
+rotation = Vector3(0, -0.07, 0)
+
+mesh = SubResource("B1")
+
+[node name="Part2" type="MeshInstance3D" parent="."]
+
+position = Vector3(-0.03, 0.091, 0.005)
+
+rotation = Vector3(0, 0.13, 0)
+
+mesh = SubResource("B2")
+
+[node name="Part3" type="MeshInstance3D" parent="."]
+
+position = Vector3(0.075, 0.1, 0.005)
+
+rotation = Vector3(0, 0.08, 0)
+
+mesh = SubResource("B3")

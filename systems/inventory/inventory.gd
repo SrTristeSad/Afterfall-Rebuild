@@ -47,7 +47,12 @@ func slots_used(items: Variant = null) -> int:
 func amount(id: String) -> int:
 	return int(contents.get(id,0))
 
-static func put(trial: Array,id: String,qty: int) -> bool:
+static func put(trial: Array,id: String,qty: int,condition: int=-1) -> bool:
+	var maximum:=Catalog.max_condition(id)
+	if maximum>0 and condition<0:
+		condition=maximum
+	if maximum>0 and not Catalog.valid_condition(id,condition):
+		return false
 	var left:=qty
 	for i in range(trial.size()):
 		if trial[i] is Dictionary and trial[i].id==id:
@@ -60,6 +65,8 @@ static func put(trial: Array,id: String,qty: int) -> bool:
 		if trial[i]==null:
 			var add:=mini(left,Catalog.max_stack(id))
 			trial[i]={"id":id,"qty":add}
+			if maximum>0:
+				trial[i].condition=condition
 			left-=add
 			if left==0:
 				return true
@@ -96,7 +103,21 @@ func transfer_to(target: RefCounted,id: String,qty: int) -> bool:
 		return false
 	var source_trial:=slots_snapshot()
 	var target_trial: Array=target.slots_snapshot()
-	if not take(source_trial,id,qty) or not put(target_trial,id,qty):
+	var left:=qty
+	for i in range(source_trial.size()-1,-1,-1):
+		var item: Variant=source_trial[i]
+		if not item is Dictionary or item.id!=id:
+			continue
+		var n:=mini(left,int(item.qty))
+		if not put(target_trial,id,n,int(item.get("condition",-1))):
+			return false
+		item.qty-=n
+		if item.qty==0:
+			source_trial[i]=null
+		left-=n
+		if left==0:
+			break
+	if left!=0:
 		return false
 	_slots=source_trial
 	target._slots=target_trial
@@ -114,7 +135,7 @@ func transfer_slot(target: RefCounted,source: int,qty: int) -> bool:
 	if target==self or item.is_empty() or qty<=0 or qty>item.qty:
 		return false
 	var trial: Array=target.slots_snapshot()
-	if not put(trial,item.id,qty):
+	if not put(trial,item.id,qty,int(item.get("condition",-1))):
 		return false
 	if not take_slot(source,item.id,qty):
 		return false
@@ -139,7 +160,8 @@ func move_slot(target: RefCounted,source: int,destination: int,qty: int) -> bool
 	if merged>Catalog.max_stack(a.id):
 		return false
 	_slots[source]=null if qty==int(a.qty) else {"id":a.id,"qty":int(a.qty)-qty}
-	target._slots[destination]={"id":a.id,"qty":merged}
+	target._slots[destination]=a.duplicate()
+	target._slots[destination].qty=merged
 	return true
 
 func split(index: int,qty: int) -> bool:
@@ -152,16 +174,17 @@ func split(index: int,qty: int) -> bool:
 	return false
 
 func organize() -> void:
-	var counts:=contents
-	var keys:=counts.keys()
-	keys.sort_custom(func(a: String,b: String) -> bool:
-		var ca:=str(Catalog.definition(a).category)
-		var cb:=str(Catalog.definition(b).category)
-		return ca<cb if ca!=cb else a<b)
-	var ordered: Dictionary={}
-	for key in keys:
-		ordered[key]=counts[key]
-	restore(ordered)
+	var items:=slots_snapshot().filter(func(item: Variant) -> bool: return item is Dictionary)
+	items.sort_custom(func(a: Dictionary,b: Dictionary) -> bool:
+		var ca:=str(Catalog.definition(a.id).category)
+		var cb:=str(Catalog.definition(b.id).category)
+		return ca<cb if ca!=cb else a.id<b.id)
+	var trial: Array=[]
+	trial.resize(capacity)
+	for item in items:
+		if not put(trial,item.id,item.qty,int(item.get("condition",-1))):
+			return
+	_slots=trial
 
 func resize_capacity(value: int) -> bool:
 	if value<1 or value>MAX_CAPACITY or slots_used()>value:
@@ -201,6 +224,64 @@ func restore_slots(raw: Variant) -> bool:
 		var n: Variant=item.get("qty")
 		if not (n is int or n is float) or not is_finite(float(n)) or float(n)!=floorf(float(n)) or n<1 or n>Catalog.max_stack(item.id):
 			return false
-		trial.append({"id":item.id,"qty":int(n)})
+		var record:={"id":item.id,"qty":int(n)}
+		var maximum:=Catalog.max_condition(item.id)
+		if maximum>0:
+			var condition: Variant=item.get("condition",maximum)
+			if not Catalog.valid_condition(item.id,condition):
+				return false
+			record.condition=int(condition)
+		elif item.has("condition"):
+			return false
+		trial.append(record)
 	_slots=trial
+	return true
+
+
+func best_usable_slot(id: String) -> int:
+	var best:=-1
+	var condition:=0
+	for i in range(capacity):
+		var item:=slot(i)
+		if item.get("id","")==id and int(item.get("condition",0))>condition:
+			condition=int(item.condition)
+			best=i
+	return best
+
+func wear(index: int,amount: int) -> bool:
+	var item:=slot(index)
+	if not item.has("condition") or amount<=0:
+		return false
+	_slots[index].condition=maxi(0,int(item.condition)-amount)
+	return true
+
+func add_record(id: String,qty: int,condition: int=-1) -> bool:
+	if not Catalog.has(id) or qty<=0 or qty>10000:
+		return false
+	var trial:=slots_snapshot()
+	if not put(trial,id,qty,condition):
+		return false
+	_slots=trial
+	return true
+
+func service_slot(index: int,inputs: Dictionary,outputs: Dictionary,repair: int=0,commit: bool=true) -> bool:
+	var item:=slot(index)
+	if not item.has("condition") or repair<0:
+		return false
+	var maximum:=Catalog.max_condition(item.id)
+	if repair>0 and item.condition>=maximum:
+		return false
+	var trial:=slots_snapshot()
+	if repair==0:
+		trial[index]=null
+	for id in inputs:
+		if id==item.id or not Catalog.has(id) or inputs[id]<=0 or not take(trial,id,inputs[id]):
+			return false
+	for id in outputs:
+		if not Catalog.has(id) or outputs[id]<=0 or not put(trial,id,outputs[id]):
+			return false
+	if repair>0:
+		trial[index].condition=mini(maximum,int(item.condition)+repair)
+	if commit:
+		_slots=trial
 	return true

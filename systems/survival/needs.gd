@@ -66,3 +66,16 @@ func restore(data: Dictionary) -> bool:
 	if Wounds.valid(wounds):
 		wound_state = {"hp": ceili(hp), "alive": hp > 0.0, "wounds": wounds}
 	return true
+
+
+func receive_contact(damage: int,inventory: RefCounted,equipment: RefCounted) -> int:
+	if hp<=0 or damage<=0:
+		return 0
+	var actual: int=equipment.protect(inventory,damage)
+	wound_state.hp=ceili(hp)
+	wound_state.alive=true
+	Wounds.add_contact(wound_state,actual)
+	hp=maxf(0,hp-actual)
+	wound_state.hp=ceili(hp)
+	wound_state.alive=hp>0
+	return actual

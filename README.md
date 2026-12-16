@@ -1,4 +1,4 @@
-# Afterfall: Rebuild — 0.2.0
+# Afterfall: Rebuild — 0.2.1
 
 Sobrevivência sandbox pós-apocalíptica 3D, single-player e offline. Projeto autoral de SrTristeSad, construído em Godot 4/GDScript. **Marco pré-alfa**: mundo regional explorável e cadeia inicial de reaproveitamento, não o Alfa 1.
 
@@ -12,7 +12,8 @@ Sobrevivência sandbox pós-apocalíptica 3D, single-player e offline. Projeto a
 |---|---|
 | WASD + mouse | Andar e olhar |
 | Shift / espaço | Correr / pular |
-| F | Interagir com o objeto sob a mira |
+| F | Interagir com o objeto sob a mira (inclusive atacar infectado) |
+| Clique esquerdo / G | Atacar infectado sob a mira a curta distância |
 | Tab | Inventário visual: equipar, dividir, arrastar, consumir, tratar ou soltar |
 | 1–4 | Usar item associado na barra rápida |
 | M | Mapa dos setores visitados |
@@ -25,11 +26,13 @@ Sobrevivência sandbox pós-apocalíptica 3D, single-player e offline. Projeto a
 - Na estrada, recupere sucata de um carro abandonado. Ele não é dirigível nesta versão.
 - Na oficina coberta, use a fornalha: até quatro sucatas de ferro + uma madeira por lote de 8 s.
 - Use a recicladora para moldar barras (uma unidade líquida = uma barra).
-- Com duas barras e uma madeira, fabrique um machado na bancada. Mire nas árvores e interaja para conseguir madeira.
+- Com duas barras e uma madeira, fabrique um machado na bancada. Mire nas árvores e interaja para conseguir madeira, consumindo 8 pontos de condição por corte.
 - Caminhe pelas estradas conectadas para explorar casas isoladas, bosques e postos abandonados. O mapa finito possui 81 regiões e aproximadamente 4,82 km²; até nove regiões vizinhas permanecem carregadas.
 - Explore também depósitos, oficinas mecânicas, mercearias, postos médicos e propriedades rurais. Abra caixas, armários e estantes com F; transfira unidades ou pilhas entre o recipiente e a mochila.
 - Recupere a mochila de expedição em propriedades rurais. Equipe-a no inventário para expandir de 12 para 20 espaços. Selecione pilhas, arraste ao destino ou use Mover e toque no espaço de destino; quantidades específicas podem ser divididas ou transferidas.
 - Associe alimentos, medicamentos ou o machado aos quatro atalhos. O machado deve estar equipado na mão para cortar árvores.
+- Recupere tecido em propriedades rurais e postos médicos; use a bancada para fabricar curativos, colete e reparar ou desmontar equipamento. A condição acompanha o item ao trocar de slot, guardar ou soltar.
+- Ao seguir a estrada para a região (0,1), explore mais adiante: um infectado pode perseguir você quando avistado. Acerte de perto com machado ou punhos; equipe o colete para reduzir dano e use medicamentos para tratar ferimentos.
 - Use o mapa (M) para consultar setores já visitados; não revela automaticamente os vizinhos carregados.
 - Solte itens em piso seco a partir da mochila; mire e use F para recuperá-los.
 - Salve, feche e carregue o mundo: recursos recolhidos, árvores cortadas, porta, necessidades e produção persistem.

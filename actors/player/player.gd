@@ -19,6 +19,9 @@ var axe_visual: MeshInstance3D
 var pack_visual: Node3D
 var equipped_hand: String=""
 var equipped_pack: String=""
+var equipped_torso:String=""
+var torso_visual:Node3D
+var attack_animation_timer:float=0.0
 
 func _ready() -> void:
 	collision_layer = 4
@@ -61,10 +64,11 @@ func _ready() -> void:
 					animation.get_animation(key).loop_mode = Animation.LOOP_LINEAR
 			play_animation("Idle")
 
-func set_equipment(hand: String,pack: String) -> void:
+func set_equipment(hand: String,pack: String,torso: String="") -> void:
 	equipped_hand=hand
 	if is_instance_valid(axe_visual):
 		axe_visual.visible=hand=="axe"
+	set_torso(torso)
 	if equipped_pack==pack:
 		return
 	equipped_pack=pack
@@ -90,6 +94,38 @@ func set_equipment(hand: String,pack: String) -> void:
 				mount.transform=rest_world.affine_inverse()*desired
 				Model.attach(mount,"res://assets/survival/Backpack.fbx",Vector3.ZERO,0.5)
 				pack_visual=anchor
+
+func set_torso(torso: String) -> void:
+	if equipped_torso==torso:
+		return
+	equipped_torso=torso
+	if is_instance_valid(torso_visual):
+		torso_visual.queue_free()
+	torso_visual=null
+	if torso=="" or model==null:
+		return
+	var skeletons:=model.find_children("*","Skeleton3D",true,false)
+	if skeletons.is_empty():
+		return
+	var skeleton:Skeleton3D=skeletons[0]
+	var bone:=skeleton.find_bone("Torso")
+	if bone<0:
+		return
+	var anchor:=BoneAttachment3D.new()
+	anchor.bone_name="Torso"
+	skeleton.add_child(anchor)
+	var desired:=Transform3D(model.global_transform.basis.rotated(Vector3.UP,PI),model.to_global(Vector3(0,0.82,0.19)))
+	var rest_world:Transform3D=skeleton.global_transform*skeleton.get_bone_global_rest(bone)
+	anchor.transform=skeleton.get_bone_global_pose(bone)
+	var mount:=Node3D.new()
+	anchor.add_child(mount)
+	mount.transform=rest_world.affine_inverse()*desired
+	Model.attach(mount,"res://assets/items/vest.tscn",Vector3.ZERO,0.48)
+	torso_visual=anchor
+
+func animate_attack(axe: bool) -> void:
+	attack_animation_timer=0.55
+	play_animation("Slash" if axe else "Punch")
 
 func look(relative: Vector2) -> void:
 	rotate_y(-relative.x * 0.0027)
@@ -137,6 +173,9 @@ func _physics_process(dt: float) -> void:
 	else:
 		velocity.y = -0.2
 	move_and_slide()
+	attack_animation_timer=maxf(0,attack_animation_timer-dt)
+	if attack_animation_timer>0:
+		return
 	if swimming:
 		play_animation("Walk" if direction.length() > 0.1 else "Idle")
 	elif not is_on_floor():

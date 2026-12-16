@@ -11,6 +11,7 @@ const Save = preload("res://core/persistence/save_store.gd")
 const HUD = preload("res://interfaces/hud.gd")
 const Touch = preload("res://interfaces/touch_controls.gd")
 const Storage = preload("res://systems/inventory/regional_storage.gd")
+const Workbench=preload("res://systems/crafting/workbench.gd")
 const Catalog = preload("res://data/item_catalog.gd")
 
 var region: Node3D
@@ -29,6 +30,7 @@ var current_target: Node3D
 var storage_owner: Node3D
 var storage_id: String = ""
 var closed: bool = false
+var attack_cooldown:float=0.0
 
 func setup(world_seed: int, snapshot: Dictionary) -> void:
 	seed_value = world_seed
@@ -61,6 +63,7 @@ func setup(world_seed: int, snapshot: Dictionary) -> void:
 	hud.treatment_requested.connect(treat)
 	hud.transfer_requested.connect(transfer_storage)
 	hud.inventory_command.connect(inventory_command)
+	hud.workbench_requested.connect(workbench_command)
 	hud.quick_requested.connect(use_quick)
 	hud.drop_requested.connect(drop_item)
 	hud.map_requested.connect(toggle_map)
@@ -93,6 +96,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		toggle_map()
 	elif player.active and event.is_action_pressed("interact"):
 		interact()
+	elif player.active and event.is_action_pressed("attack"):
+		attack_target()
 	elif player.active and event.is_action_pressed("camera"):
 		player.toggle_camera()
 	elif player.active:
@@ -109,6 +114,13 @@ func _physics_process(dt: float) -> void:
 		region=stream.active_region()
 		elapsed += dt
 		needs.advance(dt,player.is_exerting)
+		attack_cooldown=maxf(0,attack_cooldown-dt)
+		if is_instance_valid(region.threat):
+			var damage: int=region.threat.step(dt,player)
+			if damage>0:
+				var actual:=needs.receive_contact(damage,inventory,equipment)
+				sync_equipment()
+				hud.notice("Infectado atingiu você: −%d vida" % actual)
 		foundry.step(dt)
 		light_timer += dt
 		autosave += dt
@@ -139,8 +151,10 @@ func target_label() -> String:
 	match str(current_target.get_meta("action")):
 		"furnace":
 			title += " • %s" % ("%0.1fs restantes" % foundry.remaining if foundry.charge > 0 else "%d fundido | 1 madeira por lote" % foundry.liquid)
+		"threat":
+			title += " • atacar (F / clique)"
 		"bench":
-			title += " • 2 barras + 1 madeira → machado"
+			title += " • fabricar, reparar, desmontar"
 		"recycler":
 			title += " • %d ferro fundido | 1 barra por molde" % foundry.liquid
 	return "F  ·  " + title
@@ -154,14 +168,19 @@ func interact() -> void:
 	if owner == null:
 		return
 	match action:
+		"threat":
+			attack_target()
 		"pickup", "salvage", "harvest_tree", "drop_pickup":
 			if owner.collected.has(id):
 				return
-			if action == "harvest_tree" and (inventory.amount("axe")<=0 or equipment.hand!="axe"):
+			if action == "harvest_tree" and (inventory.best_usable_slot("axe")<0 or equipment.hand!="axe"):
 				hud.notice("Equipe um machado na mão para cortar árvores.")
 				return
 			var delta: Dictionary = current_target.get_meta("payload")
-			if inventory.change(delta):
+			var added: bool=inventory.add_record(str(delta.keys()[0]),int(delta.values()[0]),int(current_target.get_meta("condition",-1))) if action=="drop_pickup" else inventory.change(delta)
+			if added:
+				if action=="harvest_tree":
+					inventory.wear(inventory.best_usable_slot("axe"),8)
 				var parts: Array[String] = []
 				for key in delta:
 					parts.append("%s ×%d" % [Catalog.label(key), delta[key]])
@@ -186,15 +205,26 @@ func interact() -> void:
 			hud.notice("Barra de ferro moldada." if foundry.mold(inventory) else "Sem ferro fundido ou espaço na mochila.")
 			sync_equipment()
 		"bench":
-			if inventory.change({"iron_bar":-2,"wood":-1,"axe":1}):
-				if equipment.hand.is_empty():
-					equipment.equip(inventory,"axe")
-				if equipment.quick[0].is_empty():
-					equipment.bind(inventory,"axe",0)
-				sync_equipment()
-				hud.notice("Machado fabricado. Equipe-o para cortar árvores.")
-			else:
-				hud.notice("Necessário: duas barras de ferro, uma madeira e espaço na mochila.")
+			hud.open_workbench(inventory)
+			set_active(false)
+
+func workbench_command(action: String,id: String,index: int) -> void:
+	if hud.selected_panel!="workbench" or needs.hp<=0:
+		return
+	var ok:=false
+	if action=="craft":
+		ok=Workbench.craft(inventory,id)
+		if ok and id=="axe":
+			if equipment.hand.is_empty():
+				equipment.equip(inventory,id)
+			if equipment.quick[0].is_empty():
+				equipment.bind(inventory,id,0)
+	elif inventory.slot(index).get("id","")==id:
+		ok=Workbench.service(inventory,index,action)
+	if ok:
+		sync_equipment()
+		hud.open_workbench(inventory)
+	hud.notice("Concluído: "+Catalog.label(id) if ok else "Materiais insuficientes, item inválido ou falta de espaço.")
 
 func open_storage(owner: Node3D,id: String) -> void:
 	if not owner.storage.inventories.has(id):
@@ -258,7 +288,20 @@ func drop_item(id: String,qty: int,slot_index: int=-1) -> bool:
 			return false
 	# Reserve a persistent record before changing inventory. Roll back the
 	# reservation if the second side unexpectedly fails.
-	var key: String=owner.storage.add_drop(id,qty,at)
+	var condition:=-1
+	if Catalog.max_condition(id)>0:
+		if qty!=1:
+			return false
+		if slot_index<0:
+			for i in range(inventory.capacity):
+				if inventory.slot(i).get("id","")==id:
+					slot_index=i
+					break
+		var item:=inventory.slot(slot_index)
+		if item.get("id","")!=id:
+			return false
+		condition=int(item.condition)
+	var key: String=owner.storage.add_drop(id,qty,at,condition)
 	if key.is_empty():
 		hud.notice("Limite de objetos soltos nesta região. Use um recipiente.")
 		return false
@@ -274,7 +317,7 @@ func drop_item(id: String,qty: int,slot_index: int=-1) -> bool:
 func sync_equipment() -> void:
 	equipment.sync(inventory)
 	if is_instance_valid(player):
-		player.set_equipment(equipment.hand,equipment.backpack)
+		player.set_equipment(equipment.hand,equipment.backpack,equipment.torso)
 	if is_instance_valid(hud):
 		hud.render_quick(inventory,equipment)
 
@@ -446,3 +489,31 @@ func return_to_menu() -> void:
 		menu_requested.emit()
 	else:
 		hud.notice("Falha ao salvar. A partida continua aberta.")
+
+func attack_target() -> bool:
+	if not player.active or attack_cooldown>0 or needs.hp<=0:
+		return false
+	var target:Node3D=player.target()
+	if not is_instance_valid(target) or target.get_meta("action","")!="threat":
+		return false
+	if player.global_position.distance_to(target.global_position)>2.3:
+		hud.notice("Aproxime-se para atacar.")
+		return false
+	var owner:Node3D=stream.region_for_target(target)
+	if owner==null or owner.threat!=target:
+		return false
+	var damage:=8
+	var index:=inventory.best_usable_slot("axe")
+	if equipment.hand=="axe" and index>=0:
+		damage=24
+		inventory.wear(index,4)
+	player.animate_attack(damage==24)
+	attack_cooldown=0.75
+	if target.take_hit(damage):
+		owner.remove_threat()
+		current_target=null
+		hud.notice("Infectado neutralizado.")
+	else:
+		hud.notice("Golpe acertou o infectado.")
+	sync_equipment()
+	return true

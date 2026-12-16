@@ -10,6 +10,7 @@ const Sites = preload("res://systems/world/exploration_sites.gd")
 const RegionalStorage = preload("res://systems/inventory/regional_storage.gd")
 const Catalog = preload("res://data/item_catalog.gd")
 const Save = preload("res://core/persistence/save_store.gd")
+const Workbench=preload("res://systems/crafting/workbench.gd")
 const Wounds = preload("res://systems/survival/wounds.gd")
 var failures := 0
 var checks := 0
@@ -65,6 +66,38 @@ func run() -> void:
 	verify(dest.change({"clean_water":-6}),"empty destination")
 	verify(inv.transfer_to(dest,"apple",2),"transfer accepts valid quantity")
 	verify(inv.amount("apple")==6 and dest.amount("apple")==2,"transfer conservation")
+	# Durable objects preserve their exact condition throughout every inventory route.
+	var tools_inv:=Inventory.new()
+	verify(tools_inv.change({"iron_bar":5,"wood":5,"cloth":8}),"workbench supplies")
+	verify(Workbench.craft(tools_inv,"axe") and Workbench.craft(tools_inv,"vest") and Workbench.craft(tools_inv,"bandage"),"three data driven recipes")
+	verify(tools_inv.amount("iron_bar")==1 and tools_inv.amount("cloth")==2 and tools_inv.amount("wood")==4,"recipe costs are conserved")
+	var axe_index:=tools_inv.best_usable_slot("axe")
+	verify(tools_inv.wear(axe_index,100) and tools_inv.best_usable_slot("axe")<0,"broken tool unavailable")
+	var durable_gear:=Gear.new()
+	verify(not durable_gear.equip(tools_inv,"axe") and durable_gear.equip(tools_inv,"vest"),"broken cannot equip but vest can")
+	verify(Workbench.service(tools_inv,axe_index,"repair") and tools_inv.slot(axe_index).condition==40,"repair uses materials and restores condition")
+	var box_inv:=Inventory.new()
+	verify(tools_inv.transfer_to(box_inv,"axe",1) and box_inv.slot(0).condition==40,"aggregate transfer preserves condition")
+	verify(box_inv.move_slot(box_inv,0,3,1) and box_inv.slot(3).condition==40,"moving durable preserves condition")
+	box_inv.organize()
+	verify(box_inv.slot(0).condition==40 and box_inv.transfer_slot(tools_inv,0,1),"organizing and transferring worn tool")
+	axe_index=tools_inv.best_usable_slot("axe")
+	verify(tools_inv.slot(axe_index).condition==40 and not Workbench.service(tools_inv,axe_index,"repair"),"insufficient repair is atomic")
+	var damaged:=tools_inv.slots_snapshot()
+	damaged[axe_index].condition=101
+	verify(not tools_inv.restore_slots(damaged) and tools_inv.slot(axe_index).condition==40,"invalid condition rejected")
+	verify(Workbench.service(tools_inv,axe_index,"dismantle") and tools_inv.amount("axe")==0 and tools_inv.amount("scrap_iron")==1,"dismantling yields bounded scrap")
+	var contact:=Needs.new()
+	verify(contact.receive_contact(9,tools_inv,durable_gear)==7 and Wounds.severity(contact.wound_state)==0 and contact.hp==93,"vest reduces contact before bleeding")
+	var vest_index:=tools_inv.best_usable_slot("vest")
+	verify(tools_inv.slot(vest_index).condition==98,"protection wears")
+	tools_inv.wear(vest_index,98)
+	durable_gear.sync(tools_inv)
+	verify(durable_gear.torso=="" and contact.receive_contact(9,tools_inv,durable_gear)==9 and Wounds.severity(contact.wound_state)==1,"broken vest no longer protects")
+	verify(contact.treat(tools_inv,"bandage") and Wounds.severity(contact.wound_state)==0,"crafted bandage treats wound")
+	var drop_storage:=RegionalStorage.new()
+	var durable_drop_key:=drop_storage.add_drop("vest",1,Vector3.ZERO,0)
+	verify(not durable_drop_key.is_empty() and drop_storage.drops[durable_drop_key].condition==0 and RegionalStorage.valid_drops(drop_storage.drops,Layout.HALF),"broken drop record preserves condition")
 	# Independent, physical stack slots; aggregate APIs remain atomic.
 	var slot_inv:=Inventory.new()
 	slot_inv.capacity=4
@@ -280,6 +313,9 @@ func run() -> void:
 	await aim(world,"bench",bench.global_position+Vector3(0,0.12,1.9))
 	verify(world.current_target==bench,"bench reachable")
 	world.interact()
+	verify(world.hud.selected_panel=="workbench","workbench opens recipe panel")
+	world.hud.workbench_requested.emit("craft","axe",-1)
+	world.toggle_pause()
 	verify(world.inventory.amount("axe")==1 and world.inventory.amount("iron_bar")==0,"fabrication consumes bars and produces axe")
 	await aim(world,first_tree_id,world.region.ground_at(tree_pos.x,tree_pos.z+2)+Vector3.UP*0.15)
 	world.interact()
@@ -378,7 +414,7 @@ func run() -> void:
 	verify(world.region.coord==Vector2i(1,0) and world.region.door_open and not world.region.targets.has("casa_maca"),"door and loot restored after regional unload")
 	verify(world.save_world(false),"save from outside origin")
 	var regional := Save.read(world.seed_value)
-	verify(regional.format==4 and regional.regions.has("0,0") and regional.regions.has("1,0"),"regional format retains both changes")
+	verify(regional.format==5 and regional.regions.has("0,0") and regional.regions.has("1,0"),"regional format retains both changes")
 	verify(regional.position[0]>122.0,"global coordinates saved")
 	var invalid := regional.duplicate(true)
 	invalid.regions["5,0"]={"collected":[],"door_open":false}
@@ -394,7 +430,7 @@ func run() -> void:
 	legacy_file.store_string(JSON.stringify(legacy))
 	legacy_file.close()
 	var upgraded := Save.read_file(Save.path_for(world.seed_value)+".legacy",world.seed_value)
-	verify(upgraded.format==4 and upgraded.regions["0,0"].collected.has(first_tree_id) and upgraded.regions["0,0"].door_open,"v1 file migrates without losing collected tree or door")
+	verify(upgraded.format==5 and upgraded.regions["0,0"].collected.has(first_tree_id) and upgraded.regions["0,0"].door_open,"v1 file migrates without losing collected tree or door")
 	main.leave_world()
 	await settle()
 	main.enter_world(638412,regional)
@@ -546,7 +582,7 @@ func run() -> void:
 		version2.regions[key].erase("drops")
 	verify(Save.validate(version2,world.seed_value),"v2 save accepted")
 	var migrated:=Save.upgrade(version2)
-	verify(migrated.format==4 and migrated.regions["1,0"].collected.has("casa_maca") and migrated.regions["1,0"].containers.is_empty(),"v2 migration preserves visited regional state")
+	verify(migrated.format==5 and migrated.regions["1,0"].collected.has("casa_maca") and migrated.regions["1,0"].containers.is_empty(),"v2 migration preserves visited regional state")
 	# Backpack pickup at rural site via real ray, equipment and quickbar UI.
 	world.player.position=world.stream.ground_at(0,-Layout.SIZE+16)+Vector3.UP*0.15
 	world.player.velocity=Vector3.ZERO
@@ -627,7 +663,51 @@ func run() -> void:
 	v3.erase("inventory_slots")
 	verify(Save.validate(v3,world.seed_value),"v3 counts-only save still valid")
 	var v4:=Save.upgrade(v3)
-	verify(v4.format==4 and v4.inventory_slots.size()==12 and v4.equipment.hand=="axe","v3 migration preserves axe and capacity")
+	verify(v4.format==5 and v4.inventory_slots.size()==12 and v4.equipment.hand=="axe","v3 migration preserves axe and capacity")
+	var legacy4:=gear_save.duplicate(true)
+	legacy4.format=4
+	legacy4.equipment.erase("torso")
+	for item in legacy4.inventory_slots:
+		if item is Dictionary:
+			item.erase("condition")
+	verify(Save.validate(legacy4,world.seed_value),"format 4 slots load")
+	var legacy5:=Save.upgrade(legacy4)
+	verify(legacy5.inventory_slots[dest_index].id=="wood" and legacy5.equipment.backpack=="backpack","format 4 migration preserves exact layout and gear")
+	verify(legacy5.inventory_slots[world.inventory.best_usable_slot("axe")].condition==100,"legacy tool gets full condition")
+	var threat_region_coord:=Vector2i(0,1)
+	world.stream.set_focus(Vector3(0,0,244))
+	var threat_region:Node3D=world.stream.regions[threat_region_coord]
+	verify(is_instance_valid(threat_region.threat),"first threat instantiated away from origin")
+	if is_instance_valid(threat_region.threat):
+		var zombie:CharacterBody3D=threat_region.threat
+		verify(zombie.animation!=null and zombie.animation.get_animation_list().size()>=5,"animated zombie asset imported")
+		var zpos:=zombie.global_position
+		world.region=threat_region
+		world.player.position=zpos+Vector3(0,0.05,10)
+		await settle(3)
+		verify(zombie.mode=="chase" and zombie.memory>0,"line of sight begins chase")
+		world.player.position=zpos+Vector3(0,0.05,35)
+		zombie.memory=0.01
+		await settle(3)
+		verify(zombie.memory<=0 and zombie.mode!="chase","distant target forgotten")
+		world.player.position=zombie.global_position+Vector3(0,0.05,1.2)
+		world.needs.hp=100
+		world.needs.wound_state={}
+		zombie.cooldown=0
+		await settle(4)
+		verify(world.needs.hp<100 and Wounds.severity(world.needs.wound_state)>0,"actual contact damages and bleeds")
+		world.player.position=zombie.global_position+Vector3(0,0.05,2.0)
+		await aim(world,"zombie_0",world.player.position)
+		world.attack_cooldown=0
+		var old_hp:int=zombie.hp
+		verify(world.attack_target() and zombie.hp<old_hp,"player attack uses aim and hits")
+		var threat_save:Dictionary=world.snapshot()
+		verify(Save.validate(threat_save,world.seed_value) and threat_save.regions["0,1"].threat.hp==zombie.hp,"injured enemy state serializes")
+		zombie.hp=1
+		world.attack_cooldown=0
+		await aim(world,"zombie_0",zombie.global_position+Vector3(0,0.05,1.5))
+		verify(world.attack_target() and threat_region.collected.has("zombie_0"),"defeated threat is finite")
+		verify(not threat_region.state_snapshot().has("threat"),"dead threat is not saved as active")
 	main.queue_free()
 	await settle()
 	var test_dir := DirAccess.open(Save.directory)

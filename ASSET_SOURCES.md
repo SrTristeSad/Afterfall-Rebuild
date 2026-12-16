@@ -26,3 +26,5 @@ Arte incorporada por reaproveitamento seletivo do Dead Harvest (revisão fixada 
 | [Cataclysm-DDA](https://github.com/CleverRaven/Cataclysm-DDA) | CC BY-SA 3.0 principal; exceções próprias | Referência conceitual sistêmica, sem importar código ou conteúdo. |
 
 Existência e licenças acima verificadas em páginas públicas/documentos do projeto. Nenhum desses addons foi ainda incorporado: antes de importar, fixar revisão, auditar arquivos e recursos separadamente, executar teste de compatibilidade. Deste modo evitamos dependências nativas prematuras e conteúdo sem licença individual confirmada.
+
+- 0.2.1: modelo animado Zombie_Basic e atlas, derivados do mesmo acervo CC0 (Quaternius Zombie/Ultimate Platformer Pack); GLB compactado com cinco animações utilizadas, malhas e esqueleto preservados. Tecido/colete em geometria low-poly e respectivos ícones criados para Afterfall; composição provisória sujeita a validação visual.

@@ -1,10 +1,18 @@
-# Receitas atuais
+# Receitas atuais — 0.2.1
 
 | Estação | Entrada | Tempo | Saída |
 |---|---|---|---|
 | Fornalha | 1–4 sucata de ferro, 1 madeira | 8 segundos | 1–4 ferro fundido |
 | Recicladora | 1 ferro fundido | Imediato | 1 barra de ferro |
 | Bancada | 2 barras, 1 madeira | Imediato | 1 machado |
-| Árvore | Exige machado na mochila | Interação | 4 madeiras, árvore removida |
+| Bancada | 2 tecidos recuperados | Imediato | 1 curativo |
+| Bancada | 4 tecidos, 2 barras | Imediato | 1 colete improvisado |
+| Reparo | Machado + 1 barra, 1 madeira | Imediato | Até +40 condição |
+| Reparo | Colete + 2 tecidos, 1 barra | Imediato | Até +40 condição |
+| Desmontagem | 1 machado | Imediato | 1 sucata de ferro |
+| Desmontagem | 1 colete | Imediato | 1 sucata de ferro, 1 tecido |
+| Árvore | Machado equipado e utilizável | Interação | 4 madeiras, árvore removida; −8 condição |
 
-Não gerar metal de terra, árvores ou eventos repetidos. Nem fundição nem molde duplicam materiais; estoque cheio rejeita sem perda. Aço, cobre, alumínio, vidro e plástico continuam no planejamento oficial.
+As receitas/serviços da bancada são definidos em `systems/crafting/workbench.gd`. Tecido finito em despensas e postos médicos; estoques alterados no save não são reabastecidos. Equipamento quebrado pode ser reparado; desmontagem é irreversível e recupera menos material do que a fabricação. Parâmetros iniciais de balanceamento, não definitivos.
+
+Não gerar metal de terra, árvores ou eventos repetidos. Estoque cheio rejeita sem perda. Aço, cobre, alumínio, vidro e plástico continuam no planejamento oficial.

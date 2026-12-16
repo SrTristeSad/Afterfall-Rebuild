@@ -9,10 +9,12 @@ Gerado por `godot --headless --path . -s tools/export_catalog.gd`. Fonte: `data/
 | clean_water | Água potável | Bebidas | 6 | 0.60 kg | Beber para recuperar hidratação. |
 | scrap_iron | Sucata de ferro | Sucata | 12 | 0.70 kg | Fundir na fornalha universal para obter ferro líquido. |
 | wood | Madeira | Recursos florestais | 10 | 1.00 kg | Combustível da fornalha inicial. |
-| iron_bar | Barra de ferro | Metais recuperados | 12 | 0.70 kg | Fabricar o machado na bancada. |
+| iron_bar | Barra de ferro | Metais recuperados | 12 | 0.70 kg | Fabricar e reparar ferramentas e proteção na bancada. |
 | bandage | Curativo | Medicamentos | 8 | 0.08 kg | Tratamento: recupera 18 de vida e reduz um grau de sangramento. |
 | medkit | Kit médico | Medicamentos | 3 | 0.80 kg | Tratamento: recupera 50 de vida e encerra sangramento. |
 | backpack | Mochila de expedição | Equipamentos | 1 | 1.20 kg | Equipar para aumentar a capacidade de 12 para 20 espaços. |
-| axe | Machado recuperado | Ferramentas | 1 | 1.40 kg | Equipar na mão para cortar árvores e recuperar madeira. |
+| axe | Machado recuperado | Ferramentas | 1 | 1.40 kg | Cortar árvores e recuperar madeira. Desgasta com o uso e pode ser reparado. |
+| cloth | Tecido recuperado | Materiais recuperados | 12 | 0.15 kg | Fabricar curativos, proteção e realizar reparos. |
+| vest | Colete improvisado | Equipamentos | 1 | 2.50 kg | Reduz dano de contato e desgaste progressivo até precisar de reparo. |
 
-Pesos informativos. Capacidade: 12 espaços padrão, 20 com mochila de expedição equipada, 24 por recipiente. Pilhas reais, organização, transferência, equipamentos referenciados e atalhos. Durabilidade, qualidade, validade e categorias adicionais serão integradas progressivamente.
+Pesos informativos. Capacidade: 12 espaços padrão, 20 com mochila de expedição equipada, 24 por recipiente. Pilhas reais, organização, transferência, equipamentos referenciados e atalhos. Machado e colete possuem condição individual (0–100); qualidade, validade e categorias adicionais serão integradas progressivamente.

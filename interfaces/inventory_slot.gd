@@ -22,6 +22,11 @@ func configure(which: String,index: int,data: Dictionary,token: int,selected: bo
 		icon=Catalog.icon(item.id)
 		text=str(item.qty)
 		tooltip_text="%s ×%d" % [Catalog.label(item.id),item.qty]
+		if item.has("condition"):
+			text="%d%%" % roundi(100.0*float(item.condition)/Catalog.max_condition(item.id))
+			tooltip_text+=" · Condição %d/%d" % [item.condition,Catalog.max_condition(item.id)]
+			if item.condition==0:
+				modulate=Color("#b5a093")
 	else:
 		text="·"
 		tooltip_text="Espaço vazio"
