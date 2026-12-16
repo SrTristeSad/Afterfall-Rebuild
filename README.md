@@ -1,4 +1,4 @@
-# Afterfall: Rebuild — 0.1.0
+# Afterfall: Rebuild — 0.1.1
 
 Sobrevivência sandbox pós-apocalíptica 3D, single-player e offline. Projeto autoral de SrTristeSad, construído em Godot 4/GDScript. **Marco pré-alfa**: mundo regional explorável e cadeia inicial de reaproveitamento, não o Alfa 1.
 
@@ -13,7 +13,8 @@ Sobrevivência sandbox pós-apocalíptica 3D, single-player e offline. Projeto a
 | WASD + mouse | Andar e olhar |
 | Shift / espaço | Correr / pular |
 | F | Interagir com o objeto sob a mira |
-| Tab | Abrir a mochila e consumir comida/água |
+| Tab | Abrir mochila, consumir, tratar ou soltar itens |
+| M | Mapa dos setores visitados |
 | V | Alternar primeira/terceira pessoa |
 | Esc | Pausar, salvar e retornar ao menu |
 
@@ -25,6 +26,9 @@ Sobrevivência sandbox pós-apocalíptica 3D, single-player e offline. Projeto a
 - Use a recicladora para moldar barras (uma unidade líquida = uma barra).
 - Com duas barras e uma madeira, fabrique um machado na bancada. Mire nas árvores e interaja para conseguir madeira.
 - Caminhe pelas estradas conectadas para explorar casas isoladas, bosques e postos abandonados. O mapa finito possui 81 regiões e aproximadamente 4,82 km²; até nove regiões vizinhas permanecem carregadas.
+- Explore também depósitos, oficinas mecânicas, mercearias, postos médicos e propriedades rurais. Abra caixas, armários e estantes com F; transfira unidades ou pilhas entre o recipiente e a mochila.
+- Use o mapa (M) para consultar setores já visitados; não revela automaticamente os vizinhos carregados.
+- Solte itens em piso seco a partir da mochila; mire e use F para recuperá-los.
 - Salve, feche e carregue o mundo: recursos recolhidos, árvores cortadas, porta, necessidades e produção persistem.
 
 Nenhuma jazida, mineração, multiplayer, dependência de servidor ou compra. As estações iniciais estão disponíveis na oficina; construção e automação avançadas ainda virão.

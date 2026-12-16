@@ -9,9 +9,9 @@ O planejamento e os trinta requisitos de Alfa permanecem integralmente em AGENTS
 | 0.0.3 Importação/padronização | Primeiros modelos e módulos importados. |
 | 0.0.4 Personagem/movimentação | Primeira/terceira pessoa, caminhada/corrida/pulo, natação na superfície; Android pendente. |
 | 0.0.5 Primeira região | Implementada em escopo representativo e testada por execução headless. |
-| 0.1 Mundo procedural/exploração | 0.1.0: 81 regiões, três tipos de sítio vizinhos, estradas, pontes, streaming e persistência. Próximo: variedade de locais, relevos e recursos conforme AGENTS.md. |
-| 0.2 Inventário/itens/interações | Base pronta; expandir inventário por pilhas, transferência UI, recipientes e soltura. |
-| 0.3 Sobrevivência/alimentação/ameaças | Base pronta; expandir condições, tratamento, zumbis, clima, áudio. |
+| 0.1 Mundo procedural/exploração | 0.1.0–0.1.1: 81 regiões, estradas, pontes, streaming e persistência; 5 tipos adicionais de locais, rampas, recursos contextuais e mapa visitado. Cidades e cavernas pendentes. |
+| 0.2 Inventário/itens/interações | Base ampliada em 0.1.1: recipientes, transferência por quantidade/pilha e drops persistentes. Próximo: equipamentos, arrastar/soltar, pilhas físicas, barra rápida, mais itens. |
+| 0.3 Sobrevivência/alimentação/ameaças | Base pronta; tratamento por curativo e kit médico integrado; expandir condições, ameaças, clima e áudio. |
 | 0.4 Construção/armazenamento/abrigo | Pendente. |
 | 0.5 Agricultura/animais/ecossistema | Pendente. |
 | 0.6 Reciclagem/indústria | Cadeia inicial ligada ao jogo; expandir materiais, produção e máquinas universais. |

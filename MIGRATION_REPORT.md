@@ -40,6 +40,12 @@
 | Áudio, animações e efeitos | Candidatos: validar origem dos WAVs e parâmetros em jogo. |
 | Rede, multiplayer, mineração, objetivos obrigatórios, pedreiras | Não migrar. Referências de mineração no legado não fazem parte das regras de Afterfall. |
 
+## 0.1.1: recipientes, tratamento e novos locais
+
+- Reutilizados seis modelos do legado, provenientes dos pacotes CC0 listados em ASSET_SOURCES.md.
+- A implementação antiga de inventário possui conceitos úteis de transferência, mas depende das regras monolíticas do legado; mantido o contrato atômico atual e estendido com recipientes regionais independentes e recuperação de drops. GLoot não incorporado nesta etapa para evitar substituir o contrato já testado e criar dependência sem necessidade; avaliar recursos adicionais na 0.2.
+- Reutilizado o módulo `wounds.gd` migrado anteriormente: curativo e kit tratam a severidade e restauram vida com valores autorais do Dead Harvest. Nenhum sistema de mineração, objetivos ou multiplayer do legado foi incorporado.
+
 ## Evidência de execução
 
 No Godot 4.8, validados 332 scripts do legado sem falhas de compilação; testes de movimento, ferimentos e vegetação aprovados. Reciclagem/fabricação: 269 verificações, 0 falhas. O teste legado de terreno 0.22 falhou em 224 pares de vértices: análise constatou 224 pares submersos, zero pares secos e zero pares de transição. A grade de água profunda é intencional e foi preservada; no Afterfall o teste de inclinação seca e a natação de superfície foram acrescentados.

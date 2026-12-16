@@ -6,12 +6,16 @@ const Paths = preload("res://systems/world/rural_paths.gd")
 const Layout = preload("res://systems/world/world_layout.gd")
 const Model = preload("res://components/model_fit.gd")
 const Catalog = preload("res://data/item_catalog.gd")
+const Storage = preload("res://systems/inventory/regional_storage.gd")
+const Sites = preload("res://systems/world/exploration_sites.gd")
 const Furniture = preload("res://systems/world/furniture_art.gd")
 
 var terrain := Terrain.new()
 var vegetation := Vegetation.new()
 var coord := Vector2i.ZERO
 var description: Dictionary = {}
+var extra_site: Dictionary = {}
+var storage := Storage.new()
 var bridges: Array[Rect2] = []
 var targets: Dictionary = {}
 var collected: Array[String] = []
@@ -59,6 +63,8 @@ func setup(world_seed: int, region_coord: Vector2i, profile: RefCounted, state: 
 	description = profile.descriptions[coord]
 	terrain = profile.build(coord)
 	collected.assign(state.get("collected",[]))
+	storage.setup(state)
+	extra_site=Sites.choose(seed_value,coord,terrain)
 	make_ground(profile)
 	if coord == Vector2i.ZERO:
 		make_house()
@@ -70,6 +76,9 @@ func setup(world_seed: int, region_coord: Vector2i, profile: RefCounted, state: 
 		make_outpost(description.at)
 	if state.get("door_open",false) and is_instance_valid(door):
 		toggle_door()
+	Sites.build(self,extra_site)
+	for id in storage.drops:
+		spawn_drop(id)
 	make_bridges()
 	make_forest()
 	make_shrubs()
@@ -136,6 +145,10 @@ func make_ground(profile: RefCounted) -> void:
 		var site: Vector2 = description.at
 		for x in range(floori(minf(0,site.x)),ceili(maxf(0,site.x))+1):
 			stamp_road(mask,Vector2(x,site.y+5))
+	if not extra_site.is_empty():
+		var at: Vector2=extra_site.at
+		for z in range(16,ceili(at.y-4)+1):
+			stamp_road(mask,Vector2(at.x,z))
 	shader.set_shader_parameter("roads_enabled",true)
 	shader.set_shader_parameter("region_origin",Layout.origin(coord))
 	shader.set_shader_parameter("road_mask",ImageTexture.create_from_image(mask))
@@ -178,7 +191,7 @@ func register_target(node: Node3D, id: String, title: String, action: String, pa
 	node.set_meta("payload", payload)
 	targets[id] = node
 
-func pickup(id: String, kind: String, qty: int, at: Vector3, size: float, parent: Node3D = null) -> void:
+func pickup(id: String, kind: String, qty: int, at: Vector3, size: float, parent: Node3D = null, model_override: String = "") -> void:
 	if parent == null:
 		parent = self
 	if collected.has(id):
@@ -188,7 +201,7 @@ func pickup(id: String, kind: String, qty: int, at: Vector3, size: float, parent
 	root.collision_mask = 0
 	parent.add_child(root)
 	root.position = at
-	var art := Model.attach(root, Catalog.definition(kind).model, Vector3.ZERO, size, true)
+	var art := Model.attach(root, Catalog.definition(kind).model if model_override.is_empty() else model_override, Vector3.ZERO, size, true)
 	var bounds: Vector3 = art.get_meta("model_size") if art else Vector3.ONE * size
 	collider(root, Vector3(0, bounds.y * 0.5, 0), bounds + Vector3.ONE * 0.20)
 	register_target(root, id, "%s ×%d" % [Catalog.label(kind), qty], "pickup", {kind: qty})
@@ -253,10 +266,12 @@ func make_house(at: Vector2 = Vector2(0,-1.0)) -> void:
 	table.name = "Mesa"
 	add_prop(house, "res://assets/furniture/chair.glb", Vector3(-2.25, 0.18, 1.10), 0.95)
 	add_prop(house, "res://assets/furniture/kitchenFridge.glb", Vector3(-3.18, 0.18, -2.22), 1.85)
-	add_prop(house, "res://assets/furniture/kitchenCabinet.glb", Vector3(-1.5, 0.18, -2.22), 0.93)
+	var cabinet := add_prop(house, "res://assets/furniture/kitchenCabinet.glb", Vector3(-1.5, 0.18, -2.22), 0.93)
+	register_storage("casa_armario",cabinet,"Armário da cozinha",{})
 	var bed := add_prop(house, "res://assets/furniture/bedSingle.glb", Vector3(2.55, 0.18, -1.70), 0.66)
 	register_target(bed, "casa_cama", "Cama • descansar", "rest")
-	add_prop(house, "res://assets/furniture/bookcaseOpen.glb", Vector3(3.28, 0.18, 1.85), 1.65)
+	var bookcase := add_prop(house, "res://assets/furniture/bookcaseOpen.glb", Vector3(3.28, 0.18, 1.85), 1.65)
+	register_storage("casa_estante",bookcase,"Estante",{})
 	pickup("casa_maca", "apple", 2 if coord == Vector2i.ZERO else 1 + posmod(seed_value,3), Vector3(-2.52, 1.10, -0.35), 0.18, house)
 	pickup("casa_conserva", "canned_food", 2 if coord == Vector2i.ZERO else 1 + posmod(seed_value,2), Vector3(-1.98, 1.10, -0.35), 0.18, house)
 	pickup("casa_agua", "clean_water", 3, Vector3(-2.24, 1.10, -0.08), 0.13, house)
@@ -398,7 +413,7 @@ func make_forest() -> void:
 		var key := "%d_%d" % [int(pine), variant]
 		var angle := rng.randf_range(0, TAU)
 		var tree_id := "tree_%d" % i
-		if collected.has(tree_id) or road_near(Vector2(x,z),4.8):
+		if collected.has(tree_id) or road_near(Vector2(x,z),4.8) or Sites.near(extra_site,Vector2(x,z),4.8):
 			continue
 		if not groups.has(key):
 			groups[key] = {"mesh": vegetation.tree(pine, variant), "poses": [], "ids": []}
@@ -430,7 +445,7 @@ func make_shrubs() -> void:
 		var poses: Array[Transform3D] = []
 		for i in range(95 if coord == Vector2i.ZERO else 38):
 			var point := Vector2(rng.randf_range(-110,110), rng.randf_range(-110,110))
-			if site_near(point,14) or road_near(point,3.7) or (coord == Vector2i.ZERO and absf(point.x-12)<4 and point.y>0 and point.y<20):
+			if Sites.near(extra_site,point,2.5) or site_near(point,14) or road_near(point,3.7) or (coord == Vector2i.ZERO and absf(point.x-12)<4 and point.y>0 and point.y<20):
 				continue
 			if not terrain.dry_area(point, 0.9):
 				continue
@@ -446,6 +461,38 @@ func make_shrubs() -> void:
 		mesh.multimesh = multi
 		mesh.material_override = vegetation.wind_material()
 		add_child(mesh)
+
+func register_storage(id: String,node: Node3D,title: String,initial: Dictionary) -> void:
+	storage.register(id,initial)
+	register_target(node,id,title,"storage")
+
+func state_snapshot() -> Dictionary:
+	var containers := storage.changes()
+	if collected.is_empty() and not door_open and containers.is_empty() and storage.drops.is_empty():
+		return {}
+	return {"collected":collected.duplicate(),"door_open":door_open,"containers":containers,"drops":storage.drops.duplicate(true)}
+
+func spawn_drop(id: String) -> void:
+	var data: Dictionary=storage.drops[id]
+	var p: Array=data.position
+	var root := Area3D.new()
+	root.collision_layer=2
+	root.collision_mask=0
+	add_child(root)
+	root.position=Vector3(p[0],p[1],p[2])
+	var art := Model.attach(root,Catalog.definition(data.item).model,Vector3.ZERO,0.48,true)
+	var bounds: Vector3=art.get_meta("model_size") if art else Vector3.ONE*0.3
+	collider(root,Vector3(0,bounds.y/2,0),bounds+Vector3.ONE*0.28)
+	register_target(root,id,"%s ×%d" % [Catalog.label(data.item),int(data.qty)],"drop_pickup",{data.item:int(data.qty)})
+
+func remove_drop(id: String) -> void:
+	if not storage.drops.has(id) or not targets.has(id):
+		return
+	var target: Node3D=targets[id]
+	storage.drops.erase(id)
+	targets.erase(id)
+	target.remove_meta("target_id")
+	target.queue_free()
 
 func mark_collected(id: String) -> void:
 	if collected.has(id) or not targets.has(id):

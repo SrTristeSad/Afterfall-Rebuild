@@ -3,6 +3,7 @@ extends Node3D
 ## Changes are data, captured before any scene is detached.
 const Layout = preload("res://systems/world/world_layout.gd")
 const Profile = preload("res://systems/world/world_terrain.gd")
+const Sites = preload("res://systems/world/exploration_sites.gd")
 const Region = preload("res://systems/world/region.gd")
 const Vegetation = preload("res://systems/environment/vegetation_visuals.gd")
 const Clock = preload("res://systems/environment/day_cycle.gd")
@@ -13,15 +14,20 @@ var regions: Dictionary = {}
 var state_by_key: Dictionary = {}
 var pending: Array[Vector2i] = []
 var desired: Array[Vector2i] = []
+var visited: Dictionary = {}
 var focus := Vector2i(999,999)
 var world_seed: int
 var sky: ProceduralSkyMaterial
 var sun: DirectionalLight3D
 var environment: Environment
 
-func setup(seed_value: int, states: Dictionary, spawn: Vector3) -> void:
+func setup(seed_value: int, states: Dictionary, spawn: Vector3, discovery: Dictionary = {}) -> void:
 	world_seed=seed_value
 	state_by_key=states.duplicate(true)
+	visited=discovery.duplicate()
+	for key in states:
+		if not visited.has(key):
+			visited[key]=""
 	profile.configure(world_seed)
 	make_sky()
 	set_focus(spawn)
@@ -36,6 +42,7 @@ func set_focus(position_value: Vector3) -> void:
 	# Ensure a loaded collision surface before the player's next movement.
 	if not regions.has(focus):
 		load_region(focus)
+	visited[Layout.key(focus)]=regions[focus].extra_site.get("kind","")
 	pending.clear()
 	for key in desired:
 		if not regions.has(key):
@@ -69,8 +76,9 @@ func capture(coord: Vector2i) -> void:
 		return
 	var region: Node3D = regions[coord]
 	var key := Layout.key(coord)
-	if not region.collected.is_empty() or region.door_open:
-		state_by_key[key]={"collected":region.collected.duplicate(),"door_open":region.door_open}
+	var snapshot: Dictionary=region.state_snapshot()
+	if not snapshot.is_empty():
+		state_by_key[key]=snapshot
 	else:
 		state_by_key.erase(key)
 
@@ -103,6 +111,17 @@ func ground_at(x: float,z: float) -> Vector3:
 func location() -> String:
 	var desc: Dictionary=profile.descriptions.get(focus,{})
 	return "%s · %d,%d" % [desc.get("title","Região"),focus.x,focus.y]
+
+func map_data() -> Dictionary:
+	var result: Dictionary={}
+	for key in visited:
+		var coord:=Layout.coord_from_key(key)
+		if not Layout.inside(coord):
+			continue
+		var desc: Dictionary=profile.descriptions[coord]
+		var kind: String=visited[key]
+		result[key]={"kind":desc.kind,"title":desc.title,"extra":kind,"extra_title":Sites.TITLES.get(kind,"")}
+	return result
 
 func make_sky() -> void:
 	var world_env := WorldEnvironment.new()

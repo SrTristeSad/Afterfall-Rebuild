@@ -1,9 +1,9 @@
 # Limitações e próximos riscos
 
 - Esta é uma pré-alfa de mundo regional, não o Alfa 1.
-- Mundo finito de 81 regiões; variedade de sítios ainda pequena (bosques, casas isoladas, postos). Edifícios da origem mantêm posição fixa; ainda faltam bairros, indústrias, cavernas e mais biomas.
+- Mundo finito de 81 regiões; variedade ampliada com cinco classes adicionais, porém arquitetura dos galpões compartilha estrutura e ainda requer diferenciação artística. Edifícios da origem mantêm posição fixa; ainda faltam bairros, indústrias, cavernas e mais biomas.
 - Sem zumbis, combate, agricultura, pesca, clima completo, construção livre ou veículos dirigíveis.
-- Inventário básico de quantidades com pilhas; sem arrastar/soltar visual, baús, equipamentos por slot ou itens individualizados.
+- Inventário básico de quantidades com pilhas; recipientes e soltura persistente em piso seco estão funcionais; faltam drag-and-drop, equipamentos por slot, itens individualizados e barra rápida.
 - Máquinas representam as receitas iniciais de ferro; não há sistema de energia, dutos ou esteiras.
 - Corte de árvores e descanso são interações simplificadas; ferramentas ainda sem durabilidade, sem ciclo natural de reposição.
 - A natação é de superfície; animações específicas e mergulho pendentes.

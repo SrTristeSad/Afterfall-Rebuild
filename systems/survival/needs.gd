@@ -28,6 +28,15 @@ func consume(inventory: RefCounted, id: String) -> bool:
 	water = minf(100, water + float(item.water))
 	return true
 
+func treat(inventory: RefCounted,id: String) -> bool:
+	if hp<=0 or not Catalog.medicine(id) or (hp>=100 and Wounds.severity(wound_state)==0):
+		return false
+	if not inventory.change({id:-1}):
+		return false
+	hp=minf(100,hp+float(Catalog.definition(id).heal))
+	Wounds.treat(wound_state,id)
+	return true
+
 func rest() -> bool:
 	if hp <= 0 or energy >= 99 or food < 10 or water < 10:
 		return false

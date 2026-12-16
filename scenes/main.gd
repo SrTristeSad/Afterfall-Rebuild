@@ -12,7 +12,7 @@ func _ready() -> void:
 	show_menu()
 
 func setup_input() -> void:
-	var keys := {"move_forward":KEY_W, "move_back":KEY_S, "move_left":KEY_A,"move_right":KEY_D,"sprint":KEY_SHIFT,"jump":KEY_SPACE,"interact":KEY_F,"camera":KEY_V,"inventory":KEY_TAB,"pause":KEY_ESCAPE}
+	var keys := {"move_forward":KEY_W, "move_back":KEY_S, "move_left":KEY_A,"move_right":KEY_D,"sprint":KEY_SHIFT,"jump":KEY_SPACE,"interact":KEY_F,"camera":KEY_V,"inventory":KEY_TAB,"map":KEY_M,"pause":KEY_ESCAPE}
 	for action in keys:
 		if not InputMap.has_action(action):
 			InputMap.add_action(action)
@@ -51,7 +51,7 @@ func show_menu() -> void:
 	title.add_theme_color_override("font_color", Color("#e8e0ce"))
 	box.add_child(title)
 	var subtitle := Label.new()
-	subtitle.text = "R E B U I L D     /     0.1.0"
+	subtitle.text = "R E B U I L D     /     0.1.1"
 	subtitle.add_theme_font_size_override("font_size", 22)
 	subtitle.modulate = Color("#b1c3a8")
 	box.add_child(subtitle)

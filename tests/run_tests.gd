@@ -5,6 +5,8 @@ const Foundry = preload("res://systems/recycling/foundry.gd")
 const Terrain = preload("res://systems/world/terrain.gd")
 const Layout = preload("res://systems/world/world_layout.gd")
 const Profile = preload("res://systems/world/world_terrain.gd")
+const Sites = preload("res://systems/world/exploration_sites.gd")
+const RegionalStorage = preload("res://systems/inventory/regional_storage.gd")
 const Catalog = preload("res://data/item_catalog.gd")
 const Save = preload("res://core/persistence/save_store.gd")
 const Wounds = preload("res://systems/survival/wounds.gd")
@@ -120,6 +122,15 @@ func run() -> void:
 	await settle(8)
 	var world: Node3D = main.game
 	verify(world.region.targets.size()>=10,"world interaction targets")
+	var clinic: Node3D=world.stream.regions[Vector2i(-1,1)]
+	verify(clinic.storage.inventories["clinica_medicamentos"].amount("medkit")==1,"clinic contains functional medicine")
+	var garage: Node3D=world.stream.regions[Vector2i(1,1)]
+	verify(garage.targets.has("oficina_caminhao") and garage.targets.has("oficina_bancada"),"garage salvage and bench instantiated")
+	var rural: Node3D=world.stream.regions[Vector2i(0,-1)]
+	verify(rural.targets.has("rural_cama") and rural.storage.inventories["rural_lenha"].amount("wood")==8,"rural shelter and finite renewable-material stock")
+	var store: Node3D=world.stream.regions[Vector2i(-1,-1)]
+	verify(store.storage.inventories["mercearia_prateleira"].amount("canned_food")==6,"grocery supplies instantiated")
+	verify(world.stream.visited.size()==1,"streaming neighbors does not reveal unexplored map sectors")
 	verify(world.player.is_on_floor(),"player standing on terrain")
 	verify(world.player.model!=null and world.player.animation!=null,"real animated character imported")
 	var start: Vector3=world.player.position
@@ -313,7 +324,7 @@ func run() -> void:
 	verify(world.region.coord==Vector2i(1,0) and world.region.door_open and not world.region.targets.has("casa_maca"),"door and loot restored after regional unload")
 	verify(world.save_world(false),"save from outside origin")
 	var regional := Save.read(world.seed_value)
-	verify(regional.format==2 and regional.regions.has("0,0") and regional.regions.has("1,0"),"regional format retains both changes")
+	verify(regional.format==3 and regional.regions.has("0,0") and regional.regions.has("1,0"),"regional format retains both changes")
 	verify(regional.position[0]>122.0,"global coordinates saved")
 	var invalid := regional.duplicate(true)
 	invalid.regions["5,0"]={"collected":[],"door_open":false}
@@ -329,7 +340,7 @@ func run() -> void:
 	legacy_file.store_string(JSON.stringify(legacy))
 	legacy_file.close()
 	var upgraded := Save.read_file(Save.path_for(world.seed_value)+".legacy",world.seed_value)
-	verify(upgraded.format==2 and upgraded.regions["0,0"].collected.has(first_tree_id) and upgraded.regions["0,0"].door_open,"v1 file migrates without losing collected tree or door")
+	verify(upgraded.format==3 and upgraded.regions["0,0"].collected.has(first_tree_id) and upgraded.regions["0,0"].door_open,"v1 file migrates without losing collected tree or door")
 	main.leave_world()
 	await settle()
 	main.enter_world(638412,regional)
@@ -338,6 +349,129 @@ func run() -> void:
 	verify(world.region.coord==Vector2i(1,0) and world.player.position.x>122.0,"reload opens correct region")
 	verify(world.region.door_open and not world.region.targets.has("casa_maca"),"satellite world persistence after full reload")
 	verify(not world.stream.regions[Vector2i.ZERO].targets.has(first_tree_id),"origin harvested tree persists across regional save")
+	# Regional storage and drop invariants.
+	var store_data := RegionalStorage.new()
+	store_data.setup({})
+	var external := store_data.register("crate",{"scrap_iron":4})
+	verify(external.amount("scrap_iron")==4 and store_data.changes().is_empty(),"untouched stock is deterministic and sparse")
+	verify(external.change({"scrap_iron":-4}),"crate can be emptied")
+	verify(store_data.changes().has("crate") and store_data.changes().crate.is_empty(),"empty crate is explicit persistent override")
+	var restored_store := RegionalStorage.new()
+	restored_store.setup({"containers":store_data.changes()})
+	verify(restored_store.register("crate",{"scrap_iron":4}).amount("scrap_iron")==0,"empty crate never refills")
+	verify(not RegionalStorage.valid_containers({"crate":{"apple":0}}),"reject malformed containers")
+	verify(not RegionalStorage.valid_drops({"drop_0":{"item":"fake","qty":1,"position":[0,0,0]}},Layout.HALF),"reject unknown dropped item")
+	var meds:=Inventory.new()
+	meds.change({"bandage":1,"medkit":1})
+	var injured:=Needs.new()
+	injured.hp=30
+	Wounds.add_contact(injured.wound_state,18)
+	verify(injured.treat(meds,"bandage") and injured.hp==48 and Wounds.severity(injured.wound_state)==1 and meds.amount("bandage")==0,"bandage heals and reduces bleeding")
+	verify(injured.treat(meds,"medkit") and injured.hp==98 and Wounds.severity(injured.wound_state)==0 and meds.amount("medkit")==0,"medkit heals and stops bleeding")
+	# Verify five additional site classes in the initial neighborhood,
+	# without replacing any v0.1.0 site or modifying terrain height.
+	for coord in Sites.FIXED:
+		var tile: RefCounted=profile.build(coord)
+		var plan:=Sites.choose(Layout.region_seed(638412,coord),coord,tile)
+		verify(not plan.is_empty() and plan.kind==Sites.FIXED[coord],"additional site "+Sites.FIXED[coord])
+		verify(plan==Sites.choose(Layout.region_seed(638412,coord),coord,tile),"deterministic plot "+Sites.FIXED[coord])
+	# Real movement and raycasts inside a depot.
+	world.player.position=world.stream.ground_at(-Layout.SIZE,16)+Vector3.UP*0.15
+	world.player.velocity=Vector3.ZERO
+	await settle(12)
+	verify(world.region.coord==Vector2i(-1,0) and world.region.extra_site.kind=="depot","depot loaded in western region")
+	var depot: Node3D=world.region
+	var at: Vector2=depot.extra_site.at+Layout.origin(depot.coord)
+	var depot_base: float=depot.extra_site.base
+	world.player.position=world.stream.ground_at(at.x,at.y-8.5)+Vector3.UP*0.15
+	world.player.rotation.y=PI
+	world.player.velocity=Vector3.ZERO
+	world.player.pitch=0
+	world.player.view.rotation.x=0
+	await settle(4)
+	Input.action_press("move_forward")
+	await settle(105)
+	Input.action_release("move_forward")
+	await settle(5)
+	verify(world.player.position.z>at.y-4 and world.player.is_on_floor(),"accessible depot ramp and interior")
+	var crate: Node3D=depot.targets["deposito_caixa"]
+	await aim(world,"deposito_caixa",Vector3(crate.global_position.x+1.65,crate.global_position.y+0.06,crate.global_position.z))
+	verify(world.current_target==crate,"depot crate reachable")
+	world.interact()
+	verify(world.hud.selected_panel=="storage" and not world.player.active,"storage panel opens on interaction")
+	var crate_inv: RefCounted=depot.storage.inventories["deposito_caixa"]
+	var initial_iron: int=crate_inv.amount("scrap_iron")
+	var carried_iron: int=world.inventory.amount("scrap_iron")
+	world.hud.transfer_requested.emit("scrap_iron",2,false)
+	verify(crate_inv.amount("scrap_iron")==initial_iron-2 and world.inventory.amount("scrap_iron")==carried_iron+2,"UI withdraws precise quantity")
+	world.hud.transfer_requested.emit("scrap_iron",1,true)
+	verify(crate_inv.amount("scrap_iron")==initial_iron-1 and world.inventory.amount("scrap_iron")==carried_iron+1,"UI deposits precise quantity")
+	world.hud.transfer_requested.emit("scrap_iron",1000,false)
+	verify(crate_inv.amount("scrap_iron")==initial_iron-1,"invalid transfer preserves stock")
+	for item in crate_inv.contents.keys():
+		world.hud.transfer_requested.emit(item,crate_inv.amount(item),false)
+	verify(crate_inv.contents.is_empty(),"all depot stock withdrawn")
+	world.toggle_inventory()
+	verify(world.player.active,"storage closes back to play")
+	# Drop and retrieve a stack on a known free dry interior floor.
+	world.player.position=Vector3(at.x,float(depot.extra_site.base)+0.20,at.y-1.5)
+	world.player.rotation.y=0
+	world.player.velocity=Vector3.ZERO
+	await settle(5)
+	var wood_carried: int=world.inventory.amount("wood")
+	world.toggle_inventory()
+	verify(world.drop_item("wood",2),"drop from backpack onto physical floor")
+	verify(world.inventory.amount("wood")==wood_carried-2 and depot.storage.drops.size()==1,"drop has one world record and no duplicate inventory")
+	verify(not world.drop_item("wood",1) and world.inventory.amount("wood")==wood_carried-2,"occupied drop placement preserves inventory")
+	world.toggle_inventory()
+	var dropped: Dictionary=depot.storage.drops.duplicate(true)
+	verify(world.save_world(false),"persist empty crate and dropped stack")
+	var stored_world:=Save.read(world.seed_value)
+	verify(stored_world.regions["-1,0"].containers["deposito_caixa"].is_empty(),"save stores explicit empty crate")
+	verify(stored_world.regions["-1,0"].drops.size()==1,"save stores drop")
+	# Leave the region and reload, then use a physical interaction to reclaim.
+	world.player.position=world.stream.ground_at(3*Layout.SIZE,3*Layout.SIZE+16)+Vector3.UP*0.2
+	world.player.velocity=Vector3.ZERO
+	await settle(12)
+	verify(not world.stream.regions.has(Vector2i(-1,0)),"depot unloaded")
+	world.player.position=Vector3(at.x,depot_base+0.20,at.y-1.5)
+	world.player.velocity=Vector3.ZERO
+	await settle(12)
+	depot=world.region
+	verify(depot.storage.inventories["deposito_caixa"].contents.is_empty(),"depot does not refill after streaming")
+	verify(depot.storage.drops==dropped,"drop restored after streaming")
+	var drop_key: String=depot.storage.drops.keys()[0]
+	var drop_node: Node3D=depot.targets[drop_key]
+	await aim(world,drop_key,drop_node.global_position+Vector3(0,0.08,1.45))
+	verify(world.current_target==drop_node,"dropped item physically reachable")
+	world.interact()
+	await settle()
+	verify(depot.storage.drops.is_empty() and world.inventory.amount("wood")==wood_carried,"pickup conserves dropped quantity")
+	# Full world reload keeps the empty box; picked-up drops cannot reappear.
+	verify(world.save_world(false),"save after recovering drop")
+	var current_saved:=Save.read(world.seed_value)
+	main.leave_world()
+	await settle()
+	main.enter_world(638412,current_saved)
+	await settle(10)
+	world=main.game
+	verify(world.region.storage.inventories["deposito_caixa"].contents.is_empty() and world.region.storage.drops.is_empty(),"full reload preserves empty crate and removed drop")
+	verify(world.stream.visited.has("-1,0") and world.stream.visited.has("3,3"),"visited sectors persist after full reload")
+	verify(world.stream.map_data()["-1,0"].extra=="depot","map identifies actual visited site")
+	world.toggle_map()
+	verify(world.hud.selected_panel=="map" and not world.player.active,"map panel opens")
+	world.toggle_map()
+	verify(world.player.active,"map closes to play")
+	# v2 remains compatible and does not reseed existing loot or doors.
+	var version2:=regional.duplicate(true)
+	version2.format=2
+	version2.erase("visited")
+	for key in version2.regions:
+		version2.regions[key].erase("containers")
+		version2.regions[key].erase("drops")
+	verify(Save.validate(version2,world.seed_value),"v2 save accepted")
+	var migrated:=Save.upgrade(version2)
+	verify(migrated.format==3 and migrated.regions["1,0"].collected.has("casa_maca") and migrated.regions["1,0"].containers.is_empty(),"v2 migration preserves visited regional state")
 	main.queue_free()
 	await settle()
 	var test_dir := DirAccess.open(Save.directory)

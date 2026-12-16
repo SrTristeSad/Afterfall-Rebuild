@@ -1,5 +1,9 @@
 extends CanvasLayer
 signal selected_consumption(id: String)
+signal treatment_requested(id: String)
+signal transfer_requested(id: String, quantity: int, deposit: bool)
+signal drop_requested(id: String, quantity: int)
+signal map_requested
 signal close_requested
 signal save_requested
 signal menu_requested
@@ -7,6 +11,7 @@ signal interact_requested
 signal camera_requested
 signal inventory_requested
 const Catalog = preload("res://data/item_catalog.gd")
+const Layout = preload("res://systems/world/world_layout.gd")
 const Clock = preload("res://systems/environment/day_cycle.gd")
 var root: Control
 var status: Label
@@ -99,7 +104,7 @@ func _ready() -> void:
 	feedback.modulate = Color("#e5d5b0")
 	root.add_child(feedback)
 	var controls := Label.new()
-	controls.text = "WASD  Mover     F  Interagir     TAB  Mochila     V  Câmera     ESC  Pausa"
+	controls.text = "WASD  Mover     F  Interagir     TAB  Mochila     V  Câmera     M  Mapa     ESC  Pausa"
 	controls.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	controls.offset_left = -420
 	controls.offset_right = 420
@@ -198,7 +203,113 @@ func open_inventory(inventory: RefCounted) -> void:
 		list.add_child(detail)
 		if Catalog.edible(key):
 			action_button("Consumir " + Catalog.label(key), func() -> void: selected_consumption.emit(key))
+		elif Catalog.medicine(key):
+			action_button("Usar " + Catalog.label(key), func() -> void: treatment_requested.emit(key))
+		quantity_action(list,key,inventory.amount(key),"Soltar",func(qty: int) -> void: drop_requested.emit(key,qty))
+		list.add_child(HSeparator.new())
 		panel.show()
+	panel.show()
+
+func quantity_action(parent: VBoxContainer, key: String, count: int, title: String, callback: Callable) -> void:
+	var line := HBoxContainer.new()
+	line.add_theme_constant_override("separation",8)
+	parent.add_child(line)
+	var qty := SpinBox.new()
+	qty.min_value=1
+	qty.max_value=count
+	qty.step=1
+	qty.value=1
+	qty.custom_minimum_size=Vector2(100,40)
+	qty.get_line_edit().select_all_on_focus=true
+	line.add_child(qty)
+	var move := Button.new()
+	move.text=title
+	move.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	move.custom_minimum_size.y=40
+	move.pressed.connect(func() -> void: callback.call(int(qty.value)))
+	line.add_child(move)
+	var stack := Button.new()
+	stack.text="Pilha"
+	stack.custom_minimum_size=Vector2(90,40)
+	stack.pressed.connect(func() -> void: callback.call(mini(count,Catalog.max_stack(key))))
+	line.add_child(stack)
+
+func storage_section(parent: VBoxContainer, title: String, contents: RefCounted, deposit: bool) -> void:
+	var label := Label.new()
+	label.text="%s   %d/%d espaços" % [title,contents.slots_used(),contents.capacity]
+	label.add_theme_font_size_override("font_size",18)
+	label.modulate=Color("#e5d5b0")
+	parent.add_child(label)
+	if contents.contents.is_empty():
+		var empty := Label.new()
+		empty.text="Vazio"
+		parent.add_child(empty)
+	for id in contents.contents:
+		var key := str(id)
+		var item := Label.new()
+		item.text="%s  ×%d" % [Catalog.label(key),contents.amount(key)]
+		parent.add_child(item)
+		quantity_action(parent,key,contents.amount(key),"Guardar" if deposit else "Retirar",func(qty: int) -> void: transfer_requested.emit(key,qty,deposit))
+	parent.add_child(HSeparator.new())
+
+func open_storage(title: String, backpack: RefCounted, storage: RefCounted) -> void:
+	selected_panel="storage"
+	heading.text=title
+	clear_list()
+	# Single scrolling column keeps quantities and buttons reachable on touch;
+	# the two inventories have separate, explicit transfer directions.
+	storage_section(list,"Recipiente",storage,false)
+	storage_section(list,"Mochila",backpack,true)
+	panel.show()
+
+func open_map(visited: Dictionary, focus: Vector2i) -> void:
+	selected_panel="map"
+	heading.text="Mapa regional  ·  %d/81 visitadas" % visited.size()
+	clear_list()
+	var orientation := Label.new()
+	orientation.text="N ↑    O ←  → L    ↓ S   ·   Cada setor: 244 m"
+	orientation.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	list.add_child(orientation)
+	var map_grid := GridContainer.new()
+	map_grid.columns=9
+	map_grid.size_flags_horizontal=Control.SIZE_SHRINK_CENTER
+	map_grid.add_theme_constant_override("h_separation",4)
+	map_grid.add_theme_constant_override("v_separation",3)
+	list.add_child(map_grid)
+	var detail := Label.new()
+	detail.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	detail.custom_minimum_size.y=46
+	var names := {"origin":"R","forest":"B","house":"C","outpost":"P","depot":"D","garage":"O","rural":"F","clinic":"M","store":"S"}
+	for z in range(-Layout.RADIUS,Layout.RADIUS+1):
+		for x in range(-Layout.RADIUS,Layout.RADIUS+1):
+			var coord:=Vector2i(x,z)
+			var key:=Layout.key(coord)
+			var data: Dictionary=visited.get(key,{})
+			var cell:=Button.new()
+			cell.custom_minimum_size=Vector2(42,31)
+			cell.disabled=data.is_empty()
+			if coord==focus:
+				cell.text="●"
+				cell.modulate=Color("#f3d397")
+			elif not data.is_empty():
+				cell.text=names.get(data.extra if not str(data.extra).is_empty() else data.kind,"·")
+				cell.modulate=Color("#b6d7bb")
+			else:
+				cell.text="·"
+				cell.modulate=Color("#66736d")
+			if not data.is_empty():
+				var description := "%s  —  %s%s" % [key,data.title," / "+str(data.extra_title) if not str(data.extra_title).is_empty() else ""]
+				cell.tooltip_text=description
+				cell.pressed.connect(func() -> void: detail.text=description)
+				if coord==focus:
+					detail.text="Você está em "+description
+			map_grid.add_child(cell)
+	list.add_child(detail)
+	var legend := Label.new()
+	legend.text="R Refúgio · B Bosque · C Casa · P Posto  |  D Depósito · O Oficina · F Rural · M Médico · S Mercearia"
+	legend.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	legend.modulate=Color("#b8c3b5")
+	list.add_child(legend)
 	panel.show()
 
 func open_pause(dead: bool = false) -> void:

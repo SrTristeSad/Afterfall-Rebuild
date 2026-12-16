@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.1 — 16/12/2026
+- Cinco novos destinos: depósito, oficina mecânica, propriedade rural, posto médico e mercearia.
+- Lotes escolhidos em terreno seco, fundações, rampas e acessos; sítios originais preservados.
+- Seis modelos 3D CC0 do legado selecionados e integrados.
+- Recipientes com estoques finitos, 24 espaços, transferências bilaterais por quantidade ou pilha.
+- Soltura e recuperação de pilhas na superfície seca, sem duplicação; persistência regional.
+- Dois medicamentos consumíveis, redução de sangramento e recuperação de vida.
+- Mapa de exploração (M/toque) com setores visitados.
+- Save v3, migração de v1/v2.
+
 ## 0.1.0 — 16/12/2026
 - Mundo finito dividido em 81 regiões; streaming por proximidade e descarregamento.
 - Continuidade de terreno e normais, expansão do rio, estradas conectadas e pontes.

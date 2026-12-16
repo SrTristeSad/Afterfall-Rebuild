@@ -1,5 +1,7 @@
 extends RefCounted
-const FORMAT := 2
+const FORMAT := 3
+const Sites = preload("res://systems/world/exploration_sites.gd")
+const Storage = preload("res://systems/inventory/regional_storage.gd")
 const Layout = preload("res://systems/world/world_layout.gd")
 static var directory: String = "user://worlds"
 const Inventory = preload("res://systems/inventory/inventory.gd")
@@ -41,13 +43,13 @@ static func valid_region_state(value: Variant) -> bool:
 		if not id is String or id.is_empty() or id.length()>80 or seen.has(id):
 			return false
 		seen[id]=true
-	return true
+	return Storage.valid_containers(value.get("containers",{})) and Storage.valid_drops(value.get("drops",{}),Layout.HALF)
 
 static func validate(data: Variant, seed_value: int) -> bool:
 	if not data is Dictionary or data.get("seed") != seed_value:
 		return false
 	var format: Variant=data.get("format")
-	if format != 1 and format != FORMAT:
+	if format != 1 and format != 2 and format != FORMAT:
 		return false
 	var pos: Variant = data.get("position")
 	if not pos is Array or pos.size() != 3:
@@ -71,6 +73,12 @@ static func validate(data: Variant, seed_value: int) -> bool:
 		for key in states:
 			if not key is String or not Layout.inside(Layout.coord_from_key(key)) or not valid_region_state(states[key]):
 				return false
+	var visited: Variant=data.get("visited",{})
+	if not visited is Dictionary or visited.size()>Layout.MAX_REGIONS:
+		return false
+	for key in visited:
+		if not key is String or not Layout.inside(Layout.coord_from_key(key)) or not visited[key] is String or (visited[key]!="" and not Sites.TYPES.has(visited[key])):
+			return false
 	return data.get("inventory") is Dictionary and Inventory.new().restore(data.inventory) and data.get("needs") is Dictionary and Needs.new().restore(data.needs) and data.get("foundry") is Dictionary and Foundry.new().restore(data.foundry)
 
 static func upgrade(data: Dictionary) -> Dictionary:
@@ -78,16 +86,21 @@ static func upgrade(data: Dictionary) -> Dictionary:
 		return data
 	var result:=data.duplicate(true)
 	result.format=FORMAT
-	result.regions={"0,0":{"collected":data.get("collected",[]).duplicate(),"door_open":data.get("door_open",false)}}
-	result.erase("collected")
-	result.erase("door_open")
+	if data.get("format")==1:
+		result.regions={"0,0":{"collected":data.get("collected",[]).duplicate(),"door_open":data.get("door_open",false)}}
+		result.erase("collected")
+		result.erase("door_open")
+	result.visited=result.get("visited",{})
+	for key in result.regions:
+		result.regions[key]["containers"]=result.regions[key].get("containers",{})
+		result.regions[key]["drops"]=result.regions[key].get("drops",{})
 	return result
 
 static func read_file(path: String, seed_value: int) -> Dictionary:
 	if not FileAccess.file_exists(path):
 		return {}
 	var f := FileAccess.open(path, FileAccess.READ)
-	if f == null or f.get_length() > 1024 * 1024:
+	if f == null or f.get_length() > 8 * 1024 * 1024:
 		return {}
 	var json := JSON.new()
 	if json.parse(f.get_as_text()) != OK:

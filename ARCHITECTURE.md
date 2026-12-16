@@ -3,9 +3,10 @@
 - `scenes/main.gd`: ciclo de menu, seleção de mundo e entrada; input map.
 - `scenes/game_world.gd`: composição local dos sistemas e interações; relógio, HUD, persistência.
 - `actors/player/`: CharacterBody, animações, câmeras e movimento.
-- `systems/world/`: `world_layout.gd`: coordenadas, sementes, descritores; `world_terrain.gd`: campo de alturas global; `world_stream.gd`: carga/descarregamento e estado por região; `region.gd`: composição local, interação e IDs estáveis.
+- `systems/world/`: `world_layout.gd`: coordenadas, sementes, descritores; `world_terrain.gd`: campo de alturas global; `world_stream.gd`: carga/descarregamento, descoberta e estado por região; `exploration_sites.gd`: seleção aditiva de lotes, composição e saque contextual; `region.gd`: composição local, interação e IDs estáveis.
 - `systems/environment/`: relógio visual e malhas de vegetação instanciadas.
 - `systems/inventory/inventory.gd`: transações atômicas de quantidades e limite por pilhas.
+- `systems/inventory/regional_storage.gd`: estoques determinísticos, alterações esparsas, drops e validação.
 - `data/item_catalog.gd`: catálogo central inicial.
 - `systems/survival/`: necessidades, consumo, recuperação/ferimentos.
 - `systems/recycling/foundry.gd`: carga, produção temporizada e estoque fundido.
