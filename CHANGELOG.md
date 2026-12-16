@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.0 — 16/12/2026
+- Clima determinístico: sol, nuvens, chuva, neblina, vento, umidade, temperatura, dias e quatro estações de cinco dias.
+- Chuva local limitada por colisões de telhado; exposição, secagem, temperatura corporal, oxigênio e sono integrados ao jogo.
+- Mergulho com Ctrl (Espaço para subir), agachamento com cápsula/câmera ajustados, fadiga moderada afeta velocidade.
+- Descanso avança duas horas, necessidades e processos; ameaças próximas impedem descanso.
+- Campo visual e percepção sonora dos infectados, investigação, redução por neblina/agachamento, evasão local de obstáculos e retorno ao ponto inicial.
+- 11 sons reaproveitados e comprimidos em OGG; ambiente, passos, ações/combate e dois controles independentes de volume.
+- Ciclo de garrafas reutilizáveis: água bruta coletada por mira na superfície; cozinha de campo trata com combustível, produto aguardando retirada sem duplicação/perda em bag cheia.
+- Save v6 preserva condições fisiológicas e tratamento pendente/pronto, migração v1–v5, relógio reproduz clima. Versão do menu sincronizada com configuração.
+
 ## 0.2.1 — 16/12/2026
 - Bancada de fabricação por lista de receitas, reparo e desmontagem com movimentações atômicas.
 - Tecido finito recuperado em abrigos rurais e postos médicos; curativo e colete improvisado fabricáveis.

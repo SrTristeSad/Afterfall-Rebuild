@@ -13,6 +13,9 @@ const Touch = preload("res://interfaces/touch_controls.gd")
 const Storage = preload("res://systems/inventory/regional_storage.gd")
 const Workbench=preload("res://systems/crafting/workbench.gd")
 const Catalog = preload("res://data/item_catalog.gd")
+const Kitchen=preload("res://systems/food/kitchen.gd")
+const Terrain=preload("res://systems/world/terrain.gd")
+const WorldAudio=preload("res://systems/audio/world_audio.gd")
 
 var region: Node3D
 var stream: Node3D
@@ -22,6 +25,7 @@ var inventory := Inventory.new()
 var equipment := Equipment.new()
 var needs := Needs.new()
 var foundry := Foundry.new()
+var kitchen:=Kitchen.new()
 var seed_value: int
 var elapsed: float = 0.0
 var autosave: float = 0.0
@@ -31,6 +35,10 @@ var storage_owner: Node3D
 var storage_id: String = ""
 var closed: bool = false
 var attack_cooldown:float=0.0
+var covered:bool=false
+var shelter_timer:float=0.0
+var audio:Node
+var noise_timer:float=0.0
 
 func setup(world_seed: int, snapshot: Dictionary) -> void:
 	seed_value = world_seed
@@ -41,6 +49,7 @@ func setup(world_seed: int, snapshot: Dictionary) -> void:
 		equipment.restore(snapshot.equipment,inventory)
 		needs.restore(snapshot.needs)
 		foundry.restore(snapshot.foundry)
+		kitchen.restore(snapshot.kitchen)
 		elapsed = float(snapshot.elapsed)
 	var spawn := Vector3(0,0.15,9)
 	if not snapshot.is_empty():
@@ -56,9 +65,12 @@ func setup(world_seed: int, snapshot: Dictionary) -> void:
 	player.terrain=stream.profile
 	player.position=stream.ground_at(0,9)+Vector3.UP*0.15 if snapshot.is_empty() else spawn
 	player.rotation.y=0
+	audio=WorldAudio.new()
+	add_child(audio)
 	hud = HUD.new()
 	add_child(hud)
 	hud.close_requested.connect(toggle_pause)
+	hud.audio_changed.connect(audio.set_level)
 	hud.selected_consumption.connect(consume)
 	hud.treatment_requested.connect(treat)
 	hud.transfer_requested.connect(transfer_storage)
@@ -113,20 +125,39 @@ func _physics_process(dt: float) -> void:
 		stream.set_focus(player.position)
 		region=stream.active_region()
 		elapsed += dt
-		needs.advance(dt,player.is_exerting)
+		shelter_timer-=dt
+		if shelter_timer<=0.0:
+			covered=stream.sheltered_at(player.position)
+			shelter_timer=0.25
+		var conditions:Dictionary=stream.weather.duplicate()
+		conditions["sheltered"]=covered
+		conditions["swimming"]=player.swimming
+		conditions["underwater"]=player.underwater
+		conditions["insulation"]=0.22 if equipment.torso=="vest" else 0.0
+		needs.advance(dt,player.is_exerting,conditions)
+		player.stamina_factor=needs.stamina_factor()
+		stream.step_rain(player.camera.global_position,dt,player.underwater)
 		attack_cooldown=maxf(0,attack_cooldown-dt)
+		noise_timer=maxf(0,noise_timer-dt)
 		if is_instance_valid(region.threat):
-			var damage: int=region.threat.step(dt,player)
+			var before_mode:String=region.threat.mode
+			var visibility:float=clampf(1.0-float(stream.weather.fog)*24.0,0.55,1.0)
+			var damage: int=region.threat.step(dt,player,visibility,11.0 if noise_timer>0 else 0.0)
+			if region.threat.mode=="chase" and before_mode not in ["chase","attack"]:
+				audio.threat_effect("alert",region.threat.global_position)
 			if damage>0:
+				audio.threat_effect("attack",region.threat.global_position)
 				var actual:=needs.receive_contact(damage,inventory,equipment)
 				sync_equipment()
 				hud.notice("Infectado atingiu você: −%d vida" % actual)
 		foundry.step(dt)
+		kitchen.step(dt)
 		light_timer += dt
 		autosave += dt
 		if light_timer >= 1.0:
 			stream.update_light(elapsed)
 			light_timer = 0
+		stream.water_view(player.camera.global_position.y<-0.16 and stream.profile.water_depth(player.camera.global_position.x,player.camera.global_position.z)>0.25)
 		if autosave >= 60:
 			save_world(false)
 			autosave = 0
@@ -142,15 +173,21 @@ func _physics_process(dt: float) -> void:
 		current_target = player.target()
 	else:
 		current_target = null
-	hud.render(needs, elapsed, player.rotation.y, target_label(),stream.location())
+	audio.paused=not player.active
+	audio.step(dt,player,stream.weather,elapsed,covered)
+	hud.render(needs, elapsed, player.rotation.y, target_label(),stream.location(),stream.weather,covered,player.crouching)
 
 func target_label() -> String:
 	if not is_instance_valid(current_target):
+		if player.active and can_fill_water():
+			return "F · Encher garrafa com água bruta" if inventory.amount("empty_bottle")>0 else "Água superficial • precisa de garrafa vazia"
 		return ""
 	var title := str(current_target.get_meta("title"))
 	match str(current_target.get_meta("action")):
 		"furnace":
 			title += " • %s" % ("%0.1fs restantes" % foundry.remaining if foundry.charge > 0 else "%d fundido | 1 madeira por lote" % foundry.liquid)
+		"kitchen":
+			title += " • %d água pronta" % kitchen.ready if kitchen.ready>0 else (" • %.0fs" % kitchen.remaining if kitchen.pending>0 else " • tratar até 2 águas + 1 madeira")
 		"threat":
 			title += " • atacar (F / clique)"
 		"bench":
@@ -160,7 +197,14 @@ func target_label() -> String:
 	return "F  ·  " + title
 
 func interact() -> void:
-	if not player.active or not is_instance_valid(current_target) or not current_target.has_meta("target_id"):
+	if not player.active:
+		return
+	if not is_instance_valid(current_target):
+		if can_fill_water():
+			hud.notice("Garrafa cheia de água bruta." if Kitchen.fill(inventory) else "Precisa de uma garrafa vazia e espaço.")
+			sync_equipment()
+		return
+	if not current_target.has_meta("target_id"):
 		return
 	var id := str(current_target.get_meta("target_id"))
 	var action := str(current_target.get_meta("action"))
@@ -181,6 +225,8 @@ func interact() -> void:
 			if added:
 				if action=="harvest_tree":
 					inventory.wear(inventory.best_usable_slot("axe"),8)
+					audio.effect("impact")
+					noise_timer=0.8
 				var parts: Array[String] = []
 				for key in delta:
 					parts.append("%s ×%d" % [Catalog.label(key), delta[key]])
@@ -198,7 +244,28 @@ func interact() -> void:
 		"door":
 			owner.toggle_door()
 		"rest":
-			hud.notice("Descanso concluído." if needs.rest() else "Não é necessário descansar ou faltam suprimentos.")
+			if is_instance_valid(region.threat) and region.threat.global_position.distance_to(player.global_position)<14.0:
+				hud.notice("Não é seguro descansar com uma ameaça por perto.")
+			elif needs.rest():
+				# Two in-game hours. Industry advances, time/weather remain deterministic.
+				elapsed+=60.0
+				var rest_conditions:Dictionary=stream.weather.duplicate()
+				rest_conditions.sheltered=stream.sheltered_at(player.position)
+				needs.advance(60.0,false,rest_conditions)
+				foundry.step(60.0)
+				kitchen.step(60.0)
+				stream.update_light(elapsed)
+				hud.notice("Descansou por duas horas; energia recuperada.")
+			else:
+				hud.notice("Não é necessário descansar ou faltam suprimentos.")
+		"kitchen":
+			if kitchen.ready>0:
+				hud.notice("Água potável recolhida." if kitchen.collect(inventory) else "Mochila cheia; água permanece na cozinha.")
+			elif kitchen.pending>0:
+				hud.notice("Tratamento em andamento.")
+			else:
+				hud.notice("Tratamento iniciado." if kitchen.start(inventory) else "Necessário: água bruta e madeira.")
+			sync_equipment()
 		"furnace":
 			hud.notice("Fundição iniciada. Aguarde o processamento." if foundry.start(inventory) else "Necessário: sucata de ferro, 1 madeira e capacidade livre.")
 		"recycler":
@@ -436,7 +503,7 @@ func consume(id: String) -> void:
 func set_active(value: bool) -> void:
 	player.active = value
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if value and not DisplayServer.is_touchscreen_available() else Input.MOUSE_MODE_VISIBLE
-	for action in ["move_left","move_right","move_forward","move_back","jump","sprint"]:
+	for action in ["move_left","move_right","move_forward","move_back","jump","sprint","crouch"]:
 		Input.action_release(action)
 
 func toggle_inventory() -> void:
@@ -470,12 +537,12 @@ func toggle_pause() -> void:
 		hud.close()
 		set_active(true)
 	else:
-		hud.open_pause()
+		hud.open_pause(false,audio.levels)
 		set_active(false)
 
 func snapshot() -> Dictionary:
 	var p: Vector3 = player.position
-	return {"format": Save.FORMAT,"seed": seed_value,"position":[p.x,p.y,p.z], "elapsed":elapsed, "inventory":inventory.contents,"inventory_slots":inventory.slots_snapshot(),"equipment":equipment.snapshot(), "needs":needs.snapshot(),"regions":stream.snapshot_regions(),"visited":stream.visited.duplicate(),"foundry":foundry.snapshot()}
+	return {"format": Save.FORMAT,"seed": seed_value,"position":[p.x,p.y,p.z], "elapsed":elapsed, "inventory":inventory.contents,"inventory_slots":inventory.slots_snapshot(),"equipment":equipment.snapshot(), "needs":needs.snapshot(),"regions":stream.snapshot_regions(),"visited":stream.visited.duplicate(),"foundry":foundry.snapshot(),"kitchen":kitchen.snapshot()}
 
 func save_world(announce: bool = true) -> bool:
 	var ok := Save.write(seed_value,snapshot())
@@ -508,12 +575,32 @@ func attack_target() -> bool:
 		damage=24
 		inventory.wear(index,4)
 	player.animate_attack(damage==24)
+	audio.effect("swing")
+	noise_timer=0.8
 	attack_cooldown=0.75
 	if target.take_hit(damage):
+		audio.threat_effect("death",target.global_position)
 		owner.remove_threat()
 		current_target=null
 		hud.notice("Infectado neutralizado.")
 	else:
+		audio.threat_effect("hurt",target.global_position)
 		hud.notice("Golpe acertou o infectado.")
 	sync_equipment()
 	return true
+
+func can_fill_water()->bool:
+	if player.underwater:
+		return false
+	var origin:Vector3=player.view.global_position
+	var direction:Vector3=-player.view.global_transform.basis.z
+	if direction.y>=-0.06:
+		return false
+	var distance:float=(Terrain.WATER_Y-origin.y)/direction.y
+	if distance<=0.0 or distance>3.5:
+		return false
+	var surface:=origin+direction*distance
+	if stream.profile.water_depth(surface.x,surface.z)<0.15:
+		return false
+	var ray:=PhysicsRayQueryParameters3D.create(origin,surface,1,[player.get_rid()])
+	return get_world_3d().direct_space_state.intersect_ray(ray).is_empty()

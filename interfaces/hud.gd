@@ -1,4 +1,5 @@
 extends CanvasLayer
+signal audio_changed(key:String,value:float)
 signal workbench_requested(action: String,id: String,index: int)
 signal selected_consumption(id: String)
 signal treatment_requested(id: String)
@@ -186,7 +187,7 @@ func _ready() -> void:
 const Workbench=preload("res://systems/crafting/workbench.gd")
 const Wounds=preload("res://systems/survival/wounds.gd")
 
-func render(needs: RefCounted, elapsed: float, yaw: float, target_label: String, location: String = "") -> void:
+func render(needs: RefCounted, elapsed: float, yaw: float, target_label: String, location: String = "",weather:Dictionary={},covered:bool=false,crouched:bool=false) -> void:
 	bars.VIDA.value = needs.hp
 	bars.FOME.value = needs.food
 	bars.SEDE.value = needs.water
@@ -194,6 +195,23 @@ func render(needs: RefCounted, elapsed: float, yaw: float, target_label: String,
 	var directions := ["N", "NE", "L", "SE", "S", "SO", "O", "NO"]
 	var index := posmod(roundi(-rad_to_deg(yaw) / 45.0), 8)
 	status.text = "%s   |   %s%s" % [directions[index], Clock.clock_text(elapsed), "\n"+location if not location.is_empty() else ""]
+	if not weather.is_empty():
+		status.text+="\nDia %d • %s | %s • %.0f°C" % [weather.day,weather.season,weather.label,weather.temperature]
+	var conditions:PackedStringArray=[]
+	if covered:
+		conditions.append("Abrigo")
+	if crouched:
+		conditions.append("Agachado")
+	if needs.oxygen<99.0:
+		conditions.append("O₂ %.0f%%" % needs.oxygen)
+	if needs.wetness>=15:
+		conditions.append("Molhado %.0f%%" % needs.wetness)
+	if absf(needs.body_temperature-37.0)>0.8:
+		conditions.append("Corpo %.1f°C" % needs.body_temperature)
+	if needs.sleep_debt>=65:
+		conditions.append("Sonolência")
+	if not conditions.is_empty():
+		status.text+="\n"+" · ".join(conditions)
 	var wound:=Wounds.description(needs.wound_state)
 	if not wound.is_empty():
 		status.text+="\n"+wound
@@ -311,12 +329,24 @@ func open_map(visited: Dictionary, focus: Vector2i) -> void:
 	list.add_child(legend)
 	panel.show()
 
-func open_pause(dead: bool = false) -> void:
+func open_pause(dead: bool = false,levels:Dictionary={}) -> void:
 	selected_panel = "death" if dead else "pause"
 	heading.text = "Você não sobreviveu" if dead else "Partida pausada"
 	clear_list()
 	if not dead:
 		action_button("Salvar partida", func() -> void: save_requested.emit())
+		for key in levels:
+			var label:=Label.new()
+			label.text="Volume ambiente" if key=="ambience" else "Volume efeitos"
+			list.add_child(label)
+			var slider:=HSlider.new()
+			slider.min_value=0.0
+			slider.max_value=1.0
+			slider.step=0.05
+			slider.value=levels[key]
+			slider.custom_minimum_size.y=32
+			list.add_child(slider)
+			slider.value_changed.connect(func(value:float)->void: audio_changed.emit(key,value))
 	action_button("Voltar ao menu", func() -> void: menu_requested.emit())
 	panel.show()
 	back_button.visible = not dead

@@ -1,5 +1,5 @@
 extends RefCounted
-const FORMAT := 5
+const FORMAT := 6
 const Equipment = preload("res://systems/inventory/equipment.gd")
 const Sites = preload("res://systems/world/exploration_sites.gd")
 const Storage = preload("res://systems/inventory/regional_storage.gd")
@@ -7,6 +7,7 @@ const Layout = preload("res://systems/world/world_layout.gd")
 static var directory: String = "user://worlds"
 const Inventory = preload("res://systems/inventory/inventory.gd")
 const Needs = preload("res://systems/survival/needs.gd")
+const Kitchen=preload("res://systems/food/kitchen.gd")
 const Foundry = preload("res://systems/recycling/foundry.gd")
 
 static func path_for(seed_value: int) -> String:
@@ -65,7 +66,7 @@ static func validate(data: Variant, seed_value: int) -> bool:
 	if not data is Dictionary or data.get("seed") != seed_value:
 		return false
 	var format: Variant=data.get("format")
-	if format != 1 and format != 2 and format != 3 and format != 4 and format != FORMAT:
+	if format != 1 and format != 2 and format != 3 and format != 4 and format != 5 and format != FORMAT:
 		return false
 	var pos: Variant = data.get("position")
 	if not pos is Array or pos.size() != 3:
@@ -108,6 +109,14 @@ static func validate(data: Variant, seed_value: int) -> bool:
 		var expected:=inv.contents
 		if not inv.restore_slots(data.get("inventory_slots")) or inv.contents!=expected or not Equipment.new().restore(data.equipment,inv):
 			return false
+	if format==FORMAT:
+		if not data.get("needs") is Dictionary:
+			return false
+		for key in ["oxygen","wetness","body_temperature","sleep_debt"]:
+			if not data.needs.has(key):
+				return false
+	if format==FORMAT and not Kitchen.new().restore(data.get("kitchen")):
+		return false
 	return data.get("needs") is Dictionary and Needs.new().restore(data.needs) and data.get("foundry") is Dictionary and Foundry.new().restore(data.foundry)
 
 static func upgrade(data: Dictionary) -> Dictionary:
@@ -126,7 +135,7 @@ static func upgrade(data: Dictionary) -> Dictionary:
 		result.regions[key]["container_slots"]=result.regions[key].get("container_slots",{})
 	var inv:=Inventory.new()
 	var eq:=Equipment.new()
-	if data.get("format")==4:
+	if data.get("format")>=4:
 		inv.capacity=Equipment.expected_capacity(data.equipment)
 		inv.restore_slots(data.inventory_slots)
 		eq.restore(data.equipment,inv)
@@ -135,6 +144,10 @@ static func upgrade(data: Dictionary) -> Dictionary:
 	if data.get("format")<4 and inv.amount("axe")>0:
 		eq.equip(inv,"axe")
 		eq.bind(inv,"axe",0)
+	var migrated_needs:=Needs.new()
+	migrated_needs.restore(result.needs)
+	result.needs=migrated_needs.snapshot()
+	result.kitchen=Kitchen.new().snapshot()
 	result.inventory_slots=inv.slots_snapshot()
 	result.equipment=eq.snapshot()
 	return result

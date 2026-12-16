@@ -25,6 +25,12 @@ func setup(p: CharacterBody3D, h: CanvasLayer) -> void:
 	jump.button_up.connect(func() -> void: Input.action_release("jump"))
 	button("Mochila", Vector2(-118,-96), true).pressed.connect(func() -> void: hud.inventory_requested.emit())
 	button("Câmera", Vector2(-205,-168), true).pressed.connect(func() -> void: hud.camera_requested.emit())
+	var crouch:=button("Baixar", Vector2(-292,-96), true)
+	crouch.button_down.connect(func() -> void: Input.action_press("crouch"))
+	crouch.button_up.connect(func() -> void: Input.action_release("crouch"))
+	var sprint:=button("Correr", Vector2(-292,-168), true)
+	sprint.button_down.connect(func() -> void: Input.action_press("sprint"))
+	sprint.button_up.connect(func() -> void: Input.action_release("sprint"))
 	button("Mapa", Vector2(-205,-240), true).pressed.connect(func() -> void: hud.map_requested.emit())
 	button("Pausa", Vector2(-118,-240), true).pressed.connect(func() -> void: hud.close_requested.emit())
 

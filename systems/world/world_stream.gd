@@ -7,6 +7,8 @@ const Sites = preload("res://systems/world/exploration_sites.gd")
 const Region = preload("res://systems/world/region.gd")
 const Vegetation = preload("res://systems/environment/vegetation_visuals.gd")
 const Clock = preload("res://systems/environment/day_cycle.gd")
+const Weather=preload("res://systems/environment/weather.gd")
+const Terrain=preload("res://systems/world/terrain.gd")
 
 var profile := Profile.new()
 var vegetation := Vegetation.new()
@@ -20,6 +22,8 @@ var world_seed: int
 var sky: ProceduralSkyMaterial
 var sun: DirectionalLight3D
 var environment: Environment
+var weather:Dictionary={}
+var rain:MultiMeshInstance3D
 
 func setup(seed_value: int, states: Dictionary, spawn: Vector3, discovery: Dictionary = {}) -> void:
 	world_seed=seed_value
@@ -30,6 +34,7 @@ func setup(seed_value: int, states: Dictionary, spawn: Vector3, discovery: Dicti
 			visited[key]=""
 	profile.configure(world_seed)
 	make_sky()
+	rain=Weather.make_rain(self)
 	set_focus(spawn)
 
 func set_focus(position_value: Vector3) -> void:
@@ -147,12 +152,35 @@ func make_sky() -> void:
 
 func update_light(elapsed: float) -> void:
 	var light := Clock.sample(elapsed)
-	sky.sky_top_color=light.top
-	sky.sky_horizon_color=light.horizon
+	weather=Weather.sample(world_seed,elapsed)
+	var cloud:float=weather.cloud
+	var overcast:=Color("#778b91")
+	sky.sky_top_color=light.top.lerp(overcast,cloud*0.64)
+	sky.sky_horizon_color=light.horizon.lerp(overcast.lightened(0.18),cloud*0.56)
 	sky.ground_bottom_color=light.ground
 	sky.ground_horizon_color=light.horizon
 	sun.light_color=light.sun_color
-	sun.light_energy=light.sun_energy
+	sun.light_energy=light.sun_energy*(1.0-cloud*0.72)
 	sun.rotation_degrees=Vector3(-float(light.elevation),float(light.azimuth),0)
 	environment.ambient_light_color=light.ambient_color
-	environment.ambient_light_energy=light.ambient_energy
+	environment.ambient_light_energy=light.ambient_energy*(1.0-cloud*0.22)
+	environment.fog_density=0.0028+float(weather.fog)
+	environment.fog_light_color=light.horizon.lerp(Color("#acb9ba"),cloud)
+
+func sheltered_at(at: Vector3) -> bool:
+	# Start above the player's head; only solid roofs, bridges and overhangs.
+	var ray:=PhysicsRayQueryParameters3D.create(at+Vector3.UP*1.2,at+Vector3.UP*14.0,1)
+	return not get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+
+func step_rain(at: Vector3,dt:float,underwater:bool) -> void:
+	if rain!=null:
+		rain.step(at,get_world_3d().direct_space_state,0.0 if underwater else float(weather.get("rain",0.0)),dt)
+
+func water_view(underwater:bool) -> void:
+	# Fog is global but only changed for this local single-player camera.
+	if underwater:
+		environment.fog_density=0.18
+		environment.fog_light_color=Color("#365b62")
+	else:
+		environment.fog_density=0.0028+float(weather.get("fog",0.0))
+		environment.fog_light_color=sky.sky_horizon_color

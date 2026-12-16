@@ -1,6 +1,7 @@
 extends CharacterBody3D
 const Movement = preload("res://actors/player/movement.gd")
 const Model = preload("res://components/model_fit.gd")
+const Terrain=preload("res://systems/world/terrain.gd")
 var movement := Movement.new()
 var view: Node3D
 var camera: Camera3D
@@ -15,6 +16,12 @@ var touch_vector := Vector2.ZERO
 var terrain: RefCounted
 var is_exerting: bool = false
 var swimming: bool = false
+var underwater:bool=false
+var crouching:bool=false
+var stamina_factor:float=1.0
+var capsule_shape:CapsuleShape3D
+var body_collision:CollisionShape3D
+var noise_radius:float=0.0
 var axe_visual: MeshInstance3D
 var pack_visual: Node3D
 var equipped_hand: String=""
@@ -28,6 +35,8 @@ func _ready() -> void:
 	collision_mask = 1
 	var col := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
+	capsule_shape=capsule
+	body_collision=col
 	capsule.height = 1.76
 	capsule.radius = 0.36
 	col.shape = capsule
@@ -60,7 +69,7 @@ func _ready() -> void:
 		if not players.is_empty():
 			animation = players[0] as AnimationPlayer
 			for key in animation.get_animation_list():
-				if str(key).get_file() in ["Idle", "Walk", "Run", "Jump_Idle"]:
+				if str(key).get_file() in ["Idle", "Walk", "Run", "Jump_Idle", "Duck"]:
 					animation.get_animation(key).loop_mode = Animation.LOOP_LINEAR
 			play_animation("Idle")
 
@@ -155,29 +164,40 @@ func _physics_process(dt: float) -> void:
 	var direction := Input.get_vector("move_left", "move_right", "move_forward", "move_back") + touch_vector
 	direction = direction.limit_length()
 	var world_direction := global_transform.basis * Vector3(direction.x, 0, direction.y)
-	is_exerting = Input.is_action_pressed("sprint") and direction.length() > 0.1
-	var pace := Movement.pace(speed, 0, is_exerting)
+	if terrain:
+		swimming = terrain.swimming(global_position + Vector3.UP * 0.88, 0.88)
+	update_posture(Input.is_action_pressed("crouch") and not swimming)
+	is_exerting = Input.is_action_pressed("sprint") and direction.length() > 0.1 and not crouching and not swimming and stamina_factor>0.65
+	var pace := Movement.pace(speed*stamina_factor, 0, is_exerting,crouching)
 	if terrain:
 		pace *= terrain.movement_factor(global_position + Vector3.UP * 0.88, 0.88)
-		swimming = terrain.swimming(global_position + Vector3.UP * 0.88, 0.88)
+	noise_radius=(2.5 if crouching else (13.0 if is_exerting else (8.0 if swimming else 5.5))) if direction.length()>0.1 else 0.0
 	var flat := Movement.horizontal(Vector2(velocity.x, velocity.z), Vector2(world_direction.x, world_direction.z), pace, is_on_floor(), dt)
 	velocity.x = flat.x
 	velocity.z = flat.y
 	if swimming:
 		movement.reset(Input.is_action_pressed("jump"))
-		velocity.y = terrain.swim_vertical_speed(global_position + Vector3.UP * 0.88, velocity.y, dt)
-	elif movement.jump_requested(Input.is_action_pressed("jump"), is_on_floor(), true, dt):
+		if Input.is_action_pressed("crouch") and not Input.is_action_pressed("jump"):
+			velocity.y=move_toward(velocity.y,-2.15,dt*12.0)
+		elif Input.is_action_pressed("jump"):
+			velocity.y=move_toward(velocity.y,2.9 if global_position.y+0.88<Terrain.SWIM_CENTER else 0.0,dt*12.0)
+		else:
+			velocity.y = terrain.swim_vertical_speed(global_position + Vector3.UP * 0.88, velocity.y, dt)
+	elif movement.jump_requested(Input.is_action_pressed("jump"), is_on_floor(), not crouching, dt):
 		velocity.y = Movement.JUMP_SPEED
 	elif not is_on_floor():
 		velocity.y = maxf(-Movement.TERMINAL_SPEED, velocity.y-Movement.GRAVITY*dt)
 	else:
 		velocity.y = -0.2
 	move_and_slide()
+	underwater=terrain!=null and terrain.water_depth(global_position.x,global_position.z)>0.25 and view.global_position.y<Terrain.WATER_Y-0.04
 	attack_animation_timer=maxf(0,attack_animation_timer-dt)
 	if attack_animation_timer>0:
 		return
 	if swimming:
 		play_animation("Walk" if direction.length() > 0.1 else "Idle")
+	elif crouching:
+		play_animation("Duck")
 	elif not is_on_floor():
 		play_animation("Jump_Idle")
 	elif direction.length() > 0.1:
@@ -206,3 +226,24 @@ func target() -> Node3D:
 		return null
 	var node := hit.collider as Node3D
 	return node if node != null and node.has_meta("target_id") else null
+
+func update_posture(want:bool) -> void:
+	if want==crouching:
+		return
+	if not want:
+		# Refuse to stand beneath an obstruction. Keep our feet fixed.
+		var probe:=CapsuleShape3D.new()
+		probe.height=0.70
+		probe.radius=0.30
+		var query:=PhysicsShapeQueryParameters3D.new()
+		query.shape=probe
+		query.transform=Transform3D(Basis.IDENTITY,global_position+Vector3.UP*1.46)
+		query.collision_mask=1
+		query.exclude=[get_rid()]
+		if not get_world_3d().direct_space_state.intersect_shape(query,1).is_empty():
+			return
+	crouching=want
+	capsule_shape.height=1.16 if want else 1.76
+	body_collision.position.y=capsule_shape.height*0.5
+	view.position.y=1.03 if want else 1.60
+	# The imported Duck animation supplies the posture; no scaled humanoid.

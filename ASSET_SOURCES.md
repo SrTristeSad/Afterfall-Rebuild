@@ -28,3 +28,5 @@ Arte incorporada por reaproveitamento seletivo do Dead Harvest (revisão fixada 
 Existência e licenças acima verificadas em páginas públicas/documentos do projeto. Nenhum desses addons foi ainda incorporado: antes de importar, fixar revisão, auditar arquivos e recursos separadamente, executar teste de compatibilidade. Deste modo evitamos dependências nativas prematuras e conteúdo sem licença individual confirmada.
 
 - 0.2.1: modelo animado Zombie_Basic e atlas, derivados do mesmo acervo CC0 (Quaternius Zombie/Ultimate Platformer Pack); GLB compactado com cinco animações utilizadas, malhas e esqueleto preservados. Tecido/colete em geometria low-poly e respectivos ícones criados para Afterfall; composição provisória sujeita a validação visual.
+
+- 0.3.0: Quaternius Survival CC0, do mesmo repositório autorizado: Bonfire, Pot, WaterBottle_2 e WaterBottle_3 (FBX). Onze sons originais procedurais do Dead Harvest, gerados pelos scripts do legado e convertidos com FFmpeg de WAV para OGG mono 22,05 kHz. Sem áudio externo ou música comercial. Chuva/clock, movimento e percepção adaptados do legado e integrados à arquitetura regional.

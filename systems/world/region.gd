@@ -71,6 +71,7 @@ func setup(world_seed: int, region_coord: Vector2i, profile: RefCounted, state: 
 	if coord == Vector2i.ZERO:
 		make_house()
 		make_workshop()
+		make_kitchen()
 		make_abandoned_car()
 	elif description.kind == "house":
 		make_house(description.at)
@@ -307,6 +308,15 @@ func make_workshop() -> void:
 		sign.modulate = Color("#e3d9c3")
 		sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		machine.add_child(sign)
+
+func make_kitchen()->void:
+	var root:=StaticBody3D.new()
+	add_child(root)
+	root.position=ground_at(15.5,3.5)
+	Model.attach(root,"res://assets/survival/Bonfire.fbx",Vector3.ZERO,0.85,true)
+	Model.attach(root,"res://assets/survival/Pot.fbx",Vector3(0,0.42,0),0.35,true)
+	collider(root,Vector3(0,0.37,0),Vector3(0.95,0.74,0.95))
+	register_target(root,"field_kitchen","Cozinha de campo","kitchen")
 
 func make_abandoned_car() -> void:
 	var car := add_prop(self, "res://assets/car/sedan.glb", ground_at(7, 16), 4.2, true, true)

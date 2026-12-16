@@ -98,6 +98,24 @@ func change(delta: Dictionary) -> bool:
 	_slots=trial
 	return true
 
+func convert_one(input_id:String,output_id:String,index:int=-1)->bool:
+	# Preserve the exact selected slot and perform the conversion atomically.
+	if input_id==output_id or not Catalog.has(input_id) or not Catalog.has(output_id) or Catalog.max_condition(input_id)>0:
+		return false
+	if index<0:
+		return change({input_id:-1,output_id:1})
+	var item:=slot(index)
+	if item.get("id","")!=input_id:
+		return false
+	var trial:=slots_snapshot()
+	trial[index].qty-=1
+	if trial[index].qty==0:
+		trial[index]=null
+	if not put(trial,output_id,1):
+		return false
+	_slots=trial
+	return true
+
 func transfer_to(target: RefCounted,id: String,qty: int) -> bool:
 	if target==self or qty<=0 or not Catalog.has(id):
 		return false

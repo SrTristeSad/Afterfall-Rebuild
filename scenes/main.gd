@@ -12,7 +12,7 @@ func _ready() -> void:
 	show_menu()
 
 func setup_input() -> void:
-	var keys := {"move_forward":KEY_W, "move_back":KEY_S, "move_left":KEY_A,"move_right":KEY_D,"sprint":KEY_SHIFT,"jump":KEY_SPACE,"interact":KEY_F,"attack":KEY_G,"camera":KEY_V,"inventory":KEY_TAB,"map":KEY_M,"pause":KEY_ESCAPE,"quick_1":KEY_1,"quick_2":KEY_2,"quick_3":KEY_3,"quick_4":KEY_4}
+	var keys := {"move_forward":KEY_W, "move_back":KEY_S, "move_left":KEY_A,"move_right":KEY_D,"sprint":KEY_SHIFT,"jump":KEY_SPACE,"crouch":KEY_CTRL,"interact":KEY_F,"attack":KEY_G,"camera":KEY_V,"inventory":KEY_TAB,"map":KEY_M,"pause":KEY_ESCAPE,"quick_1":KEY_1,"quick_2":KEY_2,"quick_3":KEY_3,"quick_4":KEY_4}
 	for action in keys:
 		if not InputMap.has_action(action):
 			InputMap.add_action(action)
@@ -56,7 +56,7 @@ func show_menu() -> void:
 	title.add_theme_color_override("font_color", Color("#e8e0ce"))
 	box.add_child(title)
 	var subtitle := Label.new()
-	subtitle.text = "R E B U I L D     /     0.2.0"
+	subtitle.text = "R E B U I L D     /     "+str(ProjectSettings.get_setting("application/config/version"))
 	subtitle.add_theme_font_size_override("font_size", 22)
 	subtitle.modulate = Color("#b1c3a8")
 	box.add_child(subtitle)

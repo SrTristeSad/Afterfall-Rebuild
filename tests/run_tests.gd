@@ -11,6 +11,11 @@ const RegionalStorage = preload("res://systems/inventory/regional_storage.gd")
 const Catalog = preload("res://data/item_catalog.gd")
 const Save = preload("res://core/persistence/save_store.gd")
 const Workbench=preload("res://systems/crafting/workbench.gd")
+const Weather=preload("res://systems/environment/weather.gd")
+const Rain=preload("res://systems/environment/sheltered_rain.gd")
+const Kitchen=preload("res://systems/food/kitchen.gd")
+const Audio=preload("res://systems/audio/world_audio.gd")
+const Clock=preload("res://systems/environment/day_cycle.gd")
 const Wounds = preload("res://systems/survival/wounds.gd")
 var failures := 0
 var checks := 0
@@ -49,6 +54,60 @@ func aim(world: Node3D, id: String, at: Vector3) -> void:
 func run() -> void:
 	# Never touch a real player save, including on Windows.
 	Save.directory = "user://afterfall_test_%d_%d" % [OS.get_process_id(),Time.get_ticks_usec()]
+	Audio.prefs_path="user://afterfall_test_audio_%d.cfg" % OS.get_process_id()
+	var wet_weather:Dictionary={}
+	var rain_at:float=0.0
+	for cycle in range(1,35,2):
+		var sample:=Weather.sample(638412,cycle*Weather.SLOT_SECONDS+20)
+		if sample.rain>0.9:
+			wet_weather=sample
+			rain_at=cycle*Weather.SLOT_SECONDS+20
+			break
+	verify(not wet_weather.is_empty(),"seed produces rain events")
+	verify(Weather.sample(638412,rain_at)==wet_weather,"weather reconstructed exactly by seed and time")
+	verify(Weather.sample(638412,0.0).rain==0.0 and Weather.sample(638412,5.0*Clock.DAY_SECONDS).season=="Verão","clear start, seasonal calendar")
+	verify(wet_weather.humidity>=0.7 and wet_weather.wind>0.5,"rain changes humidity and wind")
+	var climate_needs:=Needs.new()
+	var indoors:=Needs.new()
+	climate_needs.advance(90,false,{"rain":1.0,"temperature":9.0,"wind":0.8})
+	indoors.advance(90,false,{"rain":1.0,"temperature":9.0,"wind":0.8,"sheltered":true})
+	verify(climate_needs.wetness>45 and indoors.wetness==0.0,"roof prevents rain exposure")
+	verify(climate_needs.body_temperature<indoors.body_temperature,"shelter buffers temperature")
+	climate_needs.advance(20,false,{"underwater":true,"swimming":true})
+	verify(climate_needs.oxygen==0.0 and climate_needs.hp<100 and Wounds.severity(climate_needs.wound_state)==0,"suffocation damages without creating bleeding")
+	climate_needs.advance(5,false,{"sheltered":true})
+	verify(climate_needs.oxygen==100.0 and climate_needs.wetness<100.0,"surface replenishes oxygen; cover dries")
+	climate_needs.sleep_debt=80.0
+	climate_needs.energy=20.0
+	verify(climate_needs.stamina_factor()<0.85 and climate_needs.rest() and climate_needs.sleep_debt==52.0,"sleep debt and energy affect movement, bed restores")
+	var restored_needs:=Needs.new()
+	verify(restored_needs.restore(climate_needs.snapshot()) and restored_needs.snapshot()==climate_needs.snapshot(),"weather exposure and physiology persist")
+	var corrupt_needs:=climate_needs.snapshot()
+	corrupt_needs.oxygen=-1.0
+	verify(not restored_needs.restore(corrupt_needs),"invalid oxygen rejected")
+	# Water is renewable but bottles/fuel are conserved.
+	var drink_inv:=Inventory.new()
+	var water_needs:=Needs.new()
+	var stove:=Kitchen.new()
+	verify(drink_inv.change({"clean_water":2,"wood":1}),"water cycle supplies")
+	verify(water_needs.consume(drink_inv,"clean_water",0) and drink_inv.amount("empty_bottle")==1 and drink_inv.amount("clean_water")==1,"drinking returns exact reusable bottle")
+	verify(Kitchen.fill(drink_inv) and drink_inv.amount("empty_bottle")==0 and drink_inv.amount("raw_water")==1,"water filling converts rather than generates containers")
+	verify(not Kitchen.fill(drink_inv),"no filling without bottle")
+	verify(stove.start(drink_inv) and drink_inv.amount("raw_water")==0 and drink_inv.amount("wood")==0,"treatment spends raw water and fuel")
+	verify(not stove.start(drink_inv) and not stove.collect(drink_inv),"cannot collect before completion or double start")
+	stove.step(5.0)
+	var saved_stove:=Kitchen.new()
+	verify(saved_stove.restore(stove.snapshot()) and saved_stove.remaining==7.0,"unfinished treatment persists")
+	saved_stove.step(7.0)
+	var busy_bag:=Inventory.new()
+	busy_bag.capacity=1
+	busy_bag.change({"wood":10})
+	verify(not saved_stove.collect(busy_bag) and saved_stove.ready==1,"full inventory cannot lose ready water")
+	verify(saved_stove.collect(drink_inv) and saved_stove.ready==0 and drink_inv.amount("clean_water")==2,"water loop conserves two bottles")
+	var full_drink:=Inventory.new()
+	full_drink.capacity=1
+	full_drink.change({"clean_water":2})
+	verify(not water_needs.consume(full_drink,"clean_water") and full_drink.amount("clean_water")==2,"drinking refuses atomically if no room for empty bottle")
 	var inv := Inventory.new()
 	inv.capacity = 1
 	verify(inv.change({"apple":8}),"stack accepted")
@@ -203,6 +262,28 @@ func run() -> void:
 	main.enter_world(638412,{})
 	await settle(8)
 	var world: Node3D = main.game
+	verify(world.audio.loops.size()==3 and world.audio.enemy.stream==null,"bounded audio controller with 3 ambience tracks")
+	world.audio.set_level("effects",0.0)
+	verify(world.audio.levels.effects==0 and world.audio.levels.ambience>0,"separate volume controls")
+	world.audio.set_level("effects",0.7)
+	var roof_center:Vector3=world.region.house.global_position+Vector3.UP*0.3
+	verify(world.stream.sheltered_at(roof_center),"actual house roof casts shelter ray")
+	verify(not world.stream.sheltered_at(world.player.position),"initial outdoor player not sheltered")
+	var roof_drop:float=Rain.surface_y(world.get_world_3d().direct_space_state,Vector2(roof_center.x+0.8,roof_center.z),20.0)
+	verify(roof_drop>roof_center.y+2.0,"rain ray terminates above interior")
+	world.stream.update_light(rain_at)
+	verify(world.stream.environment.fog_density>0.0028 and world.stream.weather.rain>0.9,"rain and fog applied to actual world")
+	world.stream.step_rain(world.player.position,0.1,false)
+	verify(world.stream.rain.multimesh.visible_instance_count>0 and world.stream.rain.multimesh.visible_instance_count<=240,"bounded physical rain drops")
+	world.stream.update_light(0.0)
+	world.stream.step_rain(world.player.position,0.1,false)
+	verify(world.stream.rain.multimesh.visible_instance_count==0,"rain stops in clear interval")
+	Input.action_press("crouch")
+	await settle(3)
+	verify(world.player.crouching and world.player.capsule_shape.height<1.2 and world.player.view.position.y<1.2,"live crouch alters collision and camera")
+	Input.action_release("crouch")
+	await settle(3)
+	verify(not world.player.crouching and world.player.capsule_shape.height>1.7,"live stand restores capsule")
 	verify(world.region.targets.size()>=10,"world interaction targets")
 	var clinic: Node3D=world.stream.regions[Vector2i(-1,1)]
 	verify(clinic.storage.inventories["clinica_medicamentos"].amount("medkit")==1,"clinic contains functional medicine")
@@ -343,6 +424,14 @@ func run() -> void:
 	await settle(140)
 	verify(world.player.swimming,"deep water swimming uses buoyancy")
 	verify(world.player.position.y > Terrain.WATER_Y-1.0,"surface swimming prevents permanent sinking")
+	Input.action_press("crouch")
+	await settle(75)
+	verify(world.player.underwater and world.needs.oxygen<100.0,"live diving submerges and drains oxygen")
+	Input.action_release("crouch")
+	Input.action_press("jump")
+	await settle(90)
+	Input.action_release("jump")
+	verify(not world.player.underwater and world.needs.oxygen>90.0,"jump resurfaces and replenishes breath")
 	# Region generation and persistence are checked independently of the first map.
 	var profile := Profile.new()
 	profile.configure(638412)
@@ -414,7 +503,7 @@ func run() -> void:
 	verify(world.region.coord==Vector2i(1,0) and world.region.door_open and not world.region.targets.has("casa_maca"),"door and loot restored after regional unload")
 	verify(world.save_world(false),"save from outside origin")
 	var regional := Save.read(world.seed_value)
-	verify(regional.format==5 and regional.regions.has("0,0") and regional.regions.has("1,0"),"regional format retains both changes")
+	verify(regional.format==6 and regional.regions.has("0,0") and regional.regions.has("1,0"),"regional format retains both changes")
 	verify(regional.position[0]>122.0,"global coordinates saved")
 	var invalid := regional.duplicate(true)
 	invalid.regions["5,0"]={"collected":[],"door_open":false}
@@ -430,7 +519,7 @@ func run() -> void:
 	legacy_file.store_string(JSON.stringify(legacy))
 	legacy_file.close()
 	var upgraded := Save.read_file(Save.path_for(world.seed_value)+".legacy",world.seed_value)
-	verify(upgraded.format==5 and upgraded.regions["0,0"].collected.has(first_tree_id) and upgraded.regions["0,0"].door_open,"v1 file migrates without losing collected tree or door")
+	verify(upgraded.format==6 and upgraded.regions["0,0"].collected.has(first_tree_id) and upgraded.regions["0,0"].door_open,"v1 file migrates without losing collected tree or door")
 	main.leave_world()
 	await settle()
 	main.enter_world(638412,regional)
@@ -582,7 +671,7 @@ func run() -> void:
 		version2.regions[key].erase("drops")
 	verify(Save.validate(version2,world.seed_value),"v2 save accepted")
 	var migrated:=Save.upgrade(version2)
-	verify(migrated.format==5 and migrated.regions["1,0"].collected.has("casa_maca") and migrated.regions["1,0"].containers.is_empty(),"v2 migration preserves visited regional state")
+	verify(migrated.format==6 and migrated.regions["1,0"].collected.has("casa_maca") and migrated.regions["1,0"].containers.is_empty(),"v2 migration preserves visited regional state")
 	# Backpack pickup at rural site via real ray, equipment and quickbar UI.
 	world.player.position=world.stream.ground_at(0,-Layout.SIZE+16)+Vector3.UP*0.15
 	world.player.velocity=Vector3.ZERO
@@ -663,7 +752,16 @@ func run() -> void:
 	v3.erase("inventory_slots")
 	verify(Save.validate(v3,world.seed_value),"v3 counts-only save still valid")
 	var v4:=Save.upgrade(v3)
-	verify(v4.format==5 and v4.inventory_slots.size()==12 and v4.equipment.hand=="axe","v3 migration preserves axe and capacity")
+	verify(v4.format==6 and v4.inventory_slots.size()==12 and v4.equipment.hand=="axe","v3 migration preserves axe and capacity")
+	var legacy_current:=gear_save.duplicate(true)
+	legacy_current.format=5
+	for key in ["oxygen","wetness","body_temperature","sleep_debt"]:
+		legacy_current.needs.erase(key)
+	var migrated_current:Dictionary=Save.upgrade(legacy_current)
+	var canonical_current:=Inventory.new()
+	canonical_current.capacity=Gear.expected_capacity(gear_save.equipment)
+	canonical_current.restore_slots(gear_save.inventory_slots)
+	verify(Save.validate(legacy_current,world.seed_value) and migrated_current.format==6 and migrated_current.needs.oxygen==100.0 and migrated_current.inventory_slots==canonical_current.slots_snapshot(),"v5 migration preserves exact durable inventory, adds survival defaults")
 	var legacy4:=gear_save.duplicate(true)
 	legacy4.format=4
 	legacy4.equipment.erase("torso")
@@ -683,7 +781,20 @@ func run() -> void:
 		verify(zombie.animation!=null and zombie.animation.get_animation_list().size()>=5,"animated zombie asset imported")
 		var zpos:=zombie.global_position
 		world.region=threat_region
+		zombie.rotation.y=0.0
+		zombie.memory=0.0
 		world.player.position=zpos+Vector3(0,0.05,10)
+		await settle(3)
+		verify(zombie.memory==0.0 and zombie.investigation==0.0,"quiet player behind enemy not seen")
+		# A sprint/noisy action behind the enemy triggers investigation rather than sight.
+		world.noise_timer=0.8
+		await settle(2)
+		verify(zombie.mode in ["investigate","chase"],"audible movement attracts investigation")
+		world.noise_timer=0.0
+		zombie.rotation.y=0.0
+		zombie.memory=0.0
+		zombie.investigation=0.0
+		world.player.position=zpos+Vector3(0,0.05,-10)
 		await settle(3)
 		verify(zombie.mode=="chase" and zombie.memory>0,"line of sight begins chase")
 		world.player.position=zpos+Vector3(0,0.05,35)
@@ -708,6 +819,32 @@ func run() -> void:
 		await aim(world,"zombie_0",zombie.global_position+Vector3(0,0.05,1.5))
 		verify(world.attack_target() and threat_region.collected.has("zombie_0"),"defeated threat is finite")
 		verify(not threat_region.state_snapshot().has("threat"),"dead threat is not saved as active")
+	# Actual world interaction: surface ray -> filled bottle -> stove -> drink.
+	world.inventory=Inventory.new()
+	world.equipment=Gear.new()
+	world.inventory.change({"empty_bottle":1,"wood":1})
+	world.player.position=Vector3(swim_point.x,0.8,swim_point.y)
+	world.player.velocity=Vector3.ZERO
+	world.player.pitch=-1.35
+	world.player.view.rotation.x=-1.35
+	await settle(10)
+	verify(world.can_fill_water(),"open lake surface reachable by valid ray")
+	world.current_target=null
+	world.interact()
+	verify(world.inventory.amount("raw_water")==1 and world.inventory.amount("empty_bottle")==0,"F fills bottle from actual water surface")
+	var origin_region:Node3D=world.stream.regions[Vector2i.ZERO]
+	var cooking:Node3D=origin_region.targets["field_kitchen"]
+	await aim(world,"field_kitchen",cooking.global_position+Vector3(0,0.08,1.9))
+	verify(world.current_target==cooking,"field kitchen interactable by ray")
+	world.interact()
+	verify(world.kitchen.pending==1 and world.kitchen.remaining>0.0 and world.inventory.amount("raw_water")==0,"F starts treatment at physical kitchen")
+	var processing_save:Dictionary=world.snapshot()
+	verify(Save.validate(processing_save,world.seed_value) and processing_save.kitchen.pending==1,"in-progress kitchen included in world save")
+	world.kitchen.step(12.0)
+	await aim(world,"field_kitchen",cooking.global_position+Vector3(0,0.08,1.9))
+	world.interact()
+	verify(world.kitchen.ready==0 and world.inventory.amount("clean_water")==1,"F collects ready water from kitchen")
+	verify(world.needs.consume(world.inventory,"clean_water") and world.inventory.amount("empty_bottle")==1,"consuming refilled water preserves bottle")
 	main.queue_free()
 	await settle()
 	var test_dir := DirAccess.open(Save.directory)
@@ -715,5 +852,6 @@ func run() -> void:
 		for file in test_dir.get_files():
 			DirAccess.remove_absolute(Save.directory.path_join(file))
 		DirAccess.remove_absolute(Save.directory)
+	DirAccess.remove_absolute(Audio.prefs_path)
 	print("Afterfall: %d verificações, %d falhas." % [checks,failures])
 	quit(1 if failures else 0)

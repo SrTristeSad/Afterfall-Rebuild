@@ -6,7 +6,9 @@ Gerado por `godot --headless --path . -s tools/export_catalog.gd`. Fonte: `data/
 |---|---|---|---:|---:|---|
 | apple | Maçã | Alimentos | 8 | 0.18 kg | Consumir para restaurar fome e um pouco de sede. |
 | canned_food | Conserva | Alimentos | 6 | 0.35 kg | Consumir como alimento durável. |
-| clean_water | Água potável | Bebidas | 6 | 0.60 kg | Beber para recuperar hidratação. |
+| clean_water | Água potável | Bebidas | 6 | 0.60 kg | Beber para recuperar hidratação; mantém a garrafa vazia. |
+| empty_bottle | Garrafa vazia | Recipientes | 6 | 0.08 kg | Encher mirando água superficial; reaproveitar após beber. |
+| raw_water | Água bruta | Recursos | 6 | 0.60 kg | Recurso não potável no jogo. Tratar na cozinha de campo. |
 | scrap_iron | Sucata de ferro | Sucata | 12 | 0.70 kg | Fundir na fornalha universal para obter ferro líquido. |
 | wood | Madeira | Recursos florestais | 10 | 1.00 kg | Combustível da fornalha inicial. |
 | iron_bar | Barra de ferro | Metais recuperados | 12 | 0.70 kg | Fabricar e reparar ferramentas e proteção na bancada. |

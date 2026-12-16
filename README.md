@@ -1,4 +1,4 @@
-# Afterfall: Rebuild — 0.2.1
+# Afterfall: Rebuild — 0.3.0
 
 Sobrevivência sandbox pós-apocalíptica 3D, single-player e offline. Projeto autoral de SrTristeSad, construído em Godot 4/GDScript. **Marco pré-alfa**: mundo regional explorável e cadeia inicial de reaproveitamento, não o Alfa 1.
 
@@ -11,7 +11,8 @@ Sobrevivência sandbox pós-apocalíptica 3D, single-player e offline. Projeto a
 | Controle | Ação |
 |---|---|
 | WASD + mouse | Andar e olhar |
-| Shift / espaço | Correr / pular |
+| Shift / espaço | Correr / pular (subir à superfície na água) |
+| Ctrl | Agachar; manter pressionado na água profunda para mergulhar |
 | F | Interagir com o objeto sob a mira (inclusive atacar infectado) |
 | Clique esquerdo / G | Atacar infectado sob a mira a curta distância |
 | Tab | Inventário visual: equipar, dividir, arrastar, consumir, tratar ou soltar |
@@ -33,6 +34,10 @@ Sobrevivência sandbox pós-apocalíptica 3D, single-player e offline. Projeto a
 - Associe alimentos, medicamentos ou o machado aos quatro atalhos. O machado deve estar equipado na mão para cortar árvores.
 - Recupere tecido em propriedades rurais e postos médicos; use a bancada para fabricar curativos, colete e reparar ou desmontar equipamento. A condição acompanha o item ao trocar de slot, guardar ou soltar.
 - Ao seguir a estrada para a região (0,1), explore mais adiante: um infectado pode perseguir você quando avistado. Acerte de perto com machado ou punhos; equipe o colete para reduzir dano e use medicamentos para tratar ferimentos.
+- Observe chuva, neblina, estações, dia/noite e conforto térmico. Telhados interrompem a chuva e protegem contra umidade; roupas molhadas secam gradualmente.
+- Mergulhe com Ctrl e suba com Espaço; acompanhe oxigênio no HUD. Agachar diminui ruído e velocidade em terra. Infectados investigam sons e têm campo visual.
+- Após beber água potável, mantenha a garrafa vazia. Mire na superfície de rio/lago e use F para encher; leve à cozinha de campo (ao lado da oficina). Trate até duas unidades com 1 madeira em 12 segundos e recolha individualmente com F. Deixe espaço para a garrafa vazia.
+- Use a cama para descansar e avançar duas horas do jogo; ameaças próximas impedem descanso. Ajuste volumes ambiente/efeitos no menu de pausa.
 - Use o mapa (M) para consultar setores já visitados; não revela automaticamente os vizinhos carregados.
 - Solte itens em piso seco a partir da mochila; mire e use F para recuperá-los.
 - Salve, feche e carregue o mundo: recursos recolhidos, árvores cortadas, porta, necessidades e produção persistem.

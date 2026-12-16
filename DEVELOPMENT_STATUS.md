@@ -1,14 +1,14 @@
-# Estado atual — 0.2.1
+# Estado atual — 0.3.0
 
-**Última implementação:** fabricação por receitas, manutenção, durabilidade individual, proteção e primeira ameaça animada, com combate e ferimentos conectados. Mantidos todos os sistemas de mundo e armazenamento. O documento AGENTS.md contém o prompt autoral original integralmente. Esta é a primeira pré-alfa, não o Alfa 1.
+**Última implementação:** clima, abrigo, sobrevivência ambiental, furtividade, áudio e ciclo de água reutilizável integrados. Mantidos todos os sistemas de mundo e armazenamento. O documento AGENTS.md contém o prompt autoral original integralmente. Esta é a primeira pré-alfa, não o Alfa 1.
 
 ## Funcional
 - Menu, nova semente, continuar e mundos separados.
 - Sistema offline, terreno determinístico contínuo, rio, lago inicial, floresta, casas acessíveis, postos de recuperação, estradas e pontes. Nove regiões vizinhas ativas, com carga gradual.
-- Movimento/corrida/pulo/natação superficial, animações do personagem e duas câmeras.
+- Movimento/corrida/pulo/natação e mergulho, animações do personagem e duas câmeras.
 - HUD contextual PT-BR, bússola, mochila, necessidades, consumo e descanso básico.
 - Recuperação finita de sucata; processamento com duração, molde sem perda em mochila cheia, fabricação de machado, coleta de madeira.
-- Salvamento JSON v5 com migração de v1/v2/v3/v4, autosave, gravação segura, backup, restauração de objetos cortados/coletados e processo industrial.
+- Salvamento JSON v6 com migração de v1/v2/v3/v4/v5, autosave, gravação segura, backup, restauração de objetos cortados/coletados e processo industrial.
 - Depósitos de distribuição, oficinas mecânicas, propriedades rurais, postos médicos e mercearias adicionados sobre terreno existente, com rampas e recursos contextuais.
 - Recipientes de 24 espaços (pilhas), transferência bilateral por quantidade, estoque vazio persistente, soltura de itens e recuperação em piso seco.
 - Curativos +18 vida e −1 nível de sangramento; kit médico +50 e encerra sangramento. Mapa de setores visitados, com detalhes do local.
@@ -19,16 +19,21 @@
 - Bancada com três receitas, reparo e desmontagem; tecido finito em recipientes rurais e médicos.
 - Durabilidade individual de machado e colete preservada em transferências, drops e saves; quebra impede uso até reparar.
 - Colete improvisado equipável com redução real de dano; combate com punhos/machado, infectados animados com visão, memória e retorno. Infectados derrotados não reaparecem.
+- Clima derivado da semente/tempo: chuva, nuvens, neblina, vento, umidade, temperatura e quatro estações; colisões interrompem gotas em telhados; abrigo combate umidade e frio.
+- Energia e sono afetam movimento; descanso adianta duas horas com custos de necessidades e progresso de processos. Oxigênio, afogamento sem sangramento, mergulho e recuperação de fôlego.
+- Agachar reduz ruído e campo visual efetivo das ameaças. Infectado investiga sons, percebe por cone e contorna obstáculos simples.
+- Áudio procedural do legado em OGG (11 efeitos/ambientes); volume de ambiente/efeitos controlável e persistido à parte. Passos secos/molhados, sons de infectado e combate.
+- Coleta por mira na superfície de água, garrafa vazia conservada após consumo, cozinha de campo com tratamento de 12s, combustível e produto pronto persistentes.
 - Testes reais de execução headless e workflow CI configurado.
 
 ## Parcial
 - Controles digitais de toque (não testados no aparelho).
 - Inventário por slots com durabilidade em duas classes; faltam validade, catálogo extenso, reparos e proteção mais abrangentes. Modelos de equipamentos ainda precisam de avaliação visual.
-- Combate e ferimentos integrados em escopo inicial: IA sem navegação por malha, apenas infectados de um tipo em locais selecionados; falta áudio, outras ameaças, armas e variedade.
-- Estações fixas na oficina, somente ferro; sem colocação pelo jogador.
+- Combate e ferimentos integrados em escopo inicial: IA com evasão local mas sem navegação global, infectados de um tipo em locais selecionados; faltam outras ameaças, armas e variedade.
+- Estações fixas na oficina e cozinha, somente ferro e tratamento de água; sem colocação pelo jogador. Fraturas, infecções, alimentos perecíveis, culinária de refeições e proteção térmica diversificada ainda pendentes.
 
 ## Próxima tarefa
-**Próximo: 0.3.0.** Expandir sobrevivência, condições ambientais, clima e áudio; aprimorar percepção/obstáculos e variedade de ameaças, condições de recuperação e interface. Avaliar qualidade visual, desempenho e entradas em hardware; depois avançar para construção (0.4).
+**Próximo: 0.4.0 (construção, armazenamento e abrigo).** Implementar fundações, pisos, paredes, portas e telhados construíveis, prévia/rotação/encaixe, custo e persistência; conectar cobertura real ao clima. Continuar ampliação de sobrevivência e culinária nos marcos seguintes.
 
 A geração regional é a fundação: cidades extensas, fábricas, cavernas e agricultura ativa ainda não existem; a propriedade rural é um abrigo/estoque inicial, não uma fazenda funcional.
 
@@ -46,6 +51,7 @@ Depois, expandir catálogo, inventário, ameaças, construção, agricultura/eco
 - Oficina pré-existente para permitir ciclo jogável antes de construção.
 - Paleta natural, formas das estações reaproveitadas, cabana de geometria própria.
 - Compatibility renderer; Godot 4.8 disponível neste ambiente.
+- Balanceamento 0.3.0: 5 dias por estação, dia de 720s, oxigênio −7/s submerso, tratamento de água até 2 unidades em 12s por madeira, descanso de 2h virtuais. Valores provisórios.
 - Proposta: manter GDScript sem addons inicialmente e testar candidatos no marco necessário.
 
 ## Pendências
