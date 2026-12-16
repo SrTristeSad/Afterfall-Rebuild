@@ -24,6 +24,7 @@ const Placement=preload("res://systems/construction/build_placement.gd")
 const Network=preload("res://systems/automation/network.gd")
 const Industry=preload("res://systems/industry/recipes.gd")
 const Machine=preload("res://systems/industry/machine.gd")
+const Woodland=preload("res://systems/ecosystem/woodland.gd")
 const VehicleData=preload("res://systems/vehicles/vehicle_data.gd")
 const VehicleMechanics=preload("res://systems/vehicles/mechanics.gd")
 var failures := 0
@@ -512,7 +513,7 @@ func run() -> void:
 	verify(world.region.coord==Vector2i(1,0) and world.region.door_open and not world.region.targets.has("casa_maca"),"door and loot restored after regional unload")
 	verify(world.save_world(false),"save from outside origin")
 	var regional := Save.read(world.seed_value)
-	verify(regional.format==11 and regional.regions.has("0,0") and regional.regions.has("1,0"),"regional format retains both changes")
+	verify(regional.format==12 and regional.regions.has("0,0") and regional.regions.has("1,0"),"regional format retains both changes")
 	verify(regional.position[0]>122.0,"global coordinates saved")
 	var invalid := regional.duplicate(true)
 	invalid.regions["5,0"]={"collected":[],"door_open":false}
@@ -528,7 +529,7 @@ func run() -> void:
 	legacy_file.store_string(JSON.stringify(legacy))
 	legacy_file.close()
 	var upgraded := Save.read_file(Save.path_for(world.seed_value)+".legacy",world.seed_value)
-	verify(upgraded.format==11 and upgraded.regions["0,0"].collected.has(first_tree_id) and upgraded.regions["0,0"].door_open,"v1 file migrates without losing collected tree or door")
+	verify(upgraded.format==12 and upgraded.regions["0,0"].collected.has(first_tree_id) and upgraded.regions["0,0"].door_open,"v1 file migrates without losing collected tree or door")
 	main.leave_world()
 	await settle()
 	main.enter_world(638412,regional)
@@ -680,7 +681,7 @@ func run() -> void:
 		version2.regions[key].erase("drops")
 	verify(Save.validate(version2,world.seed_value),"v2 save accepted")
 	var migrated:=Save.upgrade(version2)
-	verify(migrated.format==11 and migrated.regions["1,0"].collected.has("casa_maca") and migrated.regions["1,0"].containers.is_empty(),"v2 migration preserves visited regional state")
+	verify(migrated.format==12 and migrated.regions["1,0"].collected.has("casa_maca") and migrated.regions["1,0"].containers.is_empty(),"v2 migration preserves visited regional state")
 	# Backpack pickup at rural site via real ray, equipment and quickbar UI.
 	world.player.position=world.stream.ground_at(0,-Layout.SIZE+16)+Vector3.UP*0.15
 	world.player.velocity=Vector3.ZERO
@@ -761,7 +762,7 @@ func run() -> void:
 	v3.erase("inventory_slots")
 	verify(Save.validate(v3,world.seed_value),"v3 counts-only save still valid")
 	var v4:=Save.upgrade(v3)
-	verify(v4.format==11 and v4.inventory_slots.size()==12 and v4.equipment.hand=="axe","v3 migration preserves axe and capacity")
+	verify(v4.format==12 and v4.inventory_slots.size()==12 and v4.equipment.hand=="axe","v3 migration preserves axe and capacity")
 	var legacy_current:=gear_save.duplicate(true)
 	legacy_current.format=5
 	for key in ["oxygen","wetness","body_temperature","sleep_debt"]:
@@ -770,7 +771,7 @@ func run() -> void:
 	var canonical_current:=Inventory.new()
 	canonical_current.capacity=Gear.expected_capacity(gear_save.equipment)
 	canonical_current.restore_slots(gear_save.inventory_slots)
-	verify(Save.validate(legacy_current,world.seed_value) and migrated_current.format==11 and migrated_current.needs.oxygen==100.0 and migrated_current.inventory_slots==canonical_current.slots_snapshot(),"v5 migration preserves exact durable inventory, adds survival defaults")
+	verify(Save.validate(legacy_current,world.seed_value) and migrated_current.format==12 and migrated_current.needs.oxygen==100.0 and migrated_current.inventory_slots==canonical_current.slots_snapshot(),"v5 migration preserves exact durable inventory, adds survival defaults")
 	var legacy4:=gear_save.duplicate(true)
 	legacy4.format=4
 	legacy4.equipment.erase("torso")
@@ -866,8 +867,10 @@ func run() -> void:
 	await test_industry(world,world.stream.regions[Vector2i.ZERO])
 	test_network_data()
 	await test_network_world(world,world.stream.regions[Vector2i.ZERO])
+	await test_woodland(world)
 	test_vehicle_data()
 	await test_vehicle_world(main,world)
+	await test_long_survival(main.game)
 	main.queue_free()
 	await settle(12)
 	var test_dir := DirAccess.open(Save.directory)
@@ -1020,7 +1023,7 @@ func test_farming(world:Node3D,region:Node3D)->void:
 	for sector in old.regions.values():
 		for field in ["plots","fish_cells","regrowth"]:
 			sector.erase(field)
-	verify(Save.validate(old,world.seed_value) and Save.upgrade(old).format==11,"v7 migration preserves built world")
+	verify(Save.validate(old,world.seed_value) and Save.upgrade(old).format==12,"v7 migration preserves built world")
 	var inv:=Inventory.new()
 	verify(inv.change({"seed_greens":2,"seed_carrot":1,"seed_tomato":1,"seed_apple":1,"raw_water":2,"compost":1}),"farm test supplies")
 	var row:=Farm.make(Vector2i.ZERO,0.3,0.0,0.72)
@@ -1344,7 +1347,7 @@ func test_industry(world:Node3D,region:Node3D)->void:
 		for id in state.buildings.keys():
 			if state.buildings[id].kind in Industry.KINDS:
 				state.buildings.erase(id)
-	verify(Save.validate(old,world.seed_value) and Save.upgrade(old).format==11,"format 8 migration")
+	verify(Save.validate(old,world.seed_value) and Save.upgrade(old).format==12,"format 8 migration")
 
 func test_network_data()->void:
 	var state:=Network.initial()
@@ -1584,7 +1587,7 @@ func test_network_world(world:Node3D,region:Node3D)->void:
 		for id in sector.buildings.keys():
 			if sector.buildings[id].kind in Network.KINDS:
 				sector.buildings.erase(id)
-	verify(Save.validate(old,world.seed_value) and Save.upgrade(old).format==11,"format 9 migration")
+	verify(Save.validate(old,world.seed_value) and Save.upgrade(old).format==12,"format 9 migration")
 
 func test_vehicle_data()->void:
 	var row:=VehicleData.create("pickup_0",Vector3.ZERO)
@@ -1743,7 +1746,7 @@ func test_vehicle_world(main:Node,world:Node3D)->void:
 	old.format=10
 	old.erase("vehicles")
 	old.erase("driven_vehicle")
-	verify(Save.validate(old,world.seed_value) and Save.upgrade(old).format==11 and Save.upgrade(old).vehicles.is_empty(),"v10 migration retains prior world")
+	verify(Save.validate(old,world.seed_value) and Save.upgrade(old).format==12 and Save.upgrade(old).vehicles.is_empty(),"v10 migration retains prior world")
 	var read:=Save.read(world.seed_value)
 	var seed_value:int=world.seed_value
 	main.leave_world()
@@ -1786,3 +1789,137 @@ func test_vehicle_world(main:Node,world:Node3D)->void:
 		var time_before:float=restored.elapsed
 		restored.toggle_build_menu()
 		verify(restored.elapsed>=time_before+60.0 and restored.needs.energy>40.0,"mobile sleep advances world and restores energy")
+
+func test_woodland(world:Node3D)->void:
+	var region:Node3D=world.stream.regions[Vector2i.ZERO]
+	var parents:Array=[Vector2(40,40),Vector2(-40,40)]
+	var offer:=Woodland.candidate(24,6,parents,1)
+	verify(offer==Woodland.candidate(24,6,parents,1),"woodland dispersal deterministic")
+	verify(Woodland.plan_days(Woodland.initial(),72000.0).size()==Woodland.MAX_CATCHUP_DAYS,"bounded woodland catchup")
+	verify(Woodland.stage(offer,offer.born)==0 and Woodland.stage(offer,offer.born+2160.0)==3,"four growth stages")
+	var before:int=region.woodland.trees.size()
+	world.elapsed=(floorf(world.elapsed/Woodland.DAY)+1)*Woodland.DAY+1.0
+	world.stream.step_ecology(world.elapsed)
+	await settle()
+	verify(region.woodland.trees.size()>before and region.woodland.trees.size()<=Woodland.MAX_TREES,"uncut forest produces new seedling autonomously")
+	if region.woodland.trees.is_empty():
+		return
+	var id:String=region.woodland.trees.keys()[-1]
+	var row:Dictionary=region.woodland.trees[id]
+	var node:Node3D=region.woodland_nodes[id]
+	verify(node.get_meta("stage")==0 and not region.targets.has(id),"new seedling physical but not harvestable")
+	var first_position:Vector3=node.position
+	world.elapsed+=3*Woodland.DAY
+	world.stream.step_ecology(world.elapsed)
+	await settle()
+	verify(region.woodland_nodes[id].get_meta("stage")==3 and region.targets.has(id),"seedling matures with physical harvest target")
+	var saved:Dictionary=world.snapshot()
+	verify(Save.validate(saved,world.seed_value) and saved.regions["0,0"].woodland.trees.has(id),"seedlings persist in format 12")
+	var invalid:=saved.duplicate(true)
+	invalid.regions["0,0"].woodland.trees[id].born=world.elapsed+1.0
+	verify(not Save.validate(invalid,world.seed_value),"future seedling rejected")
+	var legacy:=saved.duplicate(true)
+	legacy.format=11
+	for sector in legacy.regions.values(): sector.erase("woodland")
+	verify(Save.validate(legacy,world.seed_value) and Save.upgrade(legacy).format==12,"v11 vehicle save migrates")
+	world.stream.unload_region(Vector2i.ZERO)
+	world.stream.load_region(Vector2i.ZERO)
+	world.region=world.stream.regions[Vector2i.ZERO]
+	region=world.region
+	await settle()
+	verify(region.woodland_nodes[id].position.distance_to(first_position)<0.01 and region.targets.has(id),"mature wild tree restored across streaming")
+	var tree:Node3D=region.targets[id]
+	var cell:=Farm.cell_at(tree.position)
+	var fertility:float=region.soil_fertility(cell)
+	region.note_tree_cut(id,world.elapsed)
+	region.mark_collected(id)
+	await settle()
+	verify(not region.woodland.trees.has(id) and region.scar_nodes.has(id) and region.regrowth.has(id) and region.soil_fertility(cell)<fertility,"cut leaves physical stump and visual soil scar")
+	var cut_save:Dictionary=world.snapshot()
+	verify(Save.validate(cut_save,world.seed_value),"wild tree harvest record valid")
+	world.stream.unload_region(Vector2i.ZERO)
+	world.stream.load_region(Vector2i.ZERO)
+	world.region=world.stream.regions[Vector2i.ZERO]
+	region=world.region
+	await settle()
+	verify(region.scar_nodes.has(id) and not region.woodland_nodes.has(id),"scar persists without harvested tree respawn")
+	world.elapsed=maxf(world.elapsed,float(region.regrowth[id].ready)+1.0)
+	world.stream.step_ecology(world.elapsed)
+	await settle()
+	verify(not region.scar_nodes.has(id) and not region.regrowth.has(id) and not region.collected.has(id),"scar heals and cut ID pruned")
+	verify(Save.validate(world.snapshot(),world.seed_value),"successive ecology save stays valid")
+
+func test_long_survival(world:Node3D)->void:
+	# Accelerated simulation of five additional days in an already explored and
+	# saved world. Supplies are a finite test fixture; food and water use real
+	# conservation/cooking/consumption rather than resetting needs every day.
+	if world.driver_id!="":
+		world.exit_vehicle()
+	world.player.position=world.stream.ground_at(0,9)+Vector3.UP*0.15
+	world.player.velocity=Vector3.ZERO
+	world.stream.set_focus(world.player.position)
+	await settle(12)
+	world.inventory=Inventory.new()
+	world.equipment=Gear.new()
+	world.needs=Needs.new()
+	world.kitchen=Kitchen.new()
+	world.inventory.change({"empty_bottle":2,"wood":10,"canned_food":1})
+	var region:Node3D=world.stream.regions[Vector2i.ZERO]
+	var fish_key:String=""
+	for x in range(-108,109,6):
+		for z in range(-108,109,6):
+			if region.terrain.water_depth(x,z)>1.25:
+				fish_key=Fish.key(Vector3(x,0,z))
+				break
+		if fish_key!="": break
+	verify(fish_key!="","long scenario uses a physically wet fishing cell")
+	var elapsed_start:float=world.elapsed
+	var recipes:int=0
+	var fish_count:int=0
+	var drinks:int=0
+	var rests:int=0
+	var all_steps:=true
+	for step in range(60):
+		world.elapsed+=60.0
+		world.stream.step_ecology(world.elapsed)
+		var conditions:Dictionary=Weather.sample(world.seed_value,world.elapsed)
+		conditions.sheltered=true
+		world.needs.advance(60.0,false,conditions)
+		if world.needs.water<42.0:
+			var filled:bool=Kitchen.fill(world.inventory) and Kitchen.fill(world.inventory)
+			var started:bool=filled and world.kitchen.start(world.inventory)
+			if started:
+				world.kitchen.step(12.0)
+				recipes+=1
+				for i in range(2):
+					if world.kitchen.collect(world.inventory) and world.needs.consume(world.inventory,"clean_water"):
+						drinks+=1
+			all_steps=all_steps and started
+		if world.needs.food<45.0:
+			if world.inventory.amount("canned_food")>0:
+				all_steps=all_steps and world.needs.consume(world.inventory,"canned_food")
+			else:
+				var ok:bool=Fish.catch_fish(region.fish_cells,fish_key,world.elapsed,world.inventory)
+				if ok and world.kitchen.start_fish(world.inventory):
+					world.kitchen.step(12.0)
+					if world.kitchen.collect_fish(world.inventory) and world.needs.consume(world.inventory,"cooked_fish"):
+						fish_count+=1
+					else:
+						all_steps=false
+				else:
+					all_steps=false
+		if world.needs.energy<55.0 and world.needs.rest():
+			rests+=1
+		if step%12==11:
+			verify(Save.validate(world.snapshot(),world.seed_value),"day %d full world valid"%(step/12+1))
+		await process_frame
+	verify(all_steps and world.needs.hp>90 and world.elapsed>=elapsed_start+3600.0,"five simulated days sustained without needs reset")
+	verify(recipes>=2 and drinks>=4 and fish_count>=1 and rests>=2 and world.inventory.amount("empty_bottle")==2,"finite fuel, reused bottles, renewable fishing and sleep sustain long run")
+	verify(world.inventory.amount("wood")<10,"long session consumes finite stock")
+	var saved:Dictionary=world.snapshot()
+	verify(saved.regions["0,0"].buildings.size()>0 and saved.regions["0,0"].plots.size()>0 and saved.regions["0,0"].network.devices.size()>0 and Inventory.totals(saved.vehicles.sedan_0.cargo).get("apple",0)==3,"five-day world retains construction farming automation and car cargo")
+	verify(Save.write(world.seed_value,saved) and Save.validate(Save.read(world.seed_value),world.seed_value),"long world writes and reads safely")
+	var metrics:Dictionary=world.stream.generation_metrics()
+	verify(int(metrics.count)>=9 and int(metrics.loaded)<=9 and float(metrics.peak_ms)>=float(metrics.mean_ms),"stream metrics and bounded active sectors")
+	print("Afterfall generation telemetry: %d regions, mean %.2f ms, peak %.2f ms; %d active."%[metrics.count,metrics.mean_ms,metrics.peak_ms,metrics.loaded])
+	print("Afterfall five-day survival: drinks=%d fish=%d rests=%d HP=%.1f wood=%d"%[drinks,fish_count,rests,world.needs.hp,world.inventory.amount("wood")])

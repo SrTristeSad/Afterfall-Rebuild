@@ -17,7 +17,7 @@ O planejamento e os trinta requisitos de Alfa permanecem integralmente em AGENTS
 | 0.6 Reciclagem/indústria | 0.6.0: seis máquinas construíveis, 34 receitas, recuperação finita de objetos, seis intermediários térmicos, transferência manual direta, estoques e lotes individuais; base funcional. Energia, redes, balanceamento e variedade de uso pendentes. |
 | 0.7 Automação/eletricidade/hidráulica | 0.7.0: doze dispositivos construíveis, logística com filtros, dutos térmicos e de água, eletricidade em componentes, fontes renováveis/biomassa, baterias, bombas, reservatórios e irrigação. Produção repetida e save v10. Base representativa; mais peças, sensores, válvulas e iluminação pendentes. |
 | 0.8 Veículos/transporte | 0.8.0: frota de três veículos em dois tipos, recuperação, abastecimento, 14 condições mecânicas, direção com colisões, HUD analógico, duas câmeras, faróis, armazenamento por slots, módulos móveis e save v11. Base representativa; física e variedade a ampliar. |
-| 0.9 Integração, desempenho, salvamento | Próximo: integração do ciclo sandbox, lacunas centrais de ecossistema, validação de desempenho, mundo persistente, revisão visual e exportações. |
+| 0.9 Integração, desempenho, salvamento | 0.9.0: reprodução natural, cicatrizes de corte, save v12, cenário de cinco dias, regressão integrada e otimização/telemetria regional. Estabilização em hardware, qualidade visual, performance de picos e exportações completas ainda pendentes. |
 | Alfa 1 | Não concluído. |
 
 Marcos representam sistemas conectados, e não mera quantidade de arquivos.

@@ -1,4 +1,4 @@
-# Salvamento — formato 11
+# Salvamento — formato 12
 
 Um JSON por semente em `user://worlds`. Dados globais: semente, posição em coordenadas mundiais, tempo, necessidades, processo da fornalha e cozinha, setores visitados e inventário.
 
@@ -30,13 +30,15 @@ Um JSON por semente em `user://worlds`. Dados globais: semente, posição em coo
 - Dispositivos salvam tipo, habilitação; rotas guardam origem/destino/filtro, bateria a carga, gerador madeira/reserva, hidráulicos volume. Validação impede referências órfãs, tipos e capacidades inválidos; remoção desconecta rotas.
 - V9 migra sem perder máquinas/estoques ou receitas; rede começa vazia. A topologia elétrica é reconstruída na carga a partir dos cabos e posições. Até 120 passos de histórico virtual por retorno/avanço.
 
+- `woodland`: último dia processado, até 32 árvores silvestres com posição, dia de nascimento, espécie e variante. Estágio derivado pelo relógio, coordenadas/ID validados, corte não restaura árvore colhida. Cicatriz visual é reconstruída a partir de `regrowth`. V11 migra preservando frota e sistemas anteriores, com sucessão inicial vazia.
+
 ## Veículos
 - `vehicles` contém três IDs estáveis; posição global, yaw, combustível 0–100, 14 condições, módulo, desmontagem e slots físicos (16/24/32). Desmontados ficam registrados sem combustível/carga e nunca reaparecem.
 - `driven_vehicle` vazio ou ID existente e vivo, com posição do personagem próxima ao veículo. Motor e velocidade não persistem: ao carregar, veículo parado e motor desligado.
 - v10 e anteriores recebem frota inicial ao abrir o mundo; bateria/combustível são recursos finitos por ID de coleta.
 
 ## Compatibilidade
-Formatos 1 a 10 são lidos e migrados para 11: posições, estoques, portas, coletas, drops e descoberta preservados. Os formatos 4 e 5 mantêm os espaços exatos e a mochila; objetos duráveis sem condição recebem condição máxima. Quantidades de formatos 1–3 são empilhadas deterministicamente em slots; machado possuído é equipado na mão e atribuído ao atalho 1, mantendo o uso anterior. Formato 6 acrescenta oxigênio, temperatura corporal, umidade da roupa e dívida de sono; clima reconstruído pela semente e pelo tempo. Saves antigos recebem valores padrão dessas condições e cozinha vazia. A cozinha salva quantidade pendente/pronta e tempo restante; estoque pleno não perde produção. Preferências de áudio ficam em `user://audio.cfg`, fora dos mundos. Saves do Dead Harvest não são compatíveis. Infectado ferido/movido salva HP e posição local em `threat`; derrotado guarda ID em `collected`, sem reaparecimento.
+Formatos 1 a 11 são lidos e migrados para 12: posições, estoques, portas, coletas, drops e descoberta preservados. Os formatos 4 e 5 mantêm os espaços exatos e a mochila; objetos duráveis sem condição recebem condição máxima. Quantidades de formatos 1–3 são empilhadas deterministicamente em slots; machado possuído é equipado na mão e atribuído ao atalho 1, mantendo o uso anterior. Formato 6 acrescenta oxigênio, temperatura corporal, umidade da roupa e dívida de sono; clima reconstruído pela semente e pelo tempo. Saves antigos recebem valores padrão dessas condições e cozinha vazia. A cozinha salva quantidade pendente/pronta e tempo restante; estoque pleno não perde produção. Preferências de áudio ficam em `user://audio.cfg`, fora dos mundos. Saves do Dead Harvest não são compatíveis. Infectado ferido/movido salva HP e posição local em `threat`; derrotado guarda ID em `collected`, sem reaparecimento.
 
 Validação antes da gravação, temporário, rotação apenas de save válido e fallback de backup. Limite de leitura 8 MiB; 32 recipientes e 128 drops por região. Salvamento manual/auto a cada 60 segundos de simulação e ao voltar ao menu. Mundo fechado não simula produção; testes isolam seus saves.
 

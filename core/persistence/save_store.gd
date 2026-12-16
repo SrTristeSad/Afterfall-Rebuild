@@ -1,5 +1,6 @@
 extends RefCounted
-const FORMAT := 11
+const FORMAT := 12
+const Woodland=preload("res://systems/ecosystem/woodland.gd")
 const Vehicles=preload("res://systems/vehicles/vehicle_data.gd")
 const Network=preload("res://systems/automation/network.gd")
 const Machine=preload("res://systems/industry/machine.gd")
@@ -69,12 +70,17 @@ static func valid_region_state(value: Variant,elapsed:float=0.0,sector:String="0
 			return false
 	if not Farm.valid(value.get("plots",{}),elapsed) or not Fish.valid(value.get("fish_cells",{}),elapsed):
 		return false
+	if not Woodland.valid(value.get("woodland",Woodland.initial()),elapsed):
+		return false
+	for id in value.get("woodland",Woodland.initial()).trees:
+		if seen.has(id):
+			return false
 	var growth:Variant=value.get("regrowth",{})
 	if not growth is Dictionary or growth.size()>400:
 		return false
 	for id in growth:
 		var row:Variant=growth[id]
-		if not id is String or not id.begins_with("tree_") or id.length()>36 or not seen.has(id) or not row is Dictionary:
+		if not id is String or (not id.begins_with("tree_") and not id.begins_with("wildtree_")) or id.length()>36 or not seen.has(id) or not row is Dictionary:
 			return false
 		if not Farm.number(row.get("x"),-110.0,110.0) or not Farm.number(row.get("z"),-110.0,110.0) or not Farm.number(row.get("ready"),0.0,elapsed+400000.0):
 			return false
@@ -118,7 +124,7 @@ static func validate(data: Variant, seed_value: int) -> bool:
 	if not data is Dictionary or data.get("seed") != seed_value:
 		return false
 	var format: Variant=data.get("format")
-	if format != 1 and format != 2 and format != 3 and format != 4 and format != 5 and format != 6 and format != 7 and format != 8 and format != 9 and format != 10 and format != FORMAT:
+	if format != 1 and format != 2 and format != 3 and format != 4 and format != 5 and format != 6 and format != 7 and format != 8 and format != 9 and format != 10 and format != 11 and format != FORMAT:
 		return false
 	var pos: Variant = data.get("position")
 	if not pos is Array or pos.size() != 3:
@@ -191,6 +197,7 @@ static func upgrade(data: Dictionary) -> Dictionary:
 		result.regions[key]["container_slots"]=result.regions[key].get("container_slots",{})
 		result.regions[key]["buildings"]=result.regions[key].get("buildings",{})
 		result.regions[key]["network"]=result.regions[key].get("network",Network.initial())
+		result.regions[key]["woodland"]=result.regions[key].get("woodland",Woodland.initial())
 		for field in ["plots","fish_cells","regrowth","machines"]:
 			result.regions[key][field]=result.regions[key].get(field,{})
 	var inv:=Inventory.new()

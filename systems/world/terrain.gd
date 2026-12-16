@@ -120,12 +120,18 @@ func make_water_mesh() -> ArrayMesh:
 	var normals := PackedVector3Array()
 	var uv := PackedVector2Array()
 	var indices := PackedInt32Array()
+	vertices.resize(SIDE*SIDE)
+	normals.resize(SIDE*SIDE)
+	uv.resize(SIDE*SIDE)
 	for z in range(SIDE):
+		var pz:=z*STEP-EDGE
+		var center_x:=river_x(pz)
 		for x in range(SIDE):
 			var i: int=z*SIDE+x
-			vertices.append(Vector3(x*STEP-EDGE,0,z*STEP-EDGE))
-			normals.append(Vector3.UP)
-			uv.append(Vector2(WATER_Y-heights[i],river_influence(Vector2(x*STEP-EDGE,z*STEP-EDGE))))
+			var px:=x*STEP-EDGE
+			vertices[i]=Vector3(px,0,pz)
+			normals[i]=Vector3.UP
+			uv[i]=Vector2(WATER_Y-heights[i],1.0-smoothstep(7.0,10.0,absf(px-center_x)))
 	for z in range(SIDE-1):
 		for x in range(SIDE-1):
 			var i: int=z*SIDE+x
@@ -211,20 +217,29 @@ func make_mesh(profile: RefCounted = null, origin: Vector2 = Vector2.ZERO) -> Ar
 			var i := z*SIDE+x
 			var px := x*STEP-EDGE
 			var pz := z*STEP-EDGE
-			vertices[i]=Vector3(px,height_at(px,pz),pz)
-			var dx := height_at(px+STEP,pz)-height_at(px-STEP,pz)
-			var dz := height_at(px,pz+STEP)-height_at(px,pz-STEP)
+			vertices[i]=Vector3(px,heights[i],pz)
+			var dx:float=heights[z*SIDE+mini(x+1,SIDE-1)]-heights[z*SIDE+maxi(x-1,0)]
+			var dz:float=heights[mini(z+1,SIDE-1)*SIDE+x]-heights[maxi(z-1,0)*SIDE+x]
 			# Both regions use the same neighbors for normals on their shared edges.
 			if profile != null and (x==0 or z==0 or x==SIDE-1 or z==SIDE-1):
 				var p := origin+Vector2(px,pz)
 				dx = profile.vertex_height(p+Vector2(STEP,0))-profile.vertex_height(p-Vector2(STEP,0))
 				dz = profile.vertex_height(p+Vector2(0,STEP))-profile.vertex_height(p-Vector2(0,STEP))
 			normals[i]=Vector3(-dx,STEP*2.0,-dz).normalized()
+	# Preallocate once rather than building thousands of six-element arrays.
+	indices.resize((SIDE-1)*(SIDE-1)*6)
+	var offset:=0
 	for z in range(SIDE-1):
 		for x in range(SIDE-1):
 			var i := z*SIDE+x
 			# Godot clockwise front face viewed from above.
-			indices.append_array(PackedInt32Array([i,i+1,i+SIDE,i+1,i+SIDE+1,i+SIDE]))
+			indices[offset]=i
+			indices[offset+1]=i+1
+			indices[offset+2]=i+SIDE
+			indices[offset+3]=i+1
+			indices[offset+4]=i+SIDE+1
+			indices[offset+5]=i+SIDE
+			offset+=6
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX]=vertices

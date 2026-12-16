@@ -1,0 +1,18 @@
+extends SceneTree
+## Reproduce CPU-side streaming timing (not rendered FPS).
+const Stream=preload("res://systems/world/world_stream.gd")
+func _initialize()->void:
+	call_deferred("run")
+func run()->void:
+	var world:=Stream.new()
+	root.add_child(world)
+	world.setup(638412,{},Vector3.ZERO)
+	for at in [Vector3.ZERO,Vector3(250,0,0),Vector3(250,0,250),Vector3.ZERO]:
+		world.set_focus(at)
+		for i in range(15):
+			await process_frame
+	var stats:=world.generation_metrics()
+	print("Stream regions=%d mean_ms=%.2f peak_ms=%.2f active=%d"%[stats.count,stats.mean_ms,stats.peak_ms,stats.loaded])
+	world.queue_free()
+	for i in range(5): await process_frame
+	quit(0 if stats.loaded<=9 and stats.count>9 else 1)

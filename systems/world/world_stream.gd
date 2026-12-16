@@ -20,6 +20,9 @@ var visited: Dictionary = {}
 var focus := Vector2i(999,999)
 var world_seed: int
 var ecology_time:float=0.0
+var region_load_count:int=0
+var region_load_total_usec:int=0
+var region_load_peak_usec:int=0
 var sky: ProceduralSkyMaterial
 var sun: DirectionalLight3D
 var environment: Environment
@@ -69,6 +72,7 @@ func _process(_dt: float) -> void:
 func load_region(coord: Vector2i) -> void:
 	if not Layout.inside(coord) or regions.has(coord):
 		return
+	var started:=Time.get_ticks_usec()
 	var region := Region.new()
 	region.vegetation=vegetation
 	region.name="Region_%d_%d" % [coord.x,coord.y]
@@ -77,6 +81,13 @@ func load_region(coord: Vector2i) -> void:
 	region.position=Vector3(offset.x,0,offset.y)
 	region.setup(world_seed,coord,profile,state_by_key.get(Layout.key(coord),{}))
 	regions[coord]=region
+	var duration:=Time.get_ticks_usec()-started
+	region_load_count+=1
+	region_load_total_usec+=duration
+	region_load_peak_usec=maxi(region_load_peak_usec,duration)
+
+func generation_metrics()->Dictionary:
+	return {"count":region_load_count,"mean_ms":float(region_load_total_usec)/1000.0/maxi(1,region_load_count),"peak_ms":float(region_load_peak_usec)/1000.0,"loaded":regions.size()}
 
 func step_ecology(elapsed:float)->void:
 	ecology_time=elapsed

@@ -1,4 +1,4 @@
-# Afterfall: Rebuild — 0.8.0
+# Afterfall: Rebuild — 0.9.0
 
 Sobrevivência sandbox pós-apocalíptica 3D, single-player e offline. Projeto autoral de SrTristeSad, construído em Godot 4/GDScript. **Marco pré-alfa**: mundo regional explorável e cadeia inicial de reaproveitamento, não o Alfa 1.
 
@@ -50,7 +50,7 @@ Sobrevivência sandbox pós-apocalíptica 3D, single-player e offline. Projeto a
 - Monte baú, cama e bancada sobre pisos; utilize-os com F. H permite manutenção e desmontagem com recuperação parcial de materiais. Móveis vazios podem ser reposicionados. Consulte [CONSTRUCTION.md](CONSTRUCTION.md).
 - Recupere sementes nas propriedades rurais. Fabrique enxada na bancada (1 madeira + 1 barra), equipe, mire em solo seco e use F. Abra o canteiro com F para plantar, irrigar, adubar e colher alimentos e novas sementes. Macieiras continuam produzindo após colher.
 - Fabrique vara de pesca (2 madeira + 1 tecido), equipe e mire em água profunda próxima da margem. F lança a linha, espere 8 segundos, F recolhe; mover-se ou desequipar cancela. O trecho reconstitui seu estoque após um dia do jogo.
-- Cervos animados habitam setores selecionados. Aproxime-se agachado para caçar; recupere carne da carcaça com F e prepare na cozinha juntamente com peixe ou água. Corte excessivo de árvores retarda a recuperação e reduz fertilidade local.
+- Cervos animados habitam setores selecionados. Aproxime-se agachado para caçar; recupere carne da carcaça com F e prepare na cozinha juntamente com peixe ou água. Corte excessivo de árvores retarda a recuperação e reduz fertilidade local; observe tocos e solo exposto recuperando-se. Árvores adultas dispersam mudas silvestres que passam por quatro estágios de crescimento. Consulte [ECOSYSTEM.md](ECOSYSTEM.md).
 - Use o mapa (M) para consultar setores já visitados; não revela automaticamente os vizinhos carregados.
 - Solte itens em piso seco a partir da mochila; mire e use F para recuperá-los.
 - Salve, feche e carregue o mundo: recursos recolhidos, árvores cortadas, porta, necessidades e produção persistem.
@@ -61,4 +61,4 @@ Nenhuma jazida, mineração, multiplayer, dependência de servidor ou compra. As
 
 `test.bat` importa e testa; `update.bat` atualiza sem apagar alterações locais; `diagnostics.bat` identifica dependências; `build.bat` e `build_android.bat` preparam exportações de teste com templates da engine e SDK Android quando disponíveis. Android ainda não validado em aparelho. Use Godot 4.8 para reproduzir a validação local.
 
-Leia [AGENTS.md](AGENTS.md), [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md), [ROADMAP.md](ROADMAP.md), [MIGRATION_REPORT.md](MIGRATION_REPORT.md) e [TEST_REPORT.md](TEST_REPORT.md).
+Consulte [ALPHA_CHECKLIST.md](ALPHA_CHECKLIST.md) para a auditoria dos 30 critérios. Leia [AGENTS.md](AGENTS.md), [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md), [ROADMAP.md](ROADMAP.md), [MIGRATION_REPORT.md](MIGRATION_REPORT.md) e [TEST_REPORT.md](TEST_REPORT.md).

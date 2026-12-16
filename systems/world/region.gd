@@ -17,6 +17,7 @@ const Farm=preload("res://systems/agriculture/farm.gd")
 const Plot=preload("res://systems/agriculture/plot.gd")
 const CropArt=preload("res://systems/agriculture/crop_visuals.gd")
 const Fish=preload("res://systems/ecosystem/fish_stock.gd")
+const Woodland=preload("res://systems/ecosystem/woodland.gd")
 const Furniture = preload("res://systems/world/furniture_art.gd")
 
 const Network=preload("res://systems/automation/network.gd")
@@ -50,6 +51,10 @@ var plots:Dictionary={}
 var plot_nodes:Dictionary={}
 var fish_cells:Dictionary={}
 var regrowth:Dictionary={}
+var woodland:Dictionary=Woodland.initial()
+var woodland_nodes:Dictionary={}
+var scar_nodes:Dictionary={}
+var woodland_visual_day:int=-1
 var ecology_tick:float=-1.0
 var world_seed_value:int
 var deer:CharacterBody3D
@@ -124,6 +129,11 @@ func setup(world_seed: int, region_coord: Vector2i, profile: RefCounted, state: 
 	plots=state.get("plots",{}).duplicate(true)
 	fish_cells=state.get("fish_cells",{}).duplicate(true)
 	regrowth=state.get("regrowth",{}).duplicate(true)
+	woodland=state.get("woodland",Woodland.initial()).duplicate(true)
+	for id in regrowth:
+		spawn_scar(id)
+	for id in woodland.trees:
+		spawn_wild_tree(id,float(woodland.day)*Woodland.DAY)
 	for id in plots:
 		spawn_plot(id)
 	var animal:Dictionary=state.get("animal",{})
@@ -541,9 +551,11 @@ func state_snapshot() -> Dictionary:
 	for id in machines:
 		if id not in ["furnace","recycler"] or not Machine.pristine(machines[id]):
 			machine_states[id]=machines[id].duplicate(true)
-	if collected.is_empty() and not door_open and containers.is_empty() and storage.drops.is_empty() and buildings.is_empty() and machine_states.is_empty() and network.devices.is_empty() and network.repeat.is_empty() and plots.is_empty() and fish_cells.is_empty() and regrowth.is_empty() and animal_wait==0.0 and (not is_instance_valid(deer) or not deer.dirtied) and (not is_instance_valid(threat) or not threat.dirty):
+	if collected.is_empty() and not door_open and containers.is_empty() and storage.drops.is_empty() and buildings.is_empty() and machine_states.is_empty() and network.devices.is_empty() and network.repeat.is_empty() and plots.is_empty() and fish_cells.is_empty() and regrowth.is_empty() and woodland.day==0 and woodland.trees.is_empty() and animal_wait==0.0 and (not is_instance_valid(deer) or not deer.dirtied) and (not is_instance_valid(threat) or not threat.dirty):
 		return {}
 	var snapshot:={"collected":collected.duplicate(),"door_open":door_open,"containers":containers,"container_slots":container_slots,"drops":storage.drops.duplicate(true),"buildings":buildings.duplicate(true),"plots":plots.duplicate(true),"fish_cells":fish_cells.duplicate(true),"regrowth":regrowth.duplicate(true)}
+	if woodland.day>0 or not woodland.trees.is_empty():
+		snapshot.woodland=woodland.duplicate(true)
 	if not machine_states.is_empty():
 		snapshot.machines=machine_states
 	if not network.devices.is_empty() or not network.repeat.is_empty():
@@ -593,7 +605,8 @@ func mark_collected(id: String) -> void:
 		multi.set_instance_transform(data[1], Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.001), Vector3(0,-100,0)))
 		tree_instances.erase(id)
 		node.queue_free()
-	elif node is Area3D or id.begins_with("tree_"):
+	elif node is Area3D or id.begins_with("tree_") or id.begins_with("wildtree_"):
+		woodland_nodes.erase(id)
 		node.queue_free()
 
 func toggle_door() -> void:
@@ -824,7 +837,7 @@ func remove_empty_plot(id:String)->bool:
 	return true
 
 func note_tree_cut(id:String,elapsed:float)->void:
-	if not id.begins_with("tree_") or not targets.has(id):
+	if (not id.begins_with("tree_") and not id.begins_with("wildtree_")) or not targets.has(id):
 		return
 	var at:Vector3=targets[id].position
 	# Several days; heavily cleared local cells recover more slowly.
@@ -833,6 +846,9 @@ func note_tree_cut(id:String,elapsed:float)->void:
 		if Vector2(float(row.x),float(row.z)).distance_to(Vector2(at.x,at.z))<20.0:
 			density+=1
 	regrowth[id]={"x":at.x,"z":at.z,"ready":elapsed+2160.0+float(density)*720.0}
+	if id.begins_with("wildtree_"):
+		woodland.trees.erase(id)
+	spawn_scar(id)
 
 func step_ecology(elapsed:float)->void:
 	if elapsed<ecology_tick:
@@ -848,6 +864,7 @@ func step_ecology(elapsed:float)->void:
 		Farm.advance(row,world_seed_value,elapsed)
 		plot_nodes[id].refresh()
 	Fish.prune(fish_cells,elapsed)
+	step_woodland(elapsed)
 	if animal_wait>0 and elapsed>=animal_wait and regrowth.size()<20:
 		animal_wait=0.0
 		spawn_deer({})
@@ -855,6 +872,11 @@ func step_ecology(elapsed:float)->void:
 	for id in regrowth.keys():
 		var row:Dictionary=regrowth[id]
 		if elapsed<float(row.ready):
+			continue
+		if id.begins_with("wildtree_"):
+			collected.erase(id)
+			regrowth.erase(id)
+			remove_scar(id)
 			continue
 		var at:=ground_at(float(row.x),float(row.z))
 		var shape:=BoxShape3D.new()
@@ -878,6 +900,7 @@ func step_ecology(elapsed:float)->void:
 		register_target(trunk,id,"Árvore regenerada • cortar com machado","harvest_tree",{"wood":4})
 		collected.erase(id)
 		regrowth.erase(id)
+		remove_scar(id)
 
 func spawn_deer(saved:Dictionary)->void:
 	if is_instance_valid(deer) or coord not in ANIMAL_SECTORS:
@@ -1120,3 +1143,142 @@ func refresh_network_visuals()->void:
 	network_visual.multimesh=multi
 	network_visual.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(network_visual)
+
+func spawn_scar(id:String)->void:
+	if scar_nodes.has(id):
+		return
+	var row:Dictionary=regrowth[id]
+	var at:=ground_at(float(row.x),float(row.z))
+	var scar:=Node3D.new()
+	add_child(scar)
+	scar.position=at
+	# Terrain-following exposed soil disc: sampled vertices, no extra collider.
+	var surface:=SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in range(12):
+		var a:=TAU*float(i)/12.0
+		var b:=TAU*float(i+1)/12.0
+		var left:=Vector2(cos(a),sin(a))*1.15
+		var right:=Vector2(cos(b),sin(b))*1.15
+		var p:=ground_at(at.x+left.x,at.z+left.y)-at+Vector3.UP*0.025
+		var q:=ground_at(at.x+right.x,at.z+right.y)-at+Vector3.UP*0.025
+		for v in [Vector3.UP*0.025,p,q]:
+			surface.add_vertex(v)
+	surface.generate_normals()
+	var patch:=MeshInstance3D.new()
+	patch.mesh=surface.commit()
+	var soil:=StandardMaterial3D.new()
+	soil.albedo_color=Color("#756143")
+	soil.roughness=1.0
+	soil.cull_mode=BaseMaterial3D.CULL_DISABLED
+	patch.material_override=soil
+	scar.add_child(patch)
+	var stump:=MeshInstance3D.new()
+	var cylinder:=CylinderMesh.new()
+	cylinder.radial_segments=7
+	cylinder.top_radius=0.22
+	cylinder.bottom_radius=0.29
+	cylinder.height=0.28
+	stump.mesh=cylinder
+	stump.position.y=0.14
+	stump.material_override=material(Color("#79563b"))
+	scar.add_child(stump)
+	scar_nodes[id]=scar
+
+func remove_scar(id:String)->void:
+	if not scar_nodes.has(id):
+		return
+	var node:Node3D=scar_nodes[id]
+	scar_nodes.erase(id)
+	remove_child(node)
+	node.queue_free()
+
+func spawn_wild_tree(id:String,elapsed:float)->void:
+	var row:Dictionary=woodland.trees[id]
+	var stage:int=Woodland.stage(row,elapsed)
+	var trunk:=StaticBody3D.new()
+	add_child(trunk)
+	trunk.position=ground_at(float(row.x),float(row.z))
+	trunk.rotation.y=float(row.angle)
+	var mesh:=MeshInstance3D.new()
+	mesh.name="WoodlandArt"
+	mesh.mesh=vegetation.tree(row.pine,int(row.variant))
+	mesh.material_override=vegetation.wind_material()
+	trunk.add_child(mesh)
+	collider(trunk,Vector3(0,0.2,0),Vector3(0.2,0.4,0.2))
+	woodland_nodes[id]=trunk
+	refresh_wild_tree(id,stage)
+
+func refresh_wild_tree(id:String,stage:int)->void:
+	var trunk:Node3D=woodland_nodes[id]
+	if trunk.get_meta("stage",-1)==stage:
+		return
+	trunk.set_meta("stage",stage)
+	var h:float=Woodland.height(stage)
+	trunk.get_node("WoodlandArt").scale=Vector3.ONE*h
+	var col:CollisionShape3D=trunk.get_child(1)
+	var shape:BoxShape3D=col.shape
+	shape.size=Vector3(maxf(0.18,h*0.08),h*0.56,maxf(0.18,h*0.08))
+	col.position.y=h*0.28
+	if stage>=3 and not targets.has(id):
+		register_target(trunk,id,"Árvore silvestre adulta • cortar com machado","harvest_tree",{"wood":4})
+
+func woodland_free(row:Dictionary)->bool:
+	var point:=Vector2(float(row.x),float(row.z))
+	if absf(point.x)>109.0 or absf(point.y)>109.0 or road_near(point,5.2) or site_near(point,24 if coord==Vector2i.ZERO else 15) or Sites.near(extra_site,point,5.0) or not terrain.dry_area(point,1.4):
+		return false
+	for scar in regrowth.values():
+		if point.distance_to(Vector2(scar.x,scar.z))<3.5:
+			return false
+	# Natural growth never overlaps standing trees, buildings, cultivated plots,
+	# players or vehicles. A larger early reserve prevents tree pairs merging.
+	var at:=ground_at(point.x,point.y)
+	var shape:=BoxShape3D.new()
+	shape.size=Vector3(3.0,3.6,3.0)
+	var query:=PhysicsShapeQueryParameters3D.new()
+	query.shape=shape
+	query.transform=Transform3D(Basis.IDENTITY,to_global(at+Vector3.UP*1.93))
+	query.collision_mask=7
+	query.collide_with_areas=true
+	return get_world_3d().direct_space_state.intersect_shape(query,1).is_empty()
+
+func step_woodland(elapsed:float)->void:
+	var today:=floori(elapsed/Woodland.DAY)
+	if woodland_visual_day==today:
+		return
+	woodland_visual_day=today
+	for id in woodland.trees:
+		refresh_wild_tree(id,Woodland.stage(woodland.trees[id],elapsed))
+	var days:=Woodland.plan_days(woodland,elapsed)
+	if days.is_empty():
+		return
+	# Collect mature parents once per day batch. Sorted IDs make placement repeatable.
+	var parents:Array=[]
+	var keys:=targets.keys()
+	keys.sort()
+	for id in keys:
+		if id.begins_with("tree_") or id.begins_with("wildtree_"):
+			var at:Vector3=targets[id].position
+			parents.append(Vector2(at.x,at.z))
+	for day in days:
+		woodland.day=day
+		if woodland.trees.size()>=Woodland.MAX_TREES:
+			continue
+		# Severe regional pressure reduces autonomous reproduction.
+		if regrowth.size()>=20 and posmod(day,3)!=0:
+			continue
+		for attempt in range(16):
+			var row:=Woodland.candidate(seed_value,day,parents,attempt)
+			if row.is_empty() or not woodland_free(row):
+				continue
+			var spaced:=true
+			for tree in woodland.trees.values():
+				if Vector2(tree.x,tree.z).distance_to(Vector2(row.x,row.z))<3.0:
+					spaced=false
+					break
+			if not spaced:
+				continue
+			var id:="wildtree_%d"%day
+			woodland.trees[id]=row
+			spawn_wild_tree(id,elapsed)
+			break

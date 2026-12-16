@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0 — 16/12/2026
+- Sucessão florestal: dispersão diária determinística por árvores adultas, quatro estágios de crescimento, limite por setor, bloqueio de ocupação e pressão de desmatamento.
+- Tocos e manchas de solo exposto persistentes dos cortes, recuperação da fertilidade e remoção visual das cicatrizes pelo relógio.
+- Save v12, incluindo maturação e coordenadas das árvores novas; migração v11 e anteriores.
+- Cenário acelerado de cinco dias integrando necessidades, pesca, cozinha, repouso, estoques, construção, cultivo, redes e veículos persistentes.
+- Instrumentação do streaming e otimização de malha de terreno/água mantendo a geometria e emendas.
+
 ## 0.8.0 — 16/12/2026
 - Dois sedãs e uma caminhonete recuperáveis com 14 componentes, partida, combustível finito, colisões, marcha automática, ré, desgaste, faróis e desmontagem irreversível.
 - Porta-malas por slots, transferência preservando durabilidade, caixa de carga, cama e bancada móveis; quatro receitas automotivas e seis itens novos.
