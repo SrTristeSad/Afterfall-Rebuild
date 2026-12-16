@@ -375,6 +375,8 @@ func make_abandoned_car() -> void:
 	pickup("carro_motor","salvaged_motor",1,ground_at(11,17.5),0.45)
 	pickup("carro_aco","scrap_steel",3,ground_at(9,15),0.4)
 	pickup("carro_vidro","scrap_glass",2,ground_at(11,15.5),0.4)
+	pickup("oficina_bateria","vehicle_battery",1,ground_at(12,17.5),0.42)
+	pickup("oficina_combustivel","fuel_can",2,ground_at(12.8,17.5),0.48)
 
 func make_outpost(at: Vector2) -> void:
 	var shelter := Node3D.new()
@@ -394,6 +396,8 @@ func make_outpost(at: Vector2) -> void:
 	var bed := add_prop(shelter,"res://assets/furniture/bedSingle.glb",Vector3(1.9,0.12,-1.1),0.66)
 	register_target(bed,"posto_cama","Cama do posto • descansar","rest")
 	pickup("posto_madeira","wood",2,Vector3(-2.25,0.12,1.1),0.55,shelter)
+	pickup("posto_combustivel","fuel_can",2,Vector3(2.15,0.12,1.1),0.42,shelter)
+	pickup("posto_bateria","vehicle_battery",1,Vector3(2.15,0.12,0.25),0.35,shelter)
 	var car_at := at+Vector2(6.2,0)
 	var car := add_prop(self,"res://assets/car/sedan.glb",ground_at(car_at.x,car_at.y),4.2,true,true)
 	car.rotation.y=0.15

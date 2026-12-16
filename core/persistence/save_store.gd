@@ -1,5 +1,6 @@
 extends RefCounted
-const FORMAT := 10
+const FORMAT := 11
+const Vehicles=preload("res://systems/vehicles/vehicle_data.gd")
 const Network=preload("res://systems/automation/network.gd")
 const Machine=preload("res://systems/industry/machine.gd")
 const Recipes=preload("res://systems/industry/recipes.gd")
@@ -117,7 +118,7 @@ static func validate(data: Variant, seed_value: int) -> bool:
 	if not data is Dictionary or data.get("seed") != seed_value:
 		return false
 	var format: Variant=data.get("format")
-	if format != 1 and format != 2 and format != 3 and format != 4 and format != 5 and format != 6 and format != 7 and format != 8 and format != 9 and format != FORMAT:
+	if format != 1 and format != 2 and format != 3 and format != 4 and format != 5 and format != 6 and format != 7 and format != 8 and format != 9 and format != 10 and format != FORMAT:
 		return false
 	var pos: Variant = data.get("position")
 	if not pos is Array or pos.size() != 3:
@@ -127,6 +128,8 @@ static func validate(data: Variant, seed_value: int) -> bool:
 			return false
 	var edge := 121.0 if format==1 else Layout.EDGE
 	if absf(float(pos[0]))>edge or absf(float(pos[2]))>edge or float(pos[1])<-10 or float(pos[1])>75:
+		return false
+	if format>=11 and not Vehicles.valid(data.get("vehicles",{}),data.get("driven_vehicle",""),pos):
 		return false
 	var elapsed: Variant = data.get("elapsed")
 	if not (elapsed is int or elapsed is float) or not is_finite(float(elapsed)) or float(elapsed)<0:
@@ -175,6 +178,8 @@ static func upgrade(data: Dictionary) -> Dictionary:
 		return data
 	var result:=data.duplicate(true)
 	result.format=FORMAT
+	result.vehicles=result.get("vehicles",{})
+	result.driven_vehicle=result.get("driven_vehicle","")
 	if data.get("format")==1:
 		result.regions={"0,0":{"collected":data.get("collected",[]).duplicate(),"door_open":data.get("door_open",false)}}
 		result.erase("collected")

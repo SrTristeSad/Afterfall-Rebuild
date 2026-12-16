@@ -1,0 +1,51 @@
+[gd_scene load_steps=9 format=3]
+
+[sub_resource type="StandardMaterial3D" id="Mat0"]
+albedo_color = Color(0.18, 0.21, 0.22, 1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="Mesh0"]
+material = SubResource("Mat0")
+size = Vector3(0.35, 0.28, 0.22)
+
+[sub_resource type="StandardMaterial3D" id="Mat1"]
+albedo_color = Color(0.70, 0.21, 0.12, 1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="Mesh1"]
+material = SubResource("Mat1")
+size = Vector3(0.065, 0.04, 0.06)
+
+[sub_resource type="StandardMaterial3D" id="Mat2"]
+albedo_color = Color(0.55, 0.62, 0.61, 1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="Mesh2"]
+material = SubResource("Mat2")
+size = Vector3(0.065, 0.04, 0.06)
+
+[sub_resource type="StandardMaterial3D" id="Mat3"]
+albedo_color = Color(0.74,0.70,0.48, 1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="Mesh3"]
+material = SubResource("Mat3")
+size = Vector3(0.22, 0.11, 0.012)
+
+[node name="battery" type="Node3D"]
+
+[node name="Case" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.14, 0)
+mesh = SubResource("Mesh0")
+
+[node name="Positive" type="MeshInstance3D" parent="."]
+position = Vector3(-0.11, 0.3, 0)
+mesh = SubResource("Mesh1")
+
+[node name="Negative" type="MeshInstance3D" parent="."]
+position = Vector3(0.11, 0.3, 0)
+mesh = SubResource("Mesh2")
+
+[node name="Label" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.16, -0.116)
+mesh = SubResource("Mesh3")

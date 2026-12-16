@@ -1,0 +1,115 @@
+extends RefCounted
+## Persistent fleet records and atomic field service. No fuel is created by repair.
+const Inventory=preload("res://systems/inventory/inventory.gd")
+const Mechanics=preload("res://systems/vehicles/mechanics.gd")
+const Layout=preload("res://systems/world/world_layout.gd")
+const Farm=preload("res://systems/agriculture/farm.gd")
+const IDS=["sedan_0","pickup_0","sedan_1"]
+const NAMES={"sedan":"Sedã recuperável","pickup":"Caminhonete recuperável"}
+const PARTS={"engine":"vehicle_engine","battery":"vehicle_battery","tank":"vehicle_tank","tire_fl":"vehicle_tire","tire_fr":"vehicle_tire","tire_rl":"vehicle_tire","tire_rr":"vehicle_tire","chassis":"steel_bar","radiator":"iron_pipe","suspension":"mechanical_parts","wheels":"steel_bar","doors":"iron_plate","lights":"circuit","windshield":"glass_panel"}
+const COSTS={"engine":{"repair_kit":1,"steel_bar":1},"battery":{"copper_wire":1,"electronic_parts":1},"tank":{"iron_plate":1},"tire_fl":{"rubber":1},"tire_fr":{"rubber":1},"tire_rl":{"rubber":1},"tire_rr":{"rubber":1},"chassis":{"steel_bar":2},"radiator":{"iron_pipe":1,"iron_plate":1},"suspension":{"mechanical_parts":1,"gear":1},"wheels":{"steel_bar":1},"doors":{"iron_plate":1,"screws":1},"lights":{"electronic_parts":1,"glass_panel":1},"windshield":{"glass_panel":1}}
+const MODULES={"bench":{"plank":3,"iron_bar":2},"bed":{"plank":2,"cloth":3},"chest":{"plank":3,"screws":2}}
+const MODULE_NAMES={"":"Sem módulo","bench":"Bancada móvel","bed":"Cama móvel","chest":"Caixa de carga"}
+
+static func kind(id:String)->String:
+	return "pickup" if id=="pickup_0" else "sedan"
+
+static func capacity(row:Dictionary)->int:
+	return 32 if row.module=="chest" else (24 if row.kind=="pickup" else 16)
+
+static func create(id:String,at:Vector3)->Dictionary:
+	var c:=Mechanics.components_default()
+	c.merge({"engine":55.0 if id=="sedan_0" else 25.0,"battery":0.0,"tank":80.0,"tire_fl":75.0,"tire_fr":65.0,"tire_rl":85.0,"tire_rr":80.0,"chassis":75.0,"radiator":70.0,"suspension":70.0,"wheels":80.0,"doors":75.0,"lights":55.0,"windshield":65.0},true)
+	var row:={"kind":kind(id),"position":[at.x,at.y,at.z],"yaw":0.0,"fuel":20.0 if id=="sedan_0" else 8.0,"components":c,"module":"","scrapped":false,"cargo":[]}
+	row.cargo.resize(capacity(row))
+	return row
+
+static func valid(records:Variant,driven:Variant="",position:Array=[])->bool:
+	if not records is Dictionary or not driven is String:
+		return false
+	if records.is_empty():
+		return driven.is_empty()
+	if records.size()!=IDS.size():
+		return false
+	for id in IDS:
+		var row:Variant=records.get(id)
+		if not row is Dictionary or row.get("kind")!=kind(id) or not row.get("scrapped") is bool:
+			return false
+		if not row.get("module") is String or not MODULE_NAMES.has(row.module) or (row.kind!="pickup" and row.module!=""):
+			return false
+		if not Farm.number(row.get("fuel"),0.0,100.0) or not Farm.number(row.get("yaw"),-TAU,TAU):
+			return false
+		var at:Variant=row.get("position")
+		if not at is Array or at.size()!=3 or not Farm.number(at[0],-Layout.EDGE,Layout.EDGE) or not Farm.number(at[1],-10,75) or not Farm.number(at[2],-Layout.EDGE,Layout.EDGE):
+			return false
+		if not Mechanics.valid_components(row.get("components")) or row.components.size()!=Mechanics.COMPONENT_KEYS.size():
+			return false
+		var cargo:=Inventory.new()
+		cargo.capacity=capacity(row)
+		if not cargo.restore_slots(row.get("cargo")):
+			return false
+		if row.scrapped and (cargo.slots_used()>0 or row.module!="" or row.fuel!=0.0):
+			return false
+	if driven!="":
+		if not IDS.has(driven) or records[driven].scrapped or position.size()!=3:
+			return false
+		for i in range(3):
+			if absf(float(position[i])-float(records[driven].position[i]))>0.1:
+				return false
+	return true
+
+static func can_start(row:Dictionary)->bool:
+	return not row.scrapped and row.fuel>0.01 and row.components.engine>=10.0 and row.components.battery>=5.0 and row.components.tank>0.0
+
+static func service(row:Dictionary,cargo:RefCounted,bag:RefCounted,action:String,key:String="",commit:bool=true)->bool:
+	if row.scrapped:
+		return false
+	var c:Dictionary=row.components
+	var delta:Dictionary={}
+	match action:
+		"refuel":
+			if row.fuel>75.0 or c.tank<=0.0:
+				return false
+			delta={"fuel_can":-1,"empty_fuel_can":1}
+		"repair":
+			if not COSTS.has(key) or c[key]>=100.0:
+				return false
+			for id in COSTS[key]: delta[id]=-COSTS[key][id]
+		"replace":
+			if not PARTS.has(key) or c[key]>=100.0:
+				return false
+			delta={PARTS[key]:-1}
+		"mount":
+			if row.kind!="pickup" or row.module!="" or not MODULES.has(key):
+				return false
+			for id in MODULES[key]: delta[id]=-MODULES[key][id]
+		"unmount":
+			if row.module=="" or (row.module=="chest" and cargo.slots_used()>24):
+				return false
+			delta={"plank":1}
+		"scrap":
+			if cargo.slots_used()>0 or row.module!="":
+				return false
+			delta={"scrap_iron":5,"scrap_steel":3,"salvaged_motor":1}
+			for tire in ["tire_fl","tire_fr","tire_rl","tire_rr"]:
+				if c[tire]>=20.0: delta["salvaged_tire"]=int(delta.get("salvaged_tire",0))+1
+		_:
+			return false
+	if not bag.change(delta,commit):
+		return false
+	if not commit:
+		return true
+	match action:
+		"refuel": row.fuel+=25.0
+		"repair": c[key]=minf(100.0,float(c[key])+25.0)
+		"replace": c[key]=100.0
+		"mount":
+			row.module=key
+			cargo.resize_capacity(capacity(row))
+		"unmount":
+			row.module=""
+			cargo.resize_capacity(capacity(row))
+		"scrap":
+			row.scrapped=true
+			row.fuel=0.0
+	return true

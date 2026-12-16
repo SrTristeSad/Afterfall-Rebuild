@@ -41,7 +41,7 @@ jobs:
           set -euo pipefail
           export XDG_DATA_HOME="$RUNNER_TEMP/afterfall_tests"
           mkdir -p "$XDG_DATA_HOME"
-          timeout 110 godot --headless --path . -s tests/run_tests.gd 2>&1 | tee "$RUNNER_TEMP/tests.log"
+          timeout 180 godot --headless --path . -s tests/run_tests.gd 2>&1 | tee "$RUNNER_TEMP/tests.log"
           if grep -Eq 'SCRIPT ERROR|Parse Error|Compile Error|FAIL:|^ERROR:' "$RUNNER_TEMP/tests.log"; then exit 1; fi
       - name: Export package
         shell: bash

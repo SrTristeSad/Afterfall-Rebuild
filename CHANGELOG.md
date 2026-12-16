@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.0 — 16/12/2026
+- Dois sedãs e uma caminhonete recuperáveis com 14 componentes, partida, combustível finito, colisões, marcha automática, ré, desgaste, faróis e desmontagem irreversível.
+- Porta-malas por slots, transferência preservando durabilidade, caixa de carga, cama e bancada móveis; quatro receitas automotivas e seis itens novos.
+- HUD analógico sem indicador genérico de carga, duas câmeras, áudio de motor/rodagem/partida.
+- Save v11 com frota global, posição, estado mecânico, módulo, slots e motorista; migração de v1–v10.
+
 ## 0.7.0 — 16/12/2026
 - 12 novos dispositivos construíveis: esteira, duto térmico, cabo, solar, eólica, gerador de biomassa, bateria, coletor de chuva, bomba, reservatório, tubulação e irrigador.
 - Logística automática por dados com filtros, transporte entre baús e máquinas, estoques cheios sem perda; produção contínua ou número de lotes com energia.

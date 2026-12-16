@@ -1,4 +1,4 @@
-# Afterfall: Rebuild — 0.7.0
+# Afterfall: Rebuild — 0.8.0
 
 Sobrevivência sandbox pós-apocalíptica 3D, single-player e offline. Projeto autoral de SrTristeSad, construído em Godot 4/GDScript. **Marco pré-alfa**: mundo regional explorável e cadeia inicial de reaproveitamento, não o Alfa 1.
 
@@ -28,7 +28,7 @@ Sobrevivência sandbox pós-apocalíptica 3D, single-player e offline. Projeto a
 ## O que experimentar
 
 - Explore a casa em frente ao local inicial. Abra a porta, recupere maçãs, conservas, água e madeira; use a cama.
-- Na estrada, recupere sucata de um carro abandonado. Ele não é dirigível nesta versão.
+- Na estrada, recupere sucata do carro doador. Próximo dele, recupere bateria e galões. Siga para o norte até o sedã recuperável (aprox. x=3, z=−30); H gerencia peças e abastece, F entra, H liga o motor. WASD dirige, Espaço freia, R liga faróis, V troca câmera; Tab acessa porta-malas quando parado. Veja [VEHICLES.md](VEHICLES.md).
 - Na oficina coberta, use a fornalha: até quatro sucatas de ferro + uma madeira por lote de 8 s.
 - Use a recicladora para moldar barras (uma unidade líquida = uma barra).
 - H nas máquinas fixas abre o painel universal (estoque separado do modo rápido F). Selecione uma receita, deposite matéria-prima, inicie o lote, saia do painel e aguarde; reabra para enviar saídas a estações próximas e retirar produtos sólidos.
@@ -55,7 +55,7 @@ Sobrevivência sandbox pós-apocalíptica 3D, single-player e offline. Projeto a
 - Solte itens em piso seco a partir da mochila; mire e use F para recuperá-los.
 - Salve, feche e carregue o mundo: recursos recolhidos, árvores cortadas, porta, necessidades e produção persistem.
 
-Nenhuma jazida, mineração, multiplayer, dependência de servidor ou compra. As estações iniciais estão disponíveis na oficina; construção modular inicial disponível; estruturas multiandar, automação e veículos virão.
+Nenhuma jazida, mineração, multiplayer, dependência de servidor ou compra. As estações iniciais estão disponíveis na oficina; construção modular inicial disponível; automação e veículos iniciais disponíveis; estruturas multiandar e variedade adicional virão.
 
 ## Desenvolvimento e testes
 

@@ -66,5 +66,11 @@ Gerado por `godot --headless --path . -s tools/export_catalog.gd`. Fonte: `data/
 | industrial_motor | Motor industrial | Componentes | 12 | 0.45 kg | Montar máquinas e transporte. |
 | circuit | Circuito montado | Componentes | 12 | 0.45 kg | Montar controladores. |
 | repair_kit | Kit de peças | Componentes | 12 | 0.45 kg | Reparo e montagem industrial. |
+| vehicle_engine | Motor automotivo | Veículos | 4 | 5.00 kg | Substituir motor do veículo. |
+| vehicle_battery | Bateria automotiva | Veículos | 4 | 2.50 kg | Substituir bateria; permite partida. |
+| vehicle_tank | Tanque automotivo | Veículos | 4 | 2.00 kg | Substituir tanque danificado. |
+| vehicle_tire | Pneu utilizável | Veículos | 4 | 2.00 kg | Substituir um dos quatro pneus. |
+| fuel_can | Galão de combustível | Veículos | 4 | 2.50 kg | Abastecer 25 unidades; recuperado em quantidade finita. |
+| empty_fuel_can | Galão vazio | Veículos | 4 | 0.35 kg | Recipiente devolvido após abastecer. |
 
 Pesos informativos. Capacidade: 12 espaços padrão, 20 com mochila de expedição equipada, 24 por recipiente. Pilhas reais, organização, transferência, equipamentos referenciados e atalhos. Machado e colete possuem condição individual (0–100); qualidade, validade e categorias adicionais serão integradas progressivamente.

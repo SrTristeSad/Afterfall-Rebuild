@@ -29,6 +29,12 @@ const Machine=preload("res://systems/industry/machine.gd")
 var industry_owner:Node3D
 var industry_id:String=""
 
+const Fleet=preload("res://systems/vehicles/vehicle_fleet.gd")
+const VehicleData=preload("res://systems/vehicles/vehicle_data.gd")
+var fleet:Node3D
+var driver_id:String=""
+var vehicle_storage_id:String=""
+var vehicle_service_id:String=""
 var region: Node3D
 var stream: Node3D
 var player: CharacterBody3D
@@ -88,6 +94,9 @@ func setup(world_seed: int, snapshot: Dictionary) -> void:
 	add_child(stream)
 	stream.setup(seed_value,snapshot.get("regions",{}),spawn,snapshot.get("visited",{}),elapsed)
 	region=stream.active_region()
+	fleet=Fleet.new()
+	add_child(fleet)
+	fleet.setup(stream,snapshot.get("vehicles",{}))
 	player=Player.new()
 	add_child(player)
 	player.terrain=stream.profile
@@ -105,6 +114,7 @@ func setup(world_seed: int, snapshot: Dictionary) -> void:
 	hud.farm_action.connect(farm_action)
 	hud.industry_action.connect(industry_action)
 	hud.network_action.connect(network_action)
+	hud.vehicle_action.connect(vehicle_action)
 	hud.structure_action.connect(structure_action)
 	hud.audio_changed.connect(audio.set_level)
 	hud.selected_consumption.connect(consume)
@@ -128,6 +138,8 @@ func setup(world_seed: int, snapshot: Dictionary) -> void:
 	hud.notice("Explore a casa à sua frente. Recupere comida, água e sucata." if snapshot.is_empty() else "Mundo restaurado. " + stream.location())
 	stream.update_light(elapsed)
 	sync_equipment()
+	if snapshot.get("driven_vehicle","")!="" and needs.hp>0:
+		enter_vehicle(snapshot.driven_vehicle)
 	if needs.hp <= 0:
 		player.active = false
 		hud.open_pause(true)
@@ -164,14 +176,21 @@ func _physics_process(dt: float) -> void:
 	if closed or hud == null:
 		return
 	if player.active:
+		if driver_id!="":
+			var car:Node3D=fleet.cars[driver_id]
+			car.drive(dt,Input.get_axis("move_back","move_forward"),Input.get_axis("move_right","move_left"),Input.is_action_pressed("jump"))
+			player.position=car.position
+			player.rotation.y=car.rotation.y
+			player.noise_radius=13.0 if car.running else 0.0
 		stream.set_focus(player.position)
+		fleet.reconcile(driver_id)
 		region=stream.active_region()
 		elapsed += dt
 		stream.step_ecology(elapsed)
 		step_fishing(dt)
 		shelter_timer-=dt
 		if shelter_timer<=0.0:
-			covered=stream.sheltered_at(player.position)
+			covered=driver_id!="" or stream.sheltered_at(player.position)
 			shelter_timer=0.25
 		var conditions:Dictionary=stream.weather.duplicate()
 		conditions["sheltered"]=covered
@@ -193,9 +212,14 @@ func _physics_process(dt: float) -> void:
 				audio.threat_effect("alert",region.threat.global_position)
 			if damage>0:
 				audio.threat_effect("attack",region.threat.global_position)
-				var actual:=needs.receive_contact(damage,inventory,equipment)
+				var actual:=needs.receive_contact(damage,inventory,equipment) if driver_id=="" else 0
+				if driver_id!="":
+					var components:Dictionary=fleet.records[driver_id].components
+					components.chassis=maxf(0.0,float(components.chassis)-1.0)
+					if components.chassis<15.0:
+						actual=needs.receive_contact(damage,inventory,equipment)
 				sync_equipment()
-				hud.notice("Infectado atingiu você: −%d vida" % actual)
+				hud.notice("Infectado atingiu você: −%d vida" % actual if driver_id=="" else "Infectado atingiu a carroceria.")
 		foundry.step(dt)
 		kitchen.step(dt)
 		light_timer += dt
@@ -207,7 +231,7 @@ func _physics_process(dt: float) -> void:
 		if autosave >= 60:
 			save_world(false)
 			autosave = 0
-		if player.position.y < -9:
+		if player.position.y < -9 and driver_id=="":
 			var p: Vector3=player.position
 			player.position=stream.ground_at(p.x,p.z)+Vector3.UP*0.4
 			player.velocity = Vector3.ZERO
@@ -225,9 +249,13 @@ func _physics_process(dt: float) -> void:
 		current_target = null
 	audio.paused=not player.active
 	audio.step(dt,player,stream.weather,elapsed,covered)
+	audio.vehicle_mix(fleet.cars.get(driver_id))
+	hud.render_vehicle(fleet.cars.get(driver_id))
 	hud.render(needs, elapsed, player.rotation.y, target_label(),stream.location(),stream.weather,covered,player.crouching)
 
 func target_label() -> String:
+	if driver_id!="":
+		return "H motor · F sair · V câmera · Espaço frear · R faróis · Tab porta-malas · B módulo"
 	if not build_kind.is_empty():
 		var title:String=Building.ITEMS[build_kind].title
 		var message:String=build_candidate.get("reason","Mire em uma superfície.")
@@ -263,6 +291,9 @@ func target_label() -> String:
 func interact() -> void:
 	if not player.active:
 		return
+	if driver_id!="":
+		exit_vehicle()
+		return
 	if not build_kind.is_empty():
 		confirm_build()
 		return
@@ -284,6 +315,9 @@ func interact() -> void:
 		return
 	var id := str(current_target.get_meta("target_id"))
 	var action := str(current_target.get_meta("action"))
+	if action=="vehicle":
+		enter_vehicle(id)
+		return
 	var owner: Node3D=stream.region_for_target(current_target)
 	if owner == null:
 		return
@@ -409,20 +443,24 @@ func workbench_command(action: String,id: String,index: int) -> void:
 func open_storage(owner: Node3D,id: String) -> void:
 	if not owner.storage.inventories.has(id):
 		return
+	vehicle_storage_id=""
 	storage_owner=owner
 	storage_id=id
 	refresh_storage()
 	set_active(false)
 
 func refresh_storage() -> void:
+	if vehicle_storage_id!="":
+		hud.open_storage("Porta-malas · "+VehicleData.NAMES[fleet.records[vehicle_storage_id].kind],inventory,fleet.cargo[vehicle_storage_id],equipment)
+		return
 	var external: RefCounted=storage_owner.storage.inventories[storage_id]
 	var title: String=str(storage_owner.targets[storage_id].get_meta("title"))
 	hud.open_storage(title,inventory,external,equipment)
 
 func transfer_storage(id: String, qty: int, deposit: bool) -> void:
-	if hud.selected_panel!="storage" or not is_instance_valid(storage_owner) or not storage_owner.storage.inventories.has(storage_id):
+	var external:RefCounted=active_inventory("storage")
+	if external==null:
 		return
-	var external: RefCounted=storage_owner.storage.inventories[storage_id]
 	var source: RefCounted=inventory if deposit else external
 	var target: RefCounted=external if deposit else inventory
 	if deposit and not equipment.can_remove(inventory,id,qty):
@@ -504,6 +542,8 @@ func sync_equipment() -> void:
 func active_inventory(side: String) -> RefCounted:
 	if side=="bag":
 		return inventory
+	if side=="storage" and hud.selected_panel=="storage" and vehicle_storage_id!="":
+		return fleet.cargo.get(vehicle_storage_id)
 	if side=="storage" and hud.selected_panel=="storage" and is_instance_valid(storage_owner):
 		return storage_owner.storage.inventories.get(storage_id)
 	return null
@@ -629,9 +669,13 @@ func toggle_inventory() -> void:
 	if hud.selected_panel in ["inventory","storage"]:
 		storage_owner=null
 		storage_id=""
+		vehicle_storage_id=""
 		hud.close()
 		set_active(true)
 	elif hud.selected_panel.is_empty():
+		if driver_id!="":
+			open_vehicle_cargo(driver_id)
+			return
 		hud.open_inventory(inventory,equipment)
 		set_active(false)
 
@@ -659,6 +703,7 @@ func toggle_pause() -> void:
 	if not hud.selected_panel.is_empty():
 		storage_owner=null
 		storage_id=""
+		vehicle_storage_id=""
 		hud.close()
 		set_active(true)
 	else:
@@ -667,7 +712,7 @@ func toggle_pause() -> void:
 
 func snapshot() -> Dictionary:
 	var p: Vector3 = player.position
-	return {"format": Save.FORMAT,"seed": seed_value,"position":[p.x,p.y,p.z], "elapsed":elapsed, "inventory":inventory.contents,"inventory_slots":inventory.slots_snapshot(),"equipment":equipment.snapshot(), "needs":needs.snapshot(),"regions":stream.snapshot_regions(),"visited":stream.visited.duplicate(),"foundry":foundry.snapshot(),"kitchen":kitchen.snapshot()}
+	return {"vehicles":fleet.snapshot(),"driven_vehicle":driver_id,"format": Save.FORMAT,"seed": seed_value,"position":[p.x,p.y,p.z], "elapsed":elapsed, "inventory":inventory.contents,"inventory_slots":inventory.slots_snapshot(),"equipment":equipment.snapshot(), "needs":needs.snapshot(),"regions":stream.snapshot_regions(),"visited":stream.visited.duplicate(),"foundry":foundry.snapshot(),"kitchen":kitchen.snapshot()}
 
 func save_world(announce: bool = true) -> bool:
 	var ok := Save.write(seed_value,snapshot())
@@ -683,7 +728,7 @@ func return_to_menu() -> void:
 		hud.notice("Falha ao salvar. A partida continua aberta.")
 
 func attack_target() -> bool:
-	if not player.active or attack_cooldown>0 or needs.hp<=0 or not build_kind.is_empty():
+	if driver_id!="" or not player.active or attack_cooldown>0 or needs.hp<=0 or not build_kind.is_empty():
 		return false
 	var target:Node3D=player.target()
 	if not is_instance_valid(target):
@@ -766,6 +811,20 @@ func can_fill_water()->bool:
 func toggle_build_menu()->void:
 	if needs.hp<=0:
 		return
+	if driver_id!="" and hud.selected_panel.is_empty():
+		var car:Node3D=fleet.cars[driver_id]
+		if absf(car.speed)>0.5:
+			hud.notice("Pare o veículo.")
+		elif car.record.module=="bench":
+			car.stop()
+			hud.open_workbench(inventory)
+			set_active(false)
+		elif car.record.module=="bed":
+			car.stop()
+			rest_in_vehicle()
+		else:
+			hud.notice("Instale uma bancada ou cama na caminhonete.")
+		return
 	if hud.selected_panel=="build_catalog":
 		hud.close()
 		set_active(true)
@@ -786,6 +845,9 @@ func select_build(kind:String)->void:
 	set_active(true)
 
 func rotate_build()->void:
+	if driver_id!="":
+		fleet.cars[driver_id].toggle_lights()
+		return
 	if player.active and not build_kind.is_empty():
 		build_turn=posmod(build_turn+1,4)
 		refresh_build_preview()
@@ -873,8 +935,18 @@ func confirm_build()->bool:
 func manage_structure()->void:
 	if not player.active or not build_kind.is_empty():
 		return
+	if driver_id!="":
+		var car:Node3D=fleet.cars[driver_id]
+		var ok:bool=car.toggle_engine()
+		if ok and car.running:
+			audio.vehicle_start()
+		hud.notice(("Motor ligado." if car.running else "Motor desligado.") if ok else "Falha na partida: "+car.warning())
+		return
 	var target:Node3D=player.target()
 	if not is_instance_valid(target):
+		return
+	if target.get_meta("action","")=="vehicle":
+		open_vehicle_service(str(target.get_meta("target_id")))
 		return
 	if target.has_meta("industry_id") and not target.has_meta("build_id"):
 		open_industry(stream.region_for_target(target),str(target.get_meta("industry_id")))
@@ -1103,3 +1175,102 @@ func network_action(action:String,args:Dictionary)->void:
 	hud.notice("Rede atualizada." if ok else "Operação indisponível.")
 	sync_equipment()
 	hud.open_network(network_owner.network.devices[network_id],network_owner.network_view(network_id),inventory)
+
+
+func enter_vehicle(id:String)->bool:
+	if driver_id!="" or not fleet.cars.has(id) or needs.hp<=0:
+		return false
+	var car:Node3D=fleet.cars[id]
+	if player.position.distance_to(car.position)>6.0:
+		return false
+	cancel_fishing()
+	cancel_build()
+	driver_id=id
+	player.set_driving(car,true)
+	player.position=car.position
+	player.rotation.y=car.rotation.y
+	current_target=null
+	hud.close()
+	set_active(true)
+	hud.notice("H para ligar o motor. "+car.warning())
+	return true
+
+func exit_vehicle()->bool:
+	if driver_id=="":
+		return false
+	var car:Node3D=fleet.cars[driver_id]
+	if absf(car.speed)>0.7:
+		hud.notice("Freie antes de sair.")
+		return false
+	var at:Vector3=car.exit_point()
+	if not at.is_finite():
+		hud.notice("Não há desembarque seguro deste lado.")
+		return false
+	car.stop()
+	car.speed=0.0
+	car.capture()
+	driver_id=""
+	player.position=at
+	player.set_driving(car,false)
+	hud.notice("Veículo estacionado.")
+	return true
+
+func open_vehicle_service(id:String)->void:
+	if driver_id!="" or not fleet.cars.has(id):
+		return
+	vehicle_service_id=id
+	hud.open_vehicle(fleet.records[id],fleet.cargo[id],inventory)
+	set_active(false)
+
+func open_vehicle_cargo(id:String)->void:
+	if not fleet.cars.has(id) or absf(fleet.cars[id].speed)>0.5:
+		hud.notice("Pare para acessar o porta-malas.")
+		return
+	fleet.cars[id].speed=0.0
+	vehicle_storage_id=id
+	storage_owner=null
+	storage_id=""
+	refresh_storage()
+	set_active(false)
+
+func vehicle_action(action:String,key:String)->void:
+	if hud.selected_panel!="vehicle" or not fleet.cars.has(vehicle_service_id) or driver_id!="":
+		return
+	var id:String=vehicle_service_id
+	if action=="enter":
+		enter_vehicle(id)
+		return
+	if action=="cargo":
+		open_vehicle_cargo(id)
+		return
+	var row:Dictionary=fleet.records[id]
+	var ok:bool=VehicleData.service(row,fleet.cargo[id],inventory,action,key)
+	if ok:
+		sync_equipment()
+		if row.scrapped:
+			fleet.reconcile()
+			hud.close()
+			set_active(true)
+			hud.notice("Veículo desmontado definitivamente.")
+			return
+		fleet.cars[id].refresh_module()
+		hud.open_vehicle(row,fleet.cargo[id],inventory)
+	hud.notice("Serviço concluído." if ok else "Serviço recusado; confira peças, espaço e estado.")
+
+func rest_in_vehicle()->void:
+	# Same sleep clock and costs as a stationary bed.
+	if is_instance_valid(region.threat) and region.threat.global_position.distance_to(player.global_position)<14.0:
+		hud.notice("Não é seguro descansar com uma ameaça por perto.")
+		return
+	if not needs.rest():
+		hud.notice("Não é necessário descansar ou faltam suprimentos.")
+		return
+	elapsed+=60.0
+	stream.step_ecology(elapsed)
+	var conditions:Dictionary=stream.weather.duplicate()
+	conditions.sheltered=true
+	needs.advance(60.0,false,conditions)
+	foundry.step(60.0)
+	kitchen.step(60.0)
+	stream.update_light(elapsed)
+	hud.notice("Você descansou por duas horas na cama móvel.")

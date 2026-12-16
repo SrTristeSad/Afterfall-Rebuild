@@ -1,10 +1,10 @@
-# Testes — 0.7.0 (16/12/2026)
+# Testes — 0.8.0 (16/12/2026)
 
 Godot 4.8 stable, Linux headless; lógica, física, cenas e callbacks reais dos controles. Não equivale a avaliação visual, auditiva ou de desempenho em dispositivo.
 
 | Verificação | Resultado |
 |---|---|
-| tests/run_tests.gd | 841 verificações, 0 falhas |
+| tests/run_tests.gd | 939 verificações, 0 falhas |
 | Regressão 0.0.5–0.6.0 (mundo, inventário, indústria, combate, equipamentos e salvamento) | Aprovada |
 | Clima: reprodução determinística, chuva, umidade, vento, estação, alteração de neblina/iluminação | Aprovada |
 | Abrigo: raycast sob telhado real, término de gotas no teto, quantidade limitada e interrupção em céu limpo | Aprovado |
@@ -42,7 +42,14 @@ Godot 4.8 stable, Linux headless; lógica, física, cenas e callbacks reais dos 
 | Fábrica 3×3: construção física com 9 endpoints/dispositivos, mira no gerador, configuração pelos callbacks do HUD e produção real em estoque final | Aprovada |
 | 12 dispositivos construíveis, bloqueio de remoção quando preenchidos | Aprovados |
 | Save v10, migração v9, rejeição de referências órfãs e reload regional | Aprovados |
-| GitHub Actions da versão 0.7.0 | Acompanhar execução do commit publicado |
+| GitHub Actions da versão 0.7.0 | Aprovada: https://github.com/SrTristeSad/Afterfall-Rebuild/actions/runs/49905444203 |
+| Veículo: bateria recuperada por mira, combustível, painel H, substituição, reparo, desgaste e desmontagem finita | Aprovados |
+| Quatro receitas adicionais de peças automotivas, com execução dos lotes nos testes de indústria | Aprovadas |
+| Condução física com entrada WASD, freio, duas câmeras, faróis, colisão com parede e transição de setor | Aprovada |
+| Porta-malas por slots, condição de ferramenta, transferência bilateral, módulo/capacidade, carga após streaming e reload | Aprovados |
+| Caminhonete: instalação física de bancada/cama, painel real de fabricação e sono com avanço temporal | Aprovada |
+| Save v11: migração v10, motorista e posição, estado mecânico e inventário; campos inválidos rejeitados; reload com motor desligado e saída segura | Aprovados |
+| GitHub Actions da versão 0.8.0 | Acompanhar execução do commit publicado |
 | Windows/Android, FPS, qualidade visual/auditiva e gestos em hardware real | Pendentes |
 
 Histórico 0.3.0: 290 verificações, 1 falha na comparação de slots JSON (números decimais versus inteiros canônicos). Após normalizar os slots antes da comparação, 290/0. Rodada final acrescentou o ciclo de água e passou 311/0.
@@ -54,5 +61,7 @@ Construção: primeira rodada 347/0, com aviso intermitente de referências ao e
 0.6.0: regressão com 505/0; rodada ampliada de indústria e integração 781/0. Importação, boot, exportação PCK de 2,3 MiB e inicialização externa aprovados; logs sem erros de script, falhas ou avisos.
 
 0.7.0: erro inicial de inferência de tipo corrigido; duas rodadas de integração 808/1 por chave StringName na preparação dos materiais do teste de esteira (não era falha de colocação do jogo); correção e rodada completa 841/0. Importação final, inicialização, exportação PCK de 2,4 MiB e boot do pacote externo aprovados, sem erros/avisos nos logs finais.
+
+0.8.0: regressão inicial 883/0; rodada ampliada interrompida por argumento de tipo incorreto no próprio teste de desgaste (910 verificações antes da interrupção). Corrigido para índice físico de slot. Rodada completa 939/0 sem erros/avisos. Importação, exportação de PCK de 2.520.836 bytes e boot externo aprovados.
 
 Reproduzir com `godot --headless --path . --editor --import` e `godot --headless --path . -s tests/run_tests.gd`, ou `test.bat`. Saves e preferências isolados. Catálogo gerado com `tools/export_catalog.gd`.

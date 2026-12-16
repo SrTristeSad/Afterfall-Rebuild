@@ -24,6 +24,8 @@ const Placement=preload("res://systems/construction/build_placement.gd")
 const Network=preload("res://systems/automation/network.gd")
 const Industry=preload("res://systems/industry/recipes.gd")
 const Machine=preload("res://systems/industry/machine.gd")
+const VehicleData=preload("res://systems/vehicles/vehicle_data.gd")
+const VehicleMechanics=preload("res://systems/vehicles/mechanics.gd")
 var failures := 0
 var checks := 0
 
@@ -510,7 +512,7 @@ func run() -> void:
 	verify(world.region.coord==Vector2i(1,0) and world.region.door_open and not world.region.targets.has("casa_maca"),"door and loot restored after regional unload")
 	verify(world.save_world(false),"save from outside origin")
 	var regional := Save.read(world.seed_value)
-	verify(regional.format==10 and regional.regions.has("0,0") and regional.regions.has("1,0"),"regional format retains both changes")
+	verify(regional.format==11 and regional.regions.has("0,0") and regional.regions.has("1,0"),"regional format retains both changes")
 	verify(regional.position[0]>122.0,"global coordinates saved")
 	var invalid := regional.duplicate(true)
 	invalid.regions["5,0"]={"collected":[],"door_open":false}
@@ -526,7 +528,7 @@ func run() -> void:
 	legacy_file.store_string(JSON.stringify(legacy))
 	legacy_file.close()
 	var upgraded := Save.read_file(Save.path_for(world.seed_value)+".legacy",world.seed_value)
-	verify(upgraded.format==10 and upgraded.regions["0,0"].collected.has(first_tree_id) and upgraded.regions["0,0"].door_open,"v1 file migrates without losing collected tree or door")
+	verify(upgraded.format==11 and upgraded.regions["0,0"].collected.has(first_tree_id) and upgraded.regions["0,0"].door_open,"v1 file migrates without losing collected tree or door")
 	main.leave_world()
 	await settle()
 	main.enter_world(638412,regional)
@@ -678,7 +680,7 @@ func run() -> void:
 		version2.regions[key].erase("drops")
 	verify(Save.validate(version2,world.seed_value),"v2 save accepted")
 	var migrated:=Save.upgrade(version2)
-	verify(migrated.format==10 and migrated.regions["1,0"].collected.has("casa_maca") and migrated.regions["1,0"].containers.is_empty(),"v2 migration preserves visited regional state")
+	verify(migrated.format==11 and migrated.regions["1,0"].collected.has("casa_maca") and migrated.regions["1,0"].containers.is_empty(),"v2 migration preserves visited regional state")
 	# Backpack pickup at rural site via real ray, equipment and quickbar UI.
 	world.player.position=world.stream.ground_at(0,-Layout.SIZE+16)+Vector3.UP*0.15
 	world.player.velocity=Vector3.ZERO
@@ -759,7 +761,7 @@ func run() -> void:
 	v3.erase("inventory_slots")
 	verify(Save.validate(v3,world.seed_value),"v3 counts-only save still valid")
 	var v4:=Save.upgrade(v3)
-	verify(v4.format==10 and v4.inventory_slots.size()==12 and v4.equipment.hand=="axe","v3 migration preserves axe and capacity")
+	verify(v4.format==11 and v4.inventory_slots.size()==12 and v4.equipment.hand=="axe","v3 migration preserves axe and capacity")
 	var legacy_current:=gear_save.duplicate(true)
 	legacy_current.format=5
 	for key in ["oxygen","wetness","body_temperature","sleep_debt"]:
@@ -768,7 +770,7 @@ func run() -> void:
 	var canonical_current:=Inventory.new()
 	canonical_current.capacity=Gear.expected_capacity(gear_save.equipment)
 	canonical_current.restore_slots(gear_save.inventory_slots)
-	verify(Save.validate(legacy_current,world.seed_value) and migrated_current.format==10 and migrated_current.needs.oxygen==100.0 and migrated_current.inventory_slots==canonical_current.slots_snapshot(),"v5 migration preserves exact durable inventory, adds survival defaults")
+	verify(Save.validate(legacy_current,world.seed_value) and migrated_current.format==11 and migrated_current.needs.oxygen==100.0 and migrated_current.inventory_slots==canonical_current.slots_snapshot(),"v5 migration preserves exact durable inventory, adds survival defaults")
 	var legacy4:=gear_save.duplicate(true)
 	legacy4.format=4
 	legacy4.equipment.erase("torso")
@@ -864,6 +866,8 @@ func run() -> void:
 	await test_industry(world,world.stream.regions[Vector2i.ZERO])
 	test_network_data()
 	await test_network_world(world,world.stream.regions[Vector2i.ZERO])
+	test_vehicle_data()
+	await test_vehicle_world(main,world)
 	main.queue_free()
 	await settle(12)
 	var test_dir := DirAccess.open(Save.directory)
@@ -1016,7 +1020,7 @@ func test_farming(world:Node3D,region:Node3D)->void:
 	for sector in old.regions.values():
 		for field in ["plots","fish_cells","regrowth"]:
 			sector.erase(field)
-	verify(Save.validate(old,world.seed_value) and Save.upgrade(old).format==10,"v7 migration preserves built world")
+	verify(Save.validate(old,world.seed_value) and Save.upgrade(old).format==11,"v7 migration preserves built world")
 	var inv:=Inventory.new()
 	verify(inv.change({"seed_greens":2,"seed_carrot":1,"seed_tomato":1,"seed_apple":1,"raw_water":2,"compost":1}),"farm test supplies")
 	var row:=Farm.make(Vector2i.ZERO,0.3,0.0,0.72)
@@ -1340,7 +1344,7 @@ func test_industry(world:Node3D,region:Node3D)->void:
 		for id in state.buildings.keys():
 			if state.buildings[id].kind in Industry.KINDS:
 				state.buildings.erase(id)
-	verify(Save.validate(old,world.seed_value) and Save.upgrade(old).format==10,"format 8 migration")
+	verify(Save.validate(old,world.seed_value) and Save.upgrade(old).format==11,"format 8 migration")
 
 func test_network_data()->void:
 	var state:=Network.initial()
@@ -1580,4 +1584,205 @@ func test_network_world(world:Node3D,region:Node3D)->void:
 		for id in sector.buildings.keys():
 			if sector.buildings[id].kind in Network.KINDS:
 				sector.buildings.erase(id)
-	verify(Save.validate(old,world.seed_value) and Save.upgrade(old).format==10,"format 9 migration")
+	verify(Save.validate(old,world.seed_value) and Save.upgrade(old).format==11,"format 9 migration")
+
+func test_vehicle_data()->void:
+	var row:=VehicleData.create("pickup_0",Vector3.ZERO)
+	var cargo:=Inventory.new()
+	cargo.capacity=24
+	var bag:=Inventory.new()
+	verify(not VehicleData.can_start(row),"flat battery prevents starting")
+	verify(not VehicleData.service(row,cargo,bag,"replace","battery"),"replacement requires real part")
+	bag.change({"vehicle_battery":1,"fuel_can":1,"rubber":1,"plank":8,"screws":5,"iron_bar":2,"cloth":3})
+	verify(VehicleData.service(row,cargo,bag,"replace","battery") and VehicleData.can_start(row) and bag.amount("vehicle_battery")==0,"new battery is consumed and car recoverable")
+	verify(VehicleData.service(row,cargo,bag,"refuel") and row.fuel==33.0 and bag.amount("empty_fuel_can")==1 and bag.amount("fuel_can")==0,"fuel transfers exactly and returns container")
+	var tire:float=row.components.tire_fr
+	verify(VehicleData.service(row,cargo,bag,"repair","tire_fr") and row.components.tire_fr==minf(100,tire+25.0),"individual tire repair consumes rubber")
+	verify(VehicleData.service(row,cargo,bag,"mount","chest") and cargo.capacity==32,"pickup chest extends slots")
+	cargo.change({"bandage":1})
+	verify(not VehicleData.service(row,cargo,bag,"scrap"),"cargo and mounted module block dismantling")
+	verify(VehicleData.service(row,cargo,bag,"unmount") and cargo.capacity==24,"module removal preserves storage")
+	verify(VehicleData.service(row,cargo,bag,"mount","bench") and not VehicleData.service(row,cargo,bag,"mount","bed"),"exclusive mobile module")
+	verify(VehicleData.service(row,cargo,bag,"unmount") and VehicleData.service(row,cargo,bag,"mount","bed"),"mobile bed mount")
+	verify(VehicleData.service(row,cargo,bag,"unmount"),"remove bed")
+	verify(not VehicleData.service(row,cargo,bag,"scrap"),"loaded vehicle cannot dismantle")
+	cargo.change({"bandage":-1})
+	var before:int=bag.amount("scrap_iron")
+	verify(VehicleData.service(row,cargo,bag,"scrap") and row.scrapped and bag.amount("scrap_iron")==before+5,"dismantle finite car")
+	verify(not VehicleData.service(row,cargo,bag,"scrap") and not VehicleData.can_start(row),"dismantled vehicle never yields twice")
+	var state:=VehicleMechanics.components_default()
+	var damaged:=VehicleMechanics.component_step(state,10,1,true,2,8,Vector3(0,0,1))
+	verify(damaged.engine<state.engine and damaged.radiator<state.radiator and damaged.chassis<state.chassis and damaged.tire_fl<state.tire_fl,"frontal collision and travel wear independent components")
+	var trans:=VehicleMechanics.transmission_step(VehicleMechanics.transmission_reset(),8,1,true,1)
+	verify(trans.gear==3 and trans.rpm>850,"automatic gear shifts and RPM")
+	verify(VehicleMechanics.transmission_step(trans,-2,-1,true,1).gear==-1,"reverse follows motion")
+	verify(VehicleMechanics.transmission_step(trans,0,0,false,1).rpm==0,"stopped motor RPM zero")
+
+func aim_car(world:Node3D,car:Node3D)->void:
+	var at:Vector3=car.exit_point()
+	if not at.is_finite():
+		at=car.position+Vector3(2.1,0.1,0)
+	world.player.position=at
+	world.player.velocity=Vector3.ZERO
+	var delta:Vector3=car.position+Vector3.UP*0.8-(at+Vector3.UP*1.6)
+	world.player.rotation.y=atan2(-delta.x,-delta.z)
+	world.player.pitch=atan2(delta.y,Vector2(delta.x,delta.z).length())
+	world.player.view.rotation.x=world.player.pitch
+	await settle(4)
+
+func test_vehicle_world(main:Node,world:Node3D)->void:
+	world.inventory=Inventory.new()
+	world.equipment=Gear.new()
+	world.needs=Needs.new()
+	world.sync_equipment()
+	var origin:Node3D=world.stream.regions[Vector2i.ZERO]
+	world.region=origin
+	var car:Node3D=world.fleet.cars["sedan_0"]
+	verify(car!=null and car.art!=null and car.dimensions.z>3.5,"physical sedan model and collider in origin")
+	verify(origin.targets.has("oficina_bateria") and origin.targets.has("oficina_combustivel"),"finite recovery items physically spawned")
+	var battery:Node3D=origin.targets["oficina_bateria"]
+	await aim(world,"oficina_bateria",battery.global_position+Vector3(0,0.1,1.4))
+	verify(world.current_target==battery,"battery recoverable by ray")
+	world.interact()
+	verify(world.inventory.amount("vehicle_battery")==1 and origin.collected.has("oficina_bateria"),"F collects battery once")
+	var fuel:Node3D=origin.targets["oficina_combustivel"]
+	await aim(world,"oficina_combustivel",fuel.global_position+Vector3(0,0.1,1.4))
+	verify(world.current_target==fuel,"fuel cans accessible")
+	world.interact()
+	verify(world.inventory.amount("fuel_can")==2,"finite fuel pickup")
+	await aim_car(world,car)
+	verify(world.current_target==car,"car accessible via eye ray")
+	world.manage_structure()
+	verify(world.hud.selected_panel=="vehicle","H opens maintenance")
+	if world.hud.selected_panel!="vehicle":
+		world.open_vehicle_service(car.id)
+	world.hud.vehicle_action.emit("replace","battery")
+	world.hud.vehicle_action.emit("refuel","")
+	verify(VehicleData.can_start(car.record) and car.record.fuel==45.0 and world.inventory.amount("empty_fuel_can")==1,"maintenance HUD repairs and fuels")
+	world.inventory.change({"apple":4,"axe":1})
+	world.inventory.wear(world.inventory.best_usable_slot("axe"),17)
+	world.hud.vehicle_action.emit("cargo","")
+	verify(world.hud.selected_panel=="storage" and world.active_inventory("storage")==world.fleet.cargo[car.id],"real trunk inventory opens")
+	world.transfer_storage("apple",3,true)
+	world.transfer_storage("axe",1,true)
+	verify(world.fleet.cargo[car.id].amount("apple")==3 and world.inventory.amount("apple")==1,"trunk deposits preserve quantities")
+	var axe_slot:int=world.fleet.cargo[car.id].best_usable_slot("axe")
+	verify(axe_slot>=0 and world.fleet.cargo[car.id].slot(axe_slot).condition==83,"trunk preserves tool wear")
+	world.toggle_inventory()
+	await aim_car(world,car)
+	world.interact()
+	verify(world.driver_id==car.id and world.player.driving and world.player.collision_layer==0,"F enters driver's seat")
+	if world.driver_id!=car.id:
+		world.enter_vehicle(car.id)
+	world.manage_structure()
+	verify(car.running and car.record.components.battery<100.0,"H starts motor, draws battery")
+	world.rotate_build()
+	verify(car.lights_on and car.headlights[0].visible,"R toggles physical headlights")
+	var start:Vector3=car.position
+	var initial_fuel:float=car.record.fuel
+	Input.action_press("move_forward")
+	await settle(100)
+	Input.action_release("move_forward")
+	verify(car.position.distance_to(start)>2.0 and car.speed>2.0 and car.record.fuel<initial_fuel,"actual WASD drive and fuel consumption")
+	verify(world.player.position.distance_to(car.position)<0.04 and world.hud.dashboard.visible and world.hud.driving,"seat follows car and analog dashboard")
+	verify(not world.exit_vehicle(),"moving exit refused")
+	world.player.toggle_camera()
+	verify(world.player.camera.get_parent()==world.player.view,"first person vehicle camera")
+	world.player.toggle_camera()
+	verify(world.player.camera.get_parent()==world.player.arm,"third person vehicle camera")
+	Input.action_press("jump")
+	await settle(60)
+	Input.action_release("jump")
+	verify(absf(car.speed)<0.5,"brake stops car")
+	# Put a real obstruction ahead, then collide at speed. Car cannot tunnel through.
+	var wall:=StaticBody3D.new()
+	world.add_child(wall)
+	wall.position=car.position-car.global_transform.basis.z*5.0+Vector3.UP
+	var col:=CollisionShape3D.new()
+	var shape:=BoxShape3D.new()
+	shape.size=Vector3(8,3,0.5)
+	col.shape=shape
+	wall.add_child(col)
+	var before:Vector3=car.position
+	car.speed=5.0
+	Input.action_press("move_forward")
+	await settle(70)
+	Input.action_release("move_forward")
+	verify(car.position.distance_to(before)<3.4 and car.speed<2.5,"vehicle blocked by physical wall")
+	world.remove_child(wall)
+	wall.queue_free()
+	# Crossing uses normal driving and streaming after a fixture relocation to the road.
+	car.position=world.stream.ground_at(0,-119.5)+Vector3.UP*0.08
+	car.rotation.y=0.0
+	car.speed=4.0
+	car.velocity=Vector3.ZERO
+	car.capture()
+	world.player.position=car.position
+	Input.action_press("move_forward")
+	await settle(90)
+	Input.action_release("move_forward")
+	verify(world.stream.focus==Vector2i(0,-1) and world.fleet.cars[car.id]==car,"occupied vehicle preserved across sector boundary")
+	Input.action_press("jump")
+	await settle(60)
+	Input.action_release("jump")
+	world.toggle_inventory()
+	verify(world.hud.selected_panel=="storage" and world.active_inventory("storage").amount("apple")==3,"cargo travels across sectors")
+	world.toggle_inventory()
+	var saved:Dictionary=world.snapshot()
+	verify(Save.validate(saved,world.seed_value) and Save.write(world.seed_value,saved),"save v11 while seated")
+	var bad:=saved.duplicate(true)
+	bad.vehicles[car.id].components.engine=-1
+	verify(not Save.validate(bad,world.seed_value),"invalid component rejected")
+	bad=saved.duplicate(true)
+	bad.vehicles[car.id].cargo.resize(1)
+	verify(not Save.validate(bad,world.seed_value),"invalid trunk shape rejected")
+	bad=saved.duplicate(true)
+	bad.driven_vehicle="unknown"
+	verify(not Save.validate(bad,world.seed_value),"orphan driver rejected")
+	var old:=saved.duplicate(true)
+	old.format=10
+	old.erase("vehicles")
+	old.erase("driven_vehicle")
+	verify(Save.validate(old,world.seed_value) and Save.upgrade(old).format==11 and Save.upgrade(old).vehicles.is_empty(),"v10 migration retains prior world")
+	var read:=Save.read(world.seed_value)
+	var seed_value:int=world.seed_value
+	main.leave_world()
+	await settle(4)
+	main.enter_world(seed_value,read)
+	await settle(9)
+	var restored:Node3D=main.game
+	verify(restored.driver_id=="sedan_0" and restored.player.driving,"reload resumes driver seat")
+	var loaded:Node3D=restored.fleet.cars["sedan_0"]
+	verify(not loaded.running and loaded.position.distance_to(Vector3(saved.vehicles.sedan_0.position[0],saved.vehicles.sedan_0.position[1],saved.vehicles.sedan_0.position[2]))<0.25,"reload parked safely with engine off")
+	verify(restored.fleet.cargo.sedan_0.amount("apple")==3 and restored.fleet.cargo.sedan_0.slot(axe_slot).condition==83,"trunk slots and durability restored")
+	verify(restored.exit_vehicle() and not restored.player.driving and restored.player.collision_layer==4,"safe exit restores walking physics")
+	var pickup:Node3D
+	restored.player.position=Vector3(3.2,2.0,274.0)
+	restored.stream.set_focus(restored.player.position)
+	await settle(12)
+	pickup=restored.fleet.cars.get("pickup_0")
+	verify(is_instance_valid(pickup) and pickup.record.kind=="pickup" and pickup.art!=null,"second vehicle class loads in distant sector")
+	if is_instance_valid(pickup):
+		restored.inventory=Inventory.new()
+		restored.equipment=Gear.new()
+		restored.inventory.change({"plank":6,"iron_bar":2,"cloth":3})
+		await aim_car(restored,pickup)
+		restored.manage_structure()
+		if restored.hud.selected_panel!="vehicle":
+			restored.open_vehicle_service(pickup.id)
+		restored.hud.vehicle_action.emit("mount","bench")
+		verify(pickup.record.module=="bench" and is_instance_valid(pickup.module_art),"mobile bench mounts with model")
+		restored.hud.vehicle_action.emit("enter","")
+		restored.toggle_build_menu()
+		verify(restored.hud.selected_panel=="workbench","mobile bench uses real crafting panel")
+		restored.toggle_pause()
+		restored.exit_vehicle()
+		restored.open_vehicle_service(pickup.id)
+		restored.hud.vehicle_action.emit("unmount","")
+		restored.hud.vehicle_action.emit("mount","bed")
+		verify(pickup.record.module=="bed","mobile bed mounts")
+		restored.hud.vehicle_action.emit("enter","")
+		restored.needs.energy=40.0
+		var time_before:float=restored.elapsed
+		restored.toggle_build_menu()
+		verify(restored.elapsed>=time_before+60.0 and restored.needs.energy>40.0,"mobile sleep advances world and restores energy")

@@ -20,6 +20,9 @@ var loops:Dictionary={}
 var foot:AudioStreamPlayer
 var action:AudioStreamPlayer
 var enemy:AudioStreamPlayer3D
+var engine:AudioStreamPlayer
+var rolling:AudioStreamPlayer
+var ignition:AudioStreamPlayer
 var last_position:=Vector3(INF,INF,INF)
 var walked:float=0.0
 var paused:bool=false
@@ -50,6 +53,43 @@ func _ready()->void:
 	enemy.unit_size=4.0
 	add_child(enemy)
 
+	for file in ["engine","roll","start"]:
+		var voice:=AudioStreamPlayer.new()
+		add_child(voice)
+		var track:=load("res://assets/sounds/vehicle_"+file+".ogg") as AudioStreamOggVorbis
+		track=track.duplicate()
+		track.loop=file!="start"
+		voice.stream=track
+		voice.volume_db=-80.0
+		match file:
+			"engine": engine=voice
+			"roll": rolling=voice
+			"start": ignition=voice
+
+func vehicle_start()->void:
+	if levels.effects>0:
+		ignition.volume_db=gain(0.44*levels.effects)
+		ignition.play()
+
+func vehicle_mix(car:Node3D)->void:
+	var seated:=is_instance_valid(car) and not paused
+	var motor:bool=seated and car.running and levels.effects>0
+	var moving:bool=seated and absf(car.speed)>0.4 and levels.effects>0
+	if motor:
+		engine.pitch_scale=clampf(0.7+float(car.transmission.rpm)/3700.0,0.7,2.2)
+		engine.volume_db=gain(0.32*levels.effects)
+		if not engine.playing: engine.play()
+	else:
+		engine.stop()
+	if moving:
+		rolling.pitch_scale=clampf(0.65+absf(car.speed)/9.0,0.65,1.8)
+		rolling.volume_db=gain(0.25*levels.effects*clampf(absf(car.speed)/5.0,0.1,1.0))
+		if not rolling.playing: rolling.play()
+	else:
+		rolling.stop()
+	if not seated or levels.effects<=0:
+		ignition.stop()
+
 func set_level(key:String,value:float)->void:
 	if not levels.has(key) or not is_finite(value):
 		return
@@ -59,7 +99,7 @@ func set_level(key:String,value:float)->void:
 		prefs.set_value("audio",id,levels[id])
 	prefs.save(prefs_path)
 	if levels.effects<=0.0:
-		for voice in [foot,action,enemy]:
+		for voice in [foot,action,enemy,engine,rolling,ignition]:
 			voice.stop()
 
 func gain(value:float)->float:
@@ -75,7 +115,7 @@ func step(dt:float,p:CharacterBody3D,weather:Dictionary,elapsed:float,covered:bo
 		mix[key]=move_toward(float(mix[key]),target,dt*0.4)
 		loops[key].volume_db=gain(mix[key])
 		loops[key].pitch_scale=0.86 if key=="rain" and covered else 1.0
-	if paused or not p.active:
+	if paused or not p.active or p.driving:
 		last_position=Vector3(INF,INF,INF)
 		walked=0.0
 		return

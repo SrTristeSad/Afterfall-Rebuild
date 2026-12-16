@@ -1,3 +1,28 @@
-# Veículos
+# Veículos — 0.8.0
 
-O carro da região inicial é um doador estático de sucata finita; o modelo Kenney está importado e não há direção nesta versão. Futuro: recuperar/danificar componentes, condução, armazenamento, módulos, base móvel, câmeras e HUD analógico conforme AGENTS.md. Auditar vehicle_survival, vehicle_contact e vehicle_ground do projeto anterior.
+A frota representativa tem três unidades persistentes: dois sedãs e uma caminhonete. Os carros abandonados que já forneciam sucata continuam como doadores estáticos. Nenhum veículo ou combustível volta a surgir após ser consumido/desmontado.
+
+## Recuperar o primeiro veículo
+1. Perto do carro de sucata inicial, recupere a bateria automotiva e os dois galões de combustível.
+2. Siga pela estrada norte até o sedã estacionado ao lado do caminho, aproximadamente (3, −30) no setor inicial.
+3. Mire no sedã e pressione H. Substitua a bateria descarregada; o motor ainda tem desgaste, mas fica utilizável. Abasteça com um galão (25 unidades, devolve recipiente vazio).
+4. F entra no veículo. H liga o motor; W/S aceleram e engatam ré; A/D esterçam; Espaço freia. F só permite sair com velocidade baixa e espaço de desembarque livre (ou superfície livre se submerso).
+5. V alterna câmera externa/primeira pessoa. R alterna faróis. Tab abre porta-malas depois de parar. H desliga o motor; desligue-o antes de economizar combustível. O motor também desliga ao desembarcar.
+6. Procure veículos e combustível adicional em setores vizinhos. As localizações iniciais são fixadas por setor com adequação à altura do terreno: sedã (0,0), caminhonete (0,1), outro sedã (1,0).
+
+## Manutenção e transporte
+- Condições de 0–100: motor, bateria, tanque, quatro pneus, chassi, radiador, suspensão, rodas, portas, faróis e para-brisa. Motor abaixo de 10%, bateria abaixo de 5% ou tanque vazio/inoperante impedem partida. Motor, chassi, suspensão, rodas e pneus afetam andamento; radiador danificado acelera o desgaste; tanque danificado perde combustível; impactos afetam componentes conforme direção. Faróis danificados ou bateria esgotada impedem iluminação. Portas/para-brisa possuem condição, mas ainda não têm malha danificada ou abertura animada.
+- Reparar concede até +25 pontos mediante materiais; substituir usa peça ou componente industrial correspondente. Não há recuperação gratuita ou criação de combustível.
+- A montadora produz motor automotivo, bateria, tanque e pneu; outras manutenções utilizam componentes já fabricáveis. Estoque cheio ou falta de materiais recusa a ação atomicamente.
+- Porta-malas: 16 espaços no sedã, 24 na caminhonete, 32 se instalada caixa de carga. Usa exatamente o mesmo inventário por slots, com arraste/seleção, transferência e condições individuais.
+- H fora permite instalar **um** módulo na caminhonete: bancada (3 tábuas + 2 barras de ferro), cama (2 tábuas + 3 tecidos) ou caixa de carga (3 tábuas + 2 parafusos). Remoção restitui uma tábua, sem perder estoque; caixa cheia demais impede retirada.
+- B no veículo parado abre a bancada real ou descansa duas horas com cama instalada. Ameaças próximas impedem descanso; fome/sede/relógio e processos continuam integrados.
+- Desmontagem definitiva requer porta-malas vazio e módulo retirado, confirmação e espaço na mochila; restitui sucata de ferro/aço, mecanismo e pneus recuperáveis. Sem respawn.
+- Motor ligado consome combustível; o áudio usa RPM e velocidade e obedece ao volume de efeitos. Infectados atraídos pelo ruído podem danificar chassi; proteção diminui quando ele chega a condição crítica.
+
+## Implementação
+Condução arcade por CharacterBody3D, aceleração/frenagem, marcha automática com histerese, ré, colisões e obstáculos físicos, aderência/desgaste, gravidade, limite do mundo. Reaproveitamento do núcleo de transmissão e desgaste de `vehicle_survival.gd` do Dead Harvest, adaptado ao inventário e save de Afterfall. Modelos CC0 Kenney já importados; áudio procedural do legado. HUD analógico de velocidade/RPM, combustível, marcha e avisos, sem indicador genérico de carga ou retrovisores laterais permanentes.
+
+A frota é global, não pertence a um setor. Só cria malha/colisão de veículos próximos, mantém os ocupados durante mudanças de setor, e conserva posição, rotação, combustível, condição, módulos, espaços e desmontagem no save v11. Ao continuar sentado, motor desligado e velocidade zero. O jogador mantém necessidades; veículo protege da exposição à chuva. Veículos estacionados e mundo fechado não simulam desgaste/consumo.
+
+**Limites:** física de rodas/suspensão e inclinação visual ainda simplificadas, câmera interna sem cockpit completo, portas/para-brisa sem animação de dano, sem pintura, reboque, barcos, caminhões, motos ou bicicletas. Balanceamento de custos/consumo provisório. Pontes variadas, encostas, física visual, controles touch, áudio e FPS ainda precisam de validação em hardware real.

@@ -38,3 +38,5 @@ Existência e licenças acima verificadas em páginas públicas/documentos do pr
 - 0.6.0: 30 cenas de itens em `assets/industry/` geradas internamente com primitivas low-poly; modelagem original das quatro novas estações em `furniture_art.gd`, sem novos recursos de terceiros.
 
 - 0.7.0: doze dispositivos low-poly originais em `systems/automation/device_art.gd`, conexões esquemáticas instanciadas. Factory Core Lite: README e LICENSE MIT (Joey Vice) verificados no GitHub; simulação em ticks, esteiras e máquinas adequadas como referência, mas é um kit 2D com energia stub e modelo de save próprio. FactoryForge: README e LICENSE MIT (Mahamed Algaroshy) conferidos; C#/Mono, Python e PLC/simulação física não se encaixam no Afterfall offline leve. Optou-se por implementar GDScript próprio sobre estoques/IDs/save existentes, sem importar código, sprites ou dependências desses projetos.
+
+- 0.8.0: sedan/truck do Kenney Car Kit e cama/mesa/caixa do Furniture Kit já importados. Três sons procedurais automotivos do Dead Harvest convertidos WAV → OGG por FFmpeg, sem áudio externo. Três novos modelos low-poly próprios (bateria, galões cheio/vazio).

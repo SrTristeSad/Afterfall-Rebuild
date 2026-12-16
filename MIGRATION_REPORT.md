@@ -57,3 +57,8 @@
 No Godot 4.8, validados 332 scripts do legado sem falhas de compilação; testes de movimento, ferimentos e vegetação aprovados. Reciclagem/fabricação: 269 verificações, 0 falhas. O teste legado de terreno 0.22 falhou em 224 pares de vértices: análise constatou 224 pares submersos, zero pares secos e zero pares de transição. A grade de água profunda é intencional e foi preservada; no Afterfall o teste de inclinação seca e a natação de superfície foram acrescentados.
 
 A licença e a versão dos addons externos candidatos foram pesquisadas; nenhum foi incorporado ainda. Consulte ASSET_SOURCES.md e THIRD_PARTY_LICENSES.md.
+
+## 0.8.0 — veículos
+
+- Reutilizado núcleo de transmissão e desgaste de `game/vehicle_survival.gd` do legado, adaptando direção, 14 componentes e custos ao inventário universal. `vehicle_contact`/ `vehicle_ground` eram acoplados ao mundo antigo; adotada física CharacterBody3D sobre o terreno/colisores atuais e estados globais independentes das regiões.
+- Sedan/truck e cama, mesa e caixa CC0 já presentes. Sons procedurais vehicle_engine, vehicle_roll e vehicle_start convertidos para OGG mono 22,05 kHz. Sem nova dependência externa.

@@ -39,7 +39,11 @@ const RECIPES:={
 	"engine":{"kind":"assembler","title":"Montar motor industrial","in":{"mechanical_parts":2,"gear":1,"copper_wire":2,"steel_bar":1},"out":{"industrial_motor":1},"time":12.0},
 	"circuit":{"kind":"assembler","title":"Montar circuito","in":{"electronic_parts":2,"copper_wire":1,"plastic_sheet":1},"out":{"circuit":1},"time":10.0},
 	"axe":{"kind":"assembler","title":"Montar machado","in":{"iron_bar":2,"wood":1},"out":{"axe":1},"time":8.0},
-	"repair_kit":{"kind":"assembler","title":"Montar kit de peças","in":{"iron_plate":1,"screws":2,"mechanical_parts":1},"out":{"repair_kit":1},"time":8.0}
+	"repair_kit":{"kind":"assembler","title":"Montar kit de peças","in":{"iron_plate":1,"screws":2,"mechanical_parts":1},"out":{"repair_kit":1},"time":8.0},
+	"vehicle_engine":{"kind":"assembler","title":"Montar motor automotivo","in":{"industrial_motor":1,"steel_bar":2,"mechanical_parts":2},"out":{"vehicle_engine":1},"time":12.0},
+	"vehicle_battery":{"kind":"assembler","title":"Montar bateria automotiva","in":{"copper_bar":2,"plastic_container":1,"electronic_parts":2},"out":{"vehicle_battery":1},"time":12.0},
+	"vehicle_tank":{"kind":"assembler","title":"Montar tanque automotivo","in":{"iron_plate":2,"plastic_container":1},"out":{"vehicle_tank":1},"time":12.0},
+	"vehicle_tire":{"kind":"assembler","title":"Montar pneu utilizável","in":{"rubber":2,"steel_bar":1},"out":{"vehicle_tire":1},"time":12.0}
 }
 static func label(id:String)->String:
 	return THERMAL.get(id,Catalog.label(id))

@@ -1,6 +1,6 @@
-# Estado atual — 0.7.0
+# Estado atual — 0.8.0
 
-**Última implementação:** automação industrial, redes elétricas e hidráulicas, 12 dispositivos construíveis, integração com estoques/receitas/cultivo e save v10. Anterior: indústria universal com seis máquinas construíveis, 34 receitas, materiais recuperados finitos, estoques individuais, transferências e save v9. Anterior: agricultura, primeira fauna terrestre, pesca e recuperação simplificada do ambiente; alimentos ligados à bancada, sobrevivência e cozinha. Mantidos todos os sistemas de mundo e armazenamento. O documento AGENTS.md contém o prompt autoral original integralmente. Esta é a primeira pré-alfa, não o Alfa 1.
+**Última implementação:** veículos recuperáveis, direção, transporte, manutenção, módulos, câmeras e save v11. Anterior: automação industrial, redes elétricas e hidráulicas, 12 dispositivos construíveis, integração com estoques/receitas/cultivo e save v10. Anterior: indústria universal com seis máquinas construíveis, 34 receitas, materiais recuperados finitos, estoques individuais, transferências e save v9. Anterior: agricultura, primeira fauna terrestre, pesca e recuperação simplificada do ambiente; alimentos ligados à bancada, sobrevivência e cozinha. Mantidos todos os sistemas de mundo e armazenamento. O documento AGENTS.md contém o prompt autoral original integralmente. Esta é a primeira pré-alfa, não o Alfa 1.
 
 ## Funcional
 - Menu, nova semente, continuar e mundos separados.
@@ -8,7 +8,7 @@
 - Movimento/corrida/pulo/natação e mergulho, animações do personagem e duas câmeras.
 - HUD contextual PT-BR, bússola, mochila, necessidades, consumo e descanso básico.
 - Recuperação finita de sucata; processamento com duração, molde sem perda em mochila cheia, fabricação de machado, coleta de madeira.
-- Salvamento JSON v10 com migração de v1 a v9, autosave, gravação segura, backup, restauração de objetos cortados/coletados e processo industrial.
+- Salvamento JSON v11 com migração de v1 a v10, autosave, gravação segura, backup, restauração de objetos cortados/coletados e processo industrial.
 - Depósitos de distribuição, oficinas mecânicas, propriedades rurais, postos médicos e mercearias adicionados sobre terreno existente, com rampas e recursos contextuais.
 - Recipientes de 24 espaços (pilhas), transferência bilateral por quantidade, estoque vazio persistente, soltura de itens e recuperação em piso seco.
 - Curativos +18 vida e −1 nível de sangramento; kit médico +50 e encerra sangramento. Mapa de setores visitados, com detalhes do local.
@@ -30,6 +30,7 @@
 - Árvore cortada pode retornar após dias se a célula permanece livre; concentração de cortes reduz fertilidade inicial de novos canteiros e retarda recuperação.
 - Seis tipos de estações com lotes temporizados, cancelamento seguro, entradas/saídas de 40 unidades, conexão manual até 12 m e matérias fundidas nunca carregáveis na mochila; processo salvo individualmente; modo rápido inicial preservado.
 - Automação opcional: esteiras configuráveis com filtro, dutos térmicos e aquáticos, lotes contínuos/quantidade definida; cabo, gerador de biomassa, painel solar, turbina, bateria; coleta de chuva, bomba de margem, reservatório e irrigador integrados ao cultivo.
+- Frota global com 3 carros em 2 classes, 14 componentes independentes, recuperação de combustível e peças finitas, colisões, desgaste, inventário de 16/24/32 espaços, painel analógico, câmeras interna/externa, faróis e sons. Caminhonete com bancada, cama ou caixa de carga; save conserva posição e carga.
 - Testes reais de execução headless e workflow CI configurado.
 
 ## Parcial
@@ -39,7 +40,7 @@
 - Oficina original com modo rápido de ferro e painel universal independente; máquinas construíveis e cozinha fixa. Produção manual e automática; redes locais simplificadas, componentes industriais usados nos custos dos dispositivos. Sensores, divisão dedicada, válvulas, iluminação e outros usos pendentes. Fraturas, infecções, alimentos perecíveis, culinária de refeições e proteção térmica diversificada ainda pendentes.
 
 ## Próxima tarefa
-**Próximo: 0.8 (veículos, transporte e expansão).** Recuperar um veículo utilizável, integrar peças, energia/combustível, carga e persistência ao mundo. Refinar a infraestrutura em subversões conforme necessidade. Ainda faltam pecuária, domesticação, variedade de animais, alimentos, sistema ambiental completo e pesca visual subaquática.
+**Próximo: 0.9 (integração, desempenho e estabilização).** Validar ciclo de longo prazo, lacunas de ecossistema, desempenho/arte e exportações. Refinar infraestrutura e veículos conforme necessidade. Ainda faltam pecuária, domesticação, variedade de animais, alimentos, sistema ambiental completo e pesca visual subaquática.
 
 A geração regional é a fundação: cidades extensas, fábricas e cavernas ainda não existem; propriedades rurais fornecem sementes e abrigo, e áreas livres podem ser cultivadas pelo jogador.
 
@@ -62,7 +63,8 @@ Depois, expandir catálogo, inventário, ameaças, construção, agricultura/eco
 - 0.5.0: canteiros de 2 m, 96 por setor, crescimento em passos de 30 s, janela limitada de 480 passos na recuperação distante, cada trecho de água 12 m e três peixes, recuperação após 720 s; cervos em seis setores, retorno após 2.160 s; valores provisórios.
 - 0.6.0: 40 unidades por buffer, 24 máquinas construídas por setor, alcance de transferência 12 m, receitas de 4–12 s; parâmetros provisórios.
 - 0.7.0: passo de rede 2 s, 48 dispositivos por setor, alcance 6,1 m, bateria 40 energia, reservatório 40 água, histórico até 120 passos; balanceamento provisório.
+- 0.8.0: três veículos iniciais, gasolina abstrata (capacidade 100; galão 25), 14 condições, 16/24/32 slots de transporte, 1 módulo por caminhonete; parâmetros provisórios.
 - Proposta: manter GDScript sem addons inicialmente e testar candidatos no marco necessário.
 
 ## Pendências
-Ver KNOWN_ISSUES.md, TEST_REPORT.md e ASSET_SOURCES.md. Não alegar qualidade visual, FPS no PC/Android, build de plataforma ou execução CI sem evidência.
+Ver ALPHA_CHECKLIST.md, KNOWN_ISSUES.md, TEST_REPORT.md e ASSET_SOURCES.md. Não alegar qualidade visual, FPS no PC/Android, build de plataforma ou execução CI sem evidência.

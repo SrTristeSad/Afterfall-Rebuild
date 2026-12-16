@@ -21,6 +21,9 @@ A economia continua baseada exclusivamente em recuperação: nenhum metal sai do
 | Misturadora | 3 | Composto, ração vegetal, concreto reciclado; devolve a garrafa. |
 | Montadora | 4 | Motor industrial, circuito, machado e kit de peças. |
 
-**34 receitas industriais** em `systems/industry/recipes.gd`, com duração de 4–12 segundos. Vários componentes já são recursos de construção e produção; outros serão utilizados no marco de automação e veículos. Custos, capacidades, duração e alcance são parâmetros técnicos provisórios.
+**38 receitas industriais** em `systems/industry/recipes.gd`, com duração de 4–12 segundos. Vários componentes já são recursos de construção e produção; outros serão utilizados no marco de automação e veículos. Custos, capacidades, duração e alcance são parâmetros técnicos provisórios.
 
 A partir de 0.7, existem energia, esteiras, tubos térmicos e repetição opcional por lote. Veja [AUTOMATION.md](AUTOMATION.md). Pendente: braços, sensores, tanques térmicos, calor e perdas térmicas, modelagem/validação estética mais detalhada e automação opcional. Processamento manual continua possível.
+
+## Peças automotivas (0.8.0)
+Quatro receitas da montadora adicionadas: motor automotivo, bateria, tanque e pneu (12 s); consulte RECIPES.md e VEHICLES.md. O combustível automotivo é recuperado, não fabricado.

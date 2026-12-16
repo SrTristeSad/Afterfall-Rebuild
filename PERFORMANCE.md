@@ -11,3 +11,5 @@ Cultivo e pesca usam dados regionais limitados (96 canteiros, 128 células de pe
 - 0.6: até 24 máquinas construídas por setor (mais duas fixas na origem); buffers agregados, produção verificada no passo regional de 1 s, sem física ou nós individuais para cada unidade de matéria-prima.
 
 - 0.7: até 48 dispositivos de rede por região, passo 2 s e histórico limitado a 120 passos; componentes de cabos calculados uma vez por avanço e estoque agregado sem física por item. Conexões esquemáticas usam um MultiMesh por setor, atualizado quando a configuração muda.
+
+- 0.8: frota de três registros globais, carros instanciados apenas em regiões carregadas; um veículo conduzido recebe física e desgaste por quadro, dois SpotLight3D quando os faróis estão ativos, três vozes de áudio reutilizadas. Sem física por peça ou por item de carga.

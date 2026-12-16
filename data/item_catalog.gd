@@ -62,7 +62,13 @@ const ITEMS := {
 	"concrete":{"name":"Concreto reciclado","category":"Materiais industriais","model":"res://assets/industry/concrete.tscn","stack":12,"weight":0.45,"use":"Material de construção.","icon":"metal"},
 	"industrial_motor":{"name":"Motor industrial","category":"Componentes","model":"res://assets/industry/engine.tscn","stack":12,"weight":0.45,"use":"Montar máquinas e transporte.","icon":"metal"},
 	"circuit":{"name":"Circuito montado","category":"Componentes","model":"res://assets/industry/circuit.tscn","stack":12,"weight":0.45,"use":"Montar controladores.","icon":"metal"},
-	"repair_kit":{"name":"Kit de peças","category":"Componentes","model":"res://assets/industry/kit.tscn","stack":12,"weight":0.45,"use":"Reparo e montagem industrial.","icon":"metal"}
+	"repair_kit":{"name":"Kit de peças","category":"Componentes","model":"res://assets/industry/kit.tscn","stack":12,"weight":0.45,"use":"Reparo e montagem industrial.","icon":"metal"},
+	"vehicle_engine":{"name":"Motor automotivo","category":"Veículos","model":"res://assets/industry/engine.tscn","stack":4,"weight":5.0,"use":"Substituir motor do veículo.","icon":"metal"},
+	"vehicle_battery":{"name":"Bateria automotiva","category":"Veículos","model":"res://assets/vehicles/battery.tscn","stack":4,"weight":2.5,"use":"Substituir bateria; permite partida.","icon":"metal"},
+	"vehicle_tank":{"name":"Tanque automotivo","category":"Veículos","model":"res://assets/industry/container.tscn","stack":4,"weight":2.0,"use":"Substituir tanque danificado.","icon":"metal"},
+	"vehicle_tire":{"name":"Pneu utilizável","category":"Veículos","model":"res://assets/industry/tire.tscn","stack":4,"weight":2.0,"use":"Substituir um dos quatro pneus.","icon":"metal"},
+	"fuel_can":{"name":"Galão de combustível","category":"Veículos","model":"res://assets/vehicles/fuel_can.tscn","stack":4,"weight":2.5,"use":"Abastecer 25 unidades; recuperado em quantidade finita.","icon":"metal"},
+	"empty_fuel_can":{"name":"Galão vazio","category":"Veículos","model":"res://assets/vehicles/empty_fuel_can.tscn","stack":4,"weight":0.35,"use":"Recipiente devolvido após abastecer.","icon":"metal"}
 }
 
 static func has(id: String) -> bool:

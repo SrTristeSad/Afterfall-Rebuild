@@ -9,6 +9,9 @@ var arm: SpringArm3D
 var model: Node3D
 var animation: AnimationPlayer
 var third_person: bool = false
+var driving:bool=false
+var vehicle_third:bool=true
+var vehicle_height:float=1.55
 var active: bool = true
 var pitch: float = -0.08
 var speed: float = 4.2
@@ -137,11 +140,56 @@ func animate_attack(axe: bool) -> void:
 	play_animation("Slash" if axe else "Punch")
 
 func look(relative: Vector2) -> void:
+	if driving:
+		return
 	rotate_y(-relative.x * 0.0027)
 	pitch = clampf(pitch-relative.y * 0.0027, -1.35, 1.35)
 	view.rotation.x = pitch
 
+func set_driving(car:Node3D,enabled:bool)->void:
+	driving=enabled
+	velocity=Vector3.ZERO
+	swimming=false
+	underwater=false
+	crouching=false
+	is_exerting=false
+	capsule_shape.height=1.76
+	body_collision.position.y=0.88
+	collision_layer=0 if enabled else 4
+	collision_mask=0 if enabled else 1
+	if enabled:
+		arm.add_excluded_object(car.get_rid())
+		vehicle_height=car.dimensions.y
+	else:
+		arm.remove_excluded_object(car.get_rid())
+	apply_camera_mode()
+
+func apply_camera_mode()->void:
+	if driving:
+		var h:float=vehicle_height
+		view.position=Vector3(0,h+0.55,0) if vehicle_third else Vector3(-0.30,h*0.85+0.25,-0.15)
+		view.rotation.x=-0.18 if vehicle_third else -0.04
+		arm.spring_length=5.5
+		var destination:Node3D=arm if vehicle_third else view
+		if camera.get_parent()!=destination:
+			camera.reparent(destination,false)
+	else:
+		view.position=Vector3(0,1.60,0)
+		view.rotation.x=pitch
+		arm.spring_length=3.4
+		var destination:Node3D=arm if third_person else view
+		if camera.get_parent()!=destination:
+			camera.reparent(destination,false)
+	camera.position=Vector3.ZERO
+	camera.rotation=Vector3.ZERO
+	if model:
+		model.visible=not driving and third_person
+
 func toggle_camera() -> void:
+	if driving:
+		vehicle_third=not vehicle_third
+		apply_camera_mode()
+		return
 	third_person = not third_person
 	camera.reparent(arm if third_person else view, false)
 	camera.position = Vector3.ZERO
@@ -158,7 +206,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		look(event.relative * 1.6)
 
 func _physics_process(dt: float) -> void:
-	if not active:
+	if not active or driving:
 		velocity = Vector3.ZERO
 		return
 	var direction := Input.get_vector("move_left", "move_right", "move_forward", "move_back") + touch_vector
@@ -215,6 +263,8 @@ func play_animation(wanted: String) -> void:
 			return
 
 func target() -> Node3D:
+	if driving:
+		return null
 	# Interaction ray starts at eyes even in third person; avoid through-wall selection.
 	var origin := view.global_position
 	var direction := -view.global_transform.basis.z

@@ -1,4 +1,11 @@
 extends CanvasLayer
+signal vehicle_action(action:String,key:String)
+const VehicleData=preload("res://systems/vehicles/vehicle_data.gd")
+const VehicleMechanics=preload("res://systems/vehicles/mechanics.gd")
+const Dashboard=preload("res://interfaces/vehicle_dashboard.gd")
+var dashboard:Control
+var driving:bool=false
+var controls:Label
 signal network_action(action:String,args:Dictionary)
 const Network=preload("res://systems/automation/network.gd")
 signal industry_action(action:String,args:Dictionary)
@@ -127,7 +134,7 @@ func _ready() -> void:
 	feedback.add_theme_constant_override("outline_size", 6)
 	feedback.modulate = Color("#e5d5b0")
 	root.add_child(feedback)
-	var controls := Label.new()
+	controls = Label.new()
 	controls.text = "WASD  Mover     F  Interagir     TAB  Mochila     V  Câmera     M  Mapa     ESC  Pausa"
 	controls.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	controls.offset_left = -420
@@ -146,6 +153,15 @@ func _ready() -> void:
 	quickbar.add_theme_constant_override("separation",5)
 	quickbar.alignment=BoxContainer.ALIGNMENT_CENTER
 	root.add_child(quickbar)
+	dashboard=Dashboard.new()
+	root.add_child(dashboard)
+	dashboard.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	dashboard.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	dashboard.offset_left=-177
+	dashboard.offset_right=177
+	dashboard.offset_top=-190
+	dashboard.offset_bottom=-35
+	dashboard.hide()
 	for i in range(4):
 		var button:=Button.new()
 		button.custom_minimum_size=Vector2(86,60)
@@ -230,8 +246,12 @@ func render(needs: RefCounted, elapsed: float, yaw: float, target_label: String,
 		status.text+="\n"+wound
 	prompt.text = target_label
 	prompt.visible = selected_panel.is_empty()
-	reticle.visible = selected_panel.is_empty()
-	quickbar.visible=selected_panel.is_empty()
+	reticle.visible = selected_panel.is_empty() and not driving
+	quickbar.visible=selected_panel.is_empty() and not driving
+	dashboard.visible=selected_panel.is_empty() and driving
+	controls.text="W/S  Acelerar/ré     A/D  Direção     Espaço  Frear     H  Motor     V  Câmera     F  Sair" if driving else "WASD  Mover     F  Interagir     TAB  Mochila     V  Câmera     M  Mapa     ESC  Pausa"
+	feedback.offset_top=-244 if driving else -169
+	feedback.offset_bottom=-201 if driving else -126
 
 func _process(dt: float) -> void:
 	notice_timer = maxf(0, notice_timer-dt)
@@ -587,4 +607,49 @@ func open_network(row:Dictionary,view:Dictionary,inv:RefCounted)->void:
 		take.disabled=inv.amount("empty_bottle")==0 or int(row.water)==0
 		if int(row.water)>0:
 			action_button("Drenar água para o solo",func()->void:network_action.emit("drain",{}))
+	panel.show()
+
+func render_vehicle(car:Node3D)->void:
+	driving=is_instance_valid(car)
+	if driving:
+		dashboard.update_car(car)
+
+func vehicle_button(row:Dictionary,cargo:RefCounted,bag:RefCounted,action:String,key:String,title:String)->void:
+	var button:=action_button(title,func()->void:vehicle_action.emit(action,key))
+	button.disabled=not VehicleData.service(row,cargo,bag,action,key,false)
+
+func open_vehicle(row:Dictionary,cargo:RefCounted,bag:RefCounted)->void:
+	selected_panel="vehicle"
+	heading.text=VehicleData.NAMES[row.kind]
+	clear_list()
+	action_button("Entrar no veículo",func()->void:vehicle_action.emit("enter",""))
+	action_button("Porta-malas · %d espaços"%cargo.capacity,func()->void:vehicle_action.emit("cargo",""))
+	vehicle_button(row,cargo,bag,"refuel","","Abastecer 25 unidades · tanque %.0f%% · 1 galão"%row.fuel)
+	for i in VehicleMechanics.COMPONENT_KEYS.size():
+		var key:String=VehicleMechanics.COMPONENT_KEYS[i]
+		var title:String=VehicleMechanics.COMPONENT_NAMES[i]
+		var info:=Label.new()
+		info.text="%s  ·  %.1f%%"%( [title,row.components[key]] )
+		list.add_child(info)
+		vehicle_button(row,cargo,bag,"repair",key,"Reparar +25% · "+Recipes.describe(VehicleData.COSTS[key]))
+		vehicle_button(row,cargo,bag,"replace",key,"Substituir · "+Catalog.label(VehicleData.PARTS[key]))
+	if row.kind=="pickup":
+		var info:=Label.new()
+		info.text="Módulo: "+VehicleData.MODULE_NAMES[row.module]
+		list.add_child(info)
+		if row.module=="":
+			for key in VehicleData.MODULES:
+				vehicle_button(row,cargo,bag,"mount",key,"Instalar "+VehicleData.MODULE_NAMES[key]+" · "+Recipes.describe(VehicleData.MODULES[key]))
+		else:
+			vehicle_button(row,cargo,bag,"unmount","","Retirar módulo · recuperar uma tábua")
+	var dismantle:=action_button("Desmontar definitivamente…",func()->void:
+		var confirm:=ConfirmationDialog.new()
+		confirm.dialog_text="Desmontar o veículo em sucata? Esta ação não poderá ser desfeita."
+		confirm.confirmed.connect(func()->void:
+			vehicle_action.emit("scrap","")
+			confirm.queue_free())
+		confirm.canceled.connect(confirm.queue_free)
+		add_child(confirm)
+		confirm.popup_centered())
+	dismantle.disabled=not VehicleData.service(row,cargo,bag,"scrap","",false)
 	panel.show()

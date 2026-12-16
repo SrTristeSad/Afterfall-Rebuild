@@ -5,6 +5,8 @@ var hud: CanvasLayer
 var root: Control
 var pressed: Dictionary = {}
 var controls: Array[Button] = []
+var jump_button:Button
+var use_button:Button
 
 func setup(p: CharacterBody3D, h: CanvasLayer) -> void:
 	player = p
@@ -19,8 +21,10 @@ func setup(p: CharacterBody3D, h: CanvasLayer) -> void:
 		b.button_down.connect(func() -> void: Input.action_press(action))
 		b.button_up.connect(func() -> void: Input.action_release(action))
 	var interact := button("Usar", Vector2(-118,-168), true)
+	use_button=interact
 	interact.pressed.connect(func() -> void: hud.interact_requested.emit())
 	var jump := button("Pular", Vector2(-205,-96), true)
+	jump_button=jump
 	jump.button_down.connect(func() -> void: Input.action_press("jump"))
 	jump.button_up.connect(func() -> void: Input.action_release("jump"))
 	button("Mochila", Vector2(-118,-96), true).pressed.connect(func() -> void: hud.inventory_requested.emit())
@@ -53,3 +57,5 @@ func button(title: String, at: Vector2, right: bool) -> Button:
 func _process(_dt: float) -> void:
 	if root:
 		root.visible = player.active
+		jump_button.text="Frear" if player.driving else "Pular"
+		use_button.text="Sair" if player.driving else "Usar"
