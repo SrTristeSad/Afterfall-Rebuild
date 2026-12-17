@@ -226,7 +226,58 @@ func test_repair_performance()->void:
 	car.queue_free()
 	await process_frame
 
+func test_inspection()->void:
+	for id in Data.IDS:
+		var row:=Data.create(id,Vector3.ZERO)
+		var car:=Vehicle.new()
+		root.add_child(car)
+		car.setup(id,row)
+		var view:Node3D=car.inspection
+		var battery:Node3D=car.details.components.battery
+		var aim:Vector3=battery.global_position+Vector3.UP*0.06
+		var origin:Vector3=aim+Vector3(0.4,1.4,-1.0)
+		var ray:Vector3=(aim-origin).normalized()
+		verify(view.pick(origin,ray)=="hood",id+" closed hood hides internal target")
+		verify(not car.details.bay.visible,id+" closed engine bay")
+		car.toggle_panel("Hood")
+		await create_timer(0.4).timeout
+		verify(view.pick(origin,ray)=="battery",id+" missing battery can be inspected")
+		verify(view.battery_cables.visible and not battery.visible,id+" exposed cables and vacant battery tray")
+		var bag:=Inventory.new()
+		var cargo:=Inventory.new()
+		bag.change({"copper_wire":1,"electronic_parts":1,"vehicle_battery":1})
+		verify(not Data.service(row,cargo,bag,"repair","battery"),id+" missing battery cannot be created with repair")
+		verify(Data.service(row,cargo,bag,"replace","battery"),id+" real component installed")
+		car.refresh_parts()
+		verify(battery.visible and not view.battery_cables.visible,id+" installed battery clears missing indicator")
+		row.components.engine=0.0
+		car.refresh_parts()
+		verify(view.engine_support.visible and not car.details.components.engine.visible,id+" missing motor mounts")
+		row.components.engine=15.0
+		row.components.radiator=20.0
+		row.components.tank=20.0
+		row.components.tire_fl=10.0
+		row.components.windshield=20.0
+		car.running=true
+		car.refresh_parts()
+		verify(view.smoke.emitting and view.oil_leak.emitting and view.radiator_leak.emitting and view.tank_leak.emitting,id+" damaged engine and radiator/tank warning effects")
+		verify(view.crack_art.visible and view.crack_art.mesh.get_surface_count()==1,id+" windshield cracks follow original glass")
+		verify(view.targets.tire_fl[0].scale.y<view.wheel_scales.tire_fl.y,id+" low-condition tire visibly flattened")
+		for key in ["engine","radiator","tank","tire_fl","windshield"]: row.components[key]=100.0
+		car.refresh_parts()
+		verify(not view.smoke.emitting and not view.oil_leak.emitting and not view.radiator_leak.emitting and not view.tank_leak.emitting and not view.crack_art.visible,id+" defects clear after repair")
+		verify(view.targets.tire_fl[0].scale==view.wheel_scales.tire_fl,id+" repaired tire restored")
+		var cap:Node3D=view.targets.tank[0]
+		var cap_origin:Vector3=cap.global_position+Vector3(-1.6,0.25,0)
+		verify(view.pick(cap_origin,(cap.global_position-cap_origin).normalized())=="tank",id+" fuel cap exposes tank inspection")
+		row.components.tank=0.0
+		car.refresh_parts()
+		verify(not view.fuel_tank.visible and view.pick(cap_origin,(cap.global_position-cap_origin).normalized())=="tank",id+" missing tank can be inspected from filler")
+		car.queue_free()
+		await process_frame
+
 func run()->void:
+	await test_inspection()
 	await test_repair_performance()
 	await test_upgrades()
 	await test_finish_and_details()

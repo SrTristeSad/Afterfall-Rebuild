@@ -16,6 +16,7 @@ const MODULE_NAMES={"":"Sem módulo","bench":"Bancada móvel","bed":"Cama móvel
 
 const VISIBLE_PARTS={"tire_fl":["Wheel_FL"],"tire_fr":["Wheel_FR"],"tire_rl":["Wheel_RL"],"tire_rr":["Wheel_RR"],"doors":["Door_L","Door_R"],"lights":["Headlights","Taillights"]}
 const PANEL_PARTS={"hood":"Hood","tailgate":"Tailgate"}
+const MISSING_PARTS=["engine","battery","tank","radiator","tire_fl","tire_fr","tire_rl","tire_rr","doors","lights"]
 const STRIP_OUTPUT={"tire_fl":"salvaged_tire","tire_fr":"salvaged_tire","tire_rl":"salvaged_tire","tire_rr":"salvaged_tire","doors":"scrap_iron","lights":"electronic_parts"}
 
 static func model_path(id:String)->String:
@@ -88,6 +89,19 @@ static func start_issues(row:Dictionary)->Array[String]:
 	if row.components.tank<=0.0: issues.append("Tanque inutilizado")
 	return issues
 
+static func condition_text(row:Dictionary,key:String)->String:
+	if PANEL_PARTS.has(key): return "presente" if row.get("panels",{}).get(key,true) else "ausente"
+	var value:float=row.components[key]
+	if value<=0.0 and key in MISSING_PARTS: return "AUSENTE · precisa de substituição"
+	var state:String="crítico" if value<25.0 else ("danificado" if value<60.0 else "funcional")
+	return "%s · %.0f%%"%[state,value]
+
+static func component_name(key:String)->String:
+	if key=="hood": return "Capô"
+	if key=="tailgate": return "Tampa traseira"
+	var i:=Mechanics.COMPONENT_KEYS.find(key)
+	return Mechanics.COMPONENT_NAMES[i] if i>=0 else key
+
 static func can_start(row:Dictionary)->bool:
 	return start_issues(row).is_empty()
 
@@ -135,7 +149,7 @@ static func service(row:Dictionary,cargo:RefCounted,bag:RefCounted,action:String
 				return false
 			delta={"fuel_can":-1,"empty_fuel_can":1}
 		"repair":
-			if c.chassis<=0.0 or not COSTS.has(key) or c[key]>=100.0 or (VISIBLE_PARTS.has(key) and c[key]<=0.0):
+			if c.chassis<=0.0 or not COSTS.has(key) or c[key]>=100.0 or (key in MISSING_PARTS and c[key]<=0.0):
 				return false
 			for id in COSTS[key]: delta[id]=-COSTS[key][id]
 		"replace":

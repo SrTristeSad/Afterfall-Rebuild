@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.4 — inspeção física das peças e sinais de falha
+- Mira identifica compartimentos e componentes individuais; capô/tampa traseira abrem pelo mouse, clique inspeciona a peça em vez da lista inteira. Portas preservam entrada por clique e inspeção por H; diagnóstico geral preservado.
+- Cabos soltos sem bateria, suportes vazios sem motor, desgaste visual interno, fumaça e óleo de motor crítico em funcionamento, vazamentos de radiador e tanque, pneus visualmente murchos e trincas projetadas no vidro real.
+- Tampa de abastecimento e tanque visual; rodas/suspensão acessíveis pelo pneu. Peças ausentes exigem substituição, nunca reparo gratuito com materiais.
+- Visual derivado de condições existentes e restaurado após manutenção, sem alteração de save.
+
 ## 0.10.3 — manutenção executada visualmente
 - Serviço no mundo com câmera de trabalho temporária, pose articulada do personagem e chave mecânica 3D; aplicador para revestimento. Capô aberto nos serviços internos.
 - Progresso de 2,4–3,2 segundos, com encaixe visual ao finalizar; saída da câmera e retorno à aba de manutenção. O relógio e as ameaças continuam ativos.

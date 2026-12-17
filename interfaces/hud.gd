@@ -10,6 +10,7 @@ const Dashboard=preload("res://interfaces/vehicle_dashboard.gd")
 var dashboard:Control
 var driving:bool=false
 var vehicle_tab:int=0
+var vehicle_focus:String=""
 var vehicle_replay_available:bool=false
 var controls:Label
 signal network_action(action:String,args:Dictionary)
@@ -755,7 +756,7 @@ func vehicle_label(title:String,color:Color=Color.WHITE)->void:
 func vehicle_component(row:Dictionary,cargo:RefCounted,bag:RefCounted,key:String)->void:
 	var condition:float=row.components[key]
 	var title:String=VehicleMechanics.COMPONENT_NAMES[VehicleMechanics.COMPONENT_KEYS.find(key)]
-	vehicle_label("%s · %.0f%%"%[title,condition],Color("#f1a56d") if condition<60.0 else Color("#a6dbb5"))
+	vehicle_label(title+" · "+VehicleData.condition_text(row,key),Color("#f1a56d") if condition<60.0 else Color("#a6dbb5"))
 	var bar:=ProgressBar.new()
 	bar.value=condition
 	bar.show_percentage=false
@@ -767,7 +768,26 @@ func vehicle_component(row:Dictionary,cargo:RefCounted,bag:RefCounted,key:String
 		var strip:=action_button("Retirar peça para o chão",func()->void:vehicle_action.emit("strip_ground",key))
 		strip.disabled=VehicleData.strip_reward(row,key)==""
 
+func open_vehicle_component(row:Dictionary,cargo:RefCounted,bag:RefCounted,key:String)->void:
+	if row.components.chassis<=0.0 or not VehicleData.Mechanics.COMPONENT_KEYS.has(key):
+		open_vehicle(row,cargo,bag,0)
+		return
+	vehicle_focus=key
+	selected_panel="vehicle"
+	heading.text=VehicleData.component_name(key)
+	clear_list()
+	vehicle_component(row,cargo,bag,key)
+	if key.begins_with("tire_"):
+		for related in ["wheels","suspension"]:
+			var other:String=related
+			action_button(VehicleData.component_name(other)+" · "+VehicleData.condition_text(row,other),func()->void:open_vehicle_component(row,cargo,bag,other))
+	if key=="doors":
+		action_button("Entrar no veículo",func()->void:vehicle_action.emit("enter",""))
+	action_button("Diagnóstico geral",func()->void:open_vehicle(row,cargo,bag,0))
+	panel.show()
+
 func open_vehicle(row:Dictionary,cargo:RefCounted,bag:RefCounted,tab:int=-1)->void:
+	vehicle_focus=""
 	if row.components.chassis<=0.0:
 		open_vehicle_wreck(row,cargo,bag)
 		return

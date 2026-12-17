@@ -320,6 +320,7 @@ func target_label() -> String:
 		if player.active and can_fill_water():
 			return "Clique · Encher garrafa com água bruta" if inventory.amount("empty_bottle")>0 else "Água superficial • precisa de garrafa vazia"
 		return ""
+	if current_target.get_meta("action","")=="vehicle": return vehicle_target_label(current_target)
 	var title := str(current_target.get_meta("title"))
 	if current_target.has_meta("build_id"):
 		title+=" · H gerenciar"
@@ -362,6 +363,22 @@ func interaction_target()->Node3D:
 		best_distance=distance
 	return best
 
+func aimed_vehicle_part(car:Node3D)->String:
+	if not is_instance_valid(car) or not is_instance_valid(car.inspection): return ""
+	return car.inspection.pick(player.view.global_position,-player.view.global_transform.basis.z)
+
+func vehicle_target_label(car:Node3D)->String:
+	if car.record.components.chassis<=0.0: return str(car.get_meta("title"))
+	var part:=aimed_vehicle_part(car)
+	if part.is_empty(): return "Clique · Entrar no veículo | H diagnóstico"
+	var name:=VehicleData.component_name(part)
+	if part in ["hood","tailgate"]:
+		return name+" · Clique abrir/fechar | H diagnóstico"
+	var state:=VehicleData.condition_text(car.record,part)
+	var action:="H inspecionar · Clique entrar" if part=="doors" else "Clique inspecionar · H diagnóstico"
+	return name+" · "+state+"
+"+action
+
 func primary_action()->void:
 	if not service_job.is_empty(): return
 	if not player.active:
@@ -374,6 +391,14 @@ func primary_action()->void:
 		return
 	if is_instance_valid(current_target):
 		var action:String=current_target.get_meta("action","")
+		if action=="vehicle" and current_target.record.components.chassis>0.0:
+			var part:=aimed_vehicle_part(current_target)
+			if part in ["hood","tailgate"]:
+				current_target.toggle_panel(VehicleData.PANEL_PARTS[part])
+				return
+			if part!="" and part!="doors":
+				open_vehicle_service(current_target.id,part)
+				return
 		if action=="threat" or (action=="wildlife" and current_target.hp>0):
 			attack_target()
 		else:
@@ -1125,7 +1150,7 @@ func manage_structure()->void:
 	if not is_instance_valid(target):
 		return
 	if target.get_meta("action","")=="vehicle":
-		open_vehicle_service(str(target.get_meta("target_id")))
+		open_vehicle_service(str(target.get_meta("target_id")), "doors" if aimed_vehicle_part(target)=="doors" else "")
 		return
 	if target.has_meta("industry_id") and not target.has_meta("build_id"):
 		open_industry(stream.region_for_target(target),str(target.get_meta("industry_id")))
@@ -1399,13 +1424,16 @@ func exit_vehicle()->bool:
 	hud.notice("Veículo estacionado.")
 	return true
 
-func open_vehicle_service(id:String)->void:
+func open_vehicle_service(id:String,key:String="")->void:
 	if not service_job.is_empty(): return
 	if driver_id!="" or not fleet.cars.has(id):
 		return
 	vehicle_service_id=id
 	hud.vehicle_replay_available=not fleet.cars[id].last_service.is_empty()
-	hud.open_vehicle(fleet.records[id],fleet.cargo[id],inventory,0)
+	if key!="":
+		hud.open_vehicle_component(fleet.records[id],fleet.cargo[id],inventory,key)
+	else:
+		hud.open_vehicle(fleet.records[id],fleet.cargo[id],inventory,0)
 	set_active(false)
 
 func open_vehicle_cargo(id:String)->void:
@@ -1499,7 +1527,7 @@ func begin_vehicle_work(car:Node3D,action:String,key:String)->void:
 	elif key in ["hood","tailgate"]: title+=" "+("capô" if key=="hood" else "tampa traseira")
 	if ((action in ["repair","replace"] and key in ["engine","battery","radiator"]) or (action=="upgrade" and key in ["engine_tune","eco_kit"])) and not car.opened.get("Hood",false):
 		car.toggle_panel("Hood")
-	service_job={"id":car.id,"action":action,"key":key,"duration":duration,"time":0.0,"hp":needs.hp,"tab":hud.vehicle_tab,"committed":false,"title":title,"sound":-1}
+	service_job={"id":car.id,"action":action,"key":key,"duration":duration,"time":0.0,"hp":needs.hp,"tab":hud.vehicle_tab,"focus":hud.vehicle_focus,"committed":false,"title":title,"sound":-1}
 	hud.close()
 	set_active(true)
 	service_performance=RepairPerformance.new()
@@ -1551,7 +1579,10 @@ func cancel_vehicle_work(reopen:bool=true)->void:
 	if reopen and is_instance_valid(car) and needs.hp>0.0:
 		vehicle_service_id=job.id
 		hud.vehicle_replay_available=not car.last_service.is_empty()
-		hud.open_vehicle(car.record,fleet.cargo[job.id],inventory,job.tab)
+		if job.focus!="":
+			hud.open_vehicle_component(car.record,fleet.cargo[job.id],inventory,job.focus)
+		else:
+			hud.open_vehicle(car.record,fleet.cargo[job.id],inventory,job.tab)
 		set_active(false)
 	else:
 		set_active(needs.hp>0.0)

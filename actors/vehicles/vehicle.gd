@@ -1,5 +1,7 @@
 extends CharacterBody3D
 signal exploded(car:Node3D)
+const Inspection=preload("res://actors/vehicles/vehicle_inspection.gd")
+var inspection:Node3D
 const FinishVisual=preload("res://actors/vehicles/vehicle_finish_visual.gd")
 const ServiceDetails=preload("res://actors/vehicles/service_details.gd")
 var details:Node3D
@@ -59,6 +61,10 @@ func setup(key:String,row:Dictionary)->void:
 		details.name="ServiceDetails"
 		tilt_root.add_child(details)
 		details.setup(self)
+		inspection=Inspection.new()
+		inspection.name="VehicleInspection"
+		tilt_root.add_child(inspection)
+		inspection.setup(self)
 	var col:=CollisionShape3D.new()
 	var shape:=BoxShape3D.new()
 	shape.size=Vector3(dimensions.x*0.9,dimensions.y*0.90,dimensions.z*0.94)
@@ -98,6 +104,7 @@ func refresh_parts()->void:
 		FinishVisual.apply(art,id,finish)
 		current_finish=finish
 	if is_instance_valid(details): details.refresh(self)
+	if is_instance_valid(inspection): inspection.refresh()
 	if record.components.chassis<=0.0 and not wreck_visual:
 		mark_wreck_visual()
 	var shadow:=art.find_child("Shadow",true,false) as Node3D
@@ -123,6 +130,7 @@ func toggle_panel(part_name:String)->bool:
 	var is_open:bool=not opened.get(part_name,false)
 	opened[part_name]=is_open
 	if is_instance_valid(details): details.refresh(self)
+	if is_instance_valid(inspection): inspection.refresh()
 	var angle:Vector3=Vector3(-90,0,0) if part_name=="Tailgate" and record.kind=="pickup" else OPEN_ANGLES[part_name]
 	var target:Vector3=angle if is_open else Vector3.ZERO
 	create_tween().set_trans(Tween.TRANS_QUAD).tween_property(part,"rotation_degrees",target,0.35)
@@ -295,6 +303,7 @@ func toggle_engine()->bool:
 
 func stop()->void:
 	running=false
+	if is_instance_valid(inspection): inspection.refresh()
 	if lights_on: toggle_lights()
 	transmission=Mechanics.transmission_reset()
 

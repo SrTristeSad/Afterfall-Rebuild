@@ -1801,11 +1801,30 @@ func test_vehicle_world(main:Node,world:Node3D)->void:
 	verify(world.hud.selected_panel=="vehicle","H opens maintenance")
 	if world.hud.selected_panel!="vehicle":
 		world.open_vehicle_service(car.id)
+	# Inspect the actual missing battery from the front of the car.
+	world.toggle_pause()
+	var bay_point:Vector3=car.details.components.battery.global_position+Vector3.UP*0.06
+	var stand:Vector3=car.to_global(Vector3(0.65,0,-car.dimensions.z*0.5-0.75))
+	world.player.position=world.stream.ground_at(stand.x,stand.z)+Vector3.UP*0.08
+	world.player.velocity=Vector3.ZERO
+	var gaze:Vector3=bay_point-world.player.view.global_position
+	world.player.rotation.y=atan2(-gaze.x,-gaze.z)
+	world.player.pitch=atan2(gaze.y,Vector2(gaze.x,gaze.z).length())
+	world.player.view.rotation.x=world.player.pitch
+	await settle(5)
+	verify(world.aimed_vehicle_part(car)=="hood","mouse ray recognizes closed hood before battery")
+	world.primary_action()
+	verify(car.opened.get("Hood",false),"mouse opens physical hood")
+	await settle(30)
+	verify(world.aimed_vehicle_part(car)=="battery" and world.target_label().contains("AUSENTE"),"direct aim exposes missing battery and condition")
+	world.primary_action()
+	verify(world.hud.vehicle_focus=="battery" and world.hud.heading.text=="Bateria","mouse opens specific battery repair instead of full list")
+	if world.hud.selected_panel!="vehicle": world.open_vehicle_service(car.id,"battery")
 	world.hud.vehicle_action.emit("replace","battery")
 	verify(not world.service_job.is_empty() and car.record.components.battery==0.0 and world.inventory.amount("vehicle_battery")==1,"repair starts visually before consuming the part")
 	verify(world.player.servicing and world.service_performance.camera.current and world.hud.service_box.visible,"repair camera, character and progress active")
 	await wait_vehicle_work(world)
-	verify(not world.player.servicing and world.player.camera.current and not world.hud.service_box.visible,"repair restores player camera and controls")
+	verify(not world.player.servicing and world.player.camera.current and not world.hud.service_box.visible and world.hud.vehicle_focus=="battery","repair restores player camera and focused part panel")
 	world.hud.vehicle_action.emit("refuel","")
 	verify(VehicleData.can_start(car.record) and car.record.fuel==45.0 and world.inventory.amount("empty_fuel_can")==1,"maintenance HUD repairs and fuels")
 	world.inventory.change({"repair_kit":1,"steel_bar":1,"circuit":1,"iron_pipe":1,"mechanical_parts":2})
