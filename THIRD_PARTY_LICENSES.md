@@ -11,3 +11,5 @@ Não foi copiado código de nenhum jogo comercial de referência. Nenhum addon e
 0.5.0: ArmoredCatfish (Quaternius LowPoly Models; assets/fish/License.txt) e Deer (Ultimate Animated Animals CC0, assets/wildlife/License.txt) licenciados CC0, provenientes do repositório autorizado.
 
 - Kayque Rotondo — Rally Cars Low Poly 3D Models, CC0 1.0: https://github.com/kayquer/rally-cars-low-poly-3d-models (licença: `licenses/Rally-Cars-CC0.txt`).
+
+- Go3DGoGodot — Godot_Car_Damage_System (MIT, 2021): https://github.com/Go3DGoGodot/Godot_Car_Damage_System. Licença em `licenses/Go3D-Car-Damage-MIT.txt`; lógica de soltura adaptada a RigidBody3D e à condição persistente do Afterfall.

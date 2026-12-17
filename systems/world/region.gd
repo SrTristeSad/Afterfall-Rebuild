@@ -642,6 +642,10 @@ func mark_collected(id: String) -> void:
 		multi.set_instance_transform(data[1], Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.001), Vector3(0,-100,0)))
 		tree_instances.erase(id)
 		node.queue_free()
+	elif id in ["carro_sucata","posto_carro"]:
+		node.collision_layer=0
+		node.hide()
+		node.queue_free()
 	elif node is Area3D or id.begins_with("tree_") or id.begins_with("wildtree_"):
 		woodland_nodes.erase(id)
 		node.queue_free()

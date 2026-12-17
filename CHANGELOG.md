@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.8 — desmontagem física e carcaças
+- Dobradiças de portas, capô e tampa traseira animadas; capô/tampa removíveis e reinstaláveis.
+- Desmonte manual deposita material persistente no chão e desprende visual físico; falha de colocação preserva a peça. Impactos podem soltar componentes danificados.
+- Amassados por quatro direções persistem; chassi crítico zerado escurece e inutiliza a carcaça, que permanece reciclável.
+- Carros doadores somem imediatamente após coleta, inclusive colisão. Save v12 compatível com campos opcionais.
+
 ## 0.9.7 — veículos modulares
 - Três modelos originais CC0 de Kayque Rotondo: Brigadeiro, Rapadura e Cuscuz. Rodas, portas, capô, tampa traseira, faróis e interior separados.
 - Retirada de rodas, portas e luzes via manutenção; modelo acompanha remoção/substituição. Corrigida recriação visual e colisão dos carros doadores desmontados ao recarregar.

@@ -39,6 +39,7 @@ func reconcile(driver:String="")->void:
 			add_child(car)
 			car.setup(id,row)
 			car.terrain_surface=stream
+			car.part_broken.connect(_broken_part)
 			cars[id]=car
 		elif not wanted and cars.has(id):
 			var car:Node3D=cars[id]
@@ -53,3 +54,40 @@ func snapshot()->Dictionary:
 	for id in records:
 		records[id].cargo=cargo[id].slots_snapshot()
 	return records.duplicate(true)
+
+## Material is the persistent pickup, not the short-lived rigid-body visual.
+func place_recovered(car:Node3D,item:String)->bool:
+	for local in [Vector3(car.dimensions.x*0.5+1.1,0,0),Vector3(-car.dimensions.x*0.5-1.1,0,0),Vector3(0,0,car.dimensions.z*0.5+1.1),Vector3(0,0,-car.dimensions.z*0.5-1.1),Vector3(car.dimensions.x*0.5+1.1,0,1.5),Vector3(-car.dimensions.x*0.5-1.1,0,1.5)]:
+		var point:Vector3=car.global_position+car.global_transform.basis*local
+		var coord:=Layout.coord_for(point.x,point.z)
+		var owner:Node3D=stream.regions.get(coord)
+		if not is_instance_valid(owner): continue
+		var ray:=PhysicsRayQueryParameters3D.create(point+Vector3.UP*2.5,point-Vector3.UP*3,1,[car.get_rid()])
+		var hit:=car.get_world_3d().direct_space_state.intersect_ray(ray)
+		if hit.is_empty() or hit.normal.y<0.65 or hit.position.y<-0.08: continue
+		var at:Vector3=owner.to_local(hit.position+Vector3.UP*0.04)
+		var free:=true
+		for drop in owner.storage.drops.values():
+			var pos:Array=drop.position
+			if at.distance_to(Vector3(pos[0],pos[1],pos[2]))<0.55: free=false
+		if not free: continue
+		var key:String=owner.storage.add_drop(item,1,at)
+		if key!="":
+			owner.spawn_drop(key)
+			return true
+	return false
+
+func strip_to_ground(id:String,key:String)->bool:
+	if not cars.has(id): return false
+	var car:Node3D=cars[id]
+	var row:Dictionary=records[id]
+	var item:=Data.strip_reward(row,key)
+	if item=="" or not place_recovered(car,item): return false
+	car.detach_visual(key)
+	Data.mark_removed(row,key)
+	car.refresh_parts()
+	return true
+
+func _broken_part(car:Node3D,_key:String,item:String)->void:
+	# An impact may destroy materials if the area cannot accept a pickup.
+	place_recovered(car,item)

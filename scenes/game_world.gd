@@ -1306,6 +1306,9 @@ func enter_vehicle(id:String)->bool:
 	if driver_id!="" or not fleet.cars.has(id) or needs.hp<=0:
 		return false
 	var car:Node3D=fleet.cars[id]
+	if car.record.components.chassis<=0.0:
+		hud.notice("Carcaça destruída. Use H para desmontar.")
+		return false
 	if player.position.distance_to(car.position)>6.0:
 		return false
 	cancel_fishing()
@@ -1367,6 +1370,21 @@ func vehicle_action(action:String,key:String)->void:
 		return
 	if action=="cargo":
 		open_vehicle_cargo(id)
+		return
+	if action=="open_panel":
+		if fleet.cars[id].toggle_panel(key):
+			hud.close()
+			set_active(true)
+		return
+	if action=="strip_ground":
+		if fleet.strip_to_ground(id,key):
+			hud.close()
+			set_active(true)
+			player.animate_attack(false)
+			audio.effect("impact")
+			hud.notice("Peça retirada. Recolha o material no chão.")
+		else:
+			hud.notice("Sem espaço seguro no chão ou peça já retirada.")
 		return
 	var row:Dictionary=fleet.records[id]
 	var ok:bool=VehicleData.service(row,fleet.cargo[id],inventory,action,key)

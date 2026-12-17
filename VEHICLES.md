@@ -30,3 +30,11 @@ A frota é global, não pertence a um setor. Só cria malha/colisão de veículo
 ## Modelos modulares — 0.9.7
 
 Brigadeiro (hatchback), Rapadura (perua) e Cuscuz (caminhonete) substituem a arte ativa dos veículos; IDs de save e capacidades permanecem. Modelos GLB CC0 com portas, capô, tampa traseira, rodas, interior e luzes separados. No painel H, rodas individuais, conjunto de portas e luzes podem ser retirados, rendendo componentes recicláveis; o valor zero oculta a peça e a substituição a restaura. A desmontagem final retira a carcaça da simulação. Carros doadores já recuperados não são instanciados novamente. Capô/tampa ainda não têm ações individuais, não há sistema de explosão/queima nem animação de desmontagem. A caminhonete mantém a pintura original de rali.
+
+## Desmontagem física e danos — 0.9.8
+
+H abre a manutenção de um carro parado. Abrir ou fechar portas, capô e tampa traseira usa pivôs do modelo; o painel fecha para observar a animação. Retirar peça reserva uma unidade de material em uma posição seca e livre próxima (não entra automaticamente na mochila); o modelo desprendido recebe física por três segundos. O pickup separado é persistente e recolhível, mesmo depois de fechar o jogo. Se nenhum lugar aceitar o material, o desmonte manual não é efetuado. Impactos que zeram peças visíveis podem soltar material danificado; se a posição não aceitar um pickup, o impacto destrói esse material.
+
+Capô e tampa persistem individualmente; portas ainda são recuperadas em conjunto. Amassados de quatro direções modificam a malha da carroceria individualmente, com limite de 10–12% por dimensão; não alteram o colisor. Reparo de chassi reduz amassados e substituição limpa. Chassi zerado deixa carcaça escurecida, fumaça breve, motor e tanque inutilizados; não é possível reativá-la, mas é possível recuperar materiais e desmontá-la. Não há explosão de área ou incêndio propagável.
+
+O save v12 permanece válido; campos opcionais `panels` (dois booleanos) e `dents` (quatro fatores 0–1) têm padrões para saves anteriores. As duas carcaças doadoras fixas da origem e do posto são retiradas de imediato e definitivamente após recuperação de sucata; ainda usam a coleta integral, não a mecânica gradual da frota.

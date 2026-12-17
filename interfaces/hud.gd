@@ -727,7 +727,21 @@ func open_vehicle(row:Dictionary,cargo:RefCounted,bag:RefCounted)->void:
 		vehicle_button(row,cargo,bag,"repair",key,"Reparar +25% · "+Recipes.describe(VehicleData.COSTS[key]))
 		vehicle_button(row,cargo,bag,"replace",key,"Substituir · "+Catalog.label(VehicleData.PARTS[key]))
 		if VehicleData.STRIP_OUTPUT.has(key):
-			vehicle_button(row,cargo,bag,"strip",key,"Retirar peça · recuperar material")
+			var strip:=action_button("Retirar peça para o chão",func()->void:vehicle_action.emit("strip_ground",key))
+			strip.disabled=VehicleData.strip_reward(row,key)==""
+	for key in VehicleData.PANEL_PARTS:
+		var label:String="Capô" if key=="hood" else "Tampa traseira"
+		var part_name:String=VehicleData.PANEL_PARTS[key]
+		var present:bool=row.get("panels",{}).get(key,true)
+		var open:=action_button("Abrir / fechar "+label,func()->void:vehicle_action.emit("open_panel",part_name))
+		open.disabled=not present
+		var remove:=action_button("Desmontar "+label+" para o chão",func()->void:vehicle_action.emit("strip_ground",key))
+		remove.disabled=not present
+		vehicle_button(row,cargo,bag,"replace_panel",key,"Instalar "+label+" · 1 chapa de ferro")
+	for side in ["Door_L","Door_R"]:
+		var label:String="Porta esquerda" if side=="Door_L" else "Porta direita"
+		var open:=action_button("Abrir / fechar "+label,func()->void:vehicle_action.emit("open_panel",side))
+		open.disabled=row.components.doors<=0.0
 	if row.kind=="pickup":
 		var info:=Label.new()
 		info.text="Módulo: "+VehicleData.MODULE_NAMES[row.module]

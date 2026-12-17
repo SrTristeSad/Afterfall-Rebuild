@@ -1,4 +1,7 @@
 extends CharacterBody3D
+signal part_broken(car:Node3D,key:String,item:String)
+const BodyDamage=preload("res://actors/vehicles/body_damage.gd")
+const Detachable=preload("res://actors/vehicles/detachable_part.gd")
 const Ground=preload("res://systems/vehicles/vehicle_ground.gd")
 const Model=preload("res://components/model_fit.gd")
 const Mechanics=preload("res://systems/vehicles/mechanics.gd")
@@ -18,6 +21,11 @@ var dimensions:=Vector3(1.9,1.5,4.2)
 var contact_cooldown:float=0.0
 var headlights:Array[SpotLight3D]=[]
 var lights_on:bool=false
+var opened:Dictionary={}
+var wreck_visual:bool=false
+var original_body:Mesh
+var previous_dents:Array=[]
+const OPEN_ANGLES={"Door_L":Vector3(0,-65,0),"Door_R":Vector3(0,65,0),"Hood":Vector3(-55,0,0),"Tailgate":Vector3(75,0,0)}
 
 func setup(key:String,row:Dictionary)->void:
 	id=key
@@ -36,6 +44,8 @@ func setup(key:String,row:Dictionary)->void:
 	if art:
 		dimensions=art.get_meta("model_size")
 		art.rotation.y=PI
+		var body:=art.find_child("Body",true,false) as MeshInstance3D
+		if body: original_body=body.mesh
 	var col:=CollisionShape3D.new()
 	var shape:=BoxShape3D.new()
 	shape.size=Vector3(dimensions.x*0.9,dimensions.y*0.90,dimensions.z*0.94)
@@ -65,8 +75,107 @@ func refresh_parts()->void:
 		for node_name in Data.VISIBLE_PARTS[component]:
 			var part:=art.find_child(node_name,true,false) as Node3D
 			if part: part.visible=record.components[component]>0.0
+	for key in Data.PANEL_PARTS:
+		var panel:=art.find_child(Data.PANEL_PARTS[key],true,false) as Node3D
+		if panel: panel.visible=record.get("panels",{}).get(key,true)
+	refresh_dents()
+	if record.components.chassis<=0.0 and not wreck_visual:
+		mark_wreck_visual()
 	var shadow:=art.find_child("Shadow",true,false) as Node3D
 	if shadow: shadow.hide()
+
+func toggle_panel(part_name:String)->bool:
+	if not OPEN_ANGLES.has(part_name) or not is_instance_valid(art): return false
+	var part:=art.find_child(part_name,true,false) as Node3D
+	if not is_instance_valid(part) or not part.visible: return false
+	var is_open:bool=not opened.get(part_name,false)
+	opened[part_name]=is_open
+	var angle:Vector3=Vector3(-90,0,0) if part_name=="Tailgate" and record.kind=="pickup" else OPEN_ANGLES[part_name]
+	var target:Vector3=angle if is_open else Vector3.ZERO
+	create_tween().set_trans(Tween.TRANS_QUAD).tween_property(part,"rotation_degrees",target,0.35)
+	return true
+
+func detach_visual(key:String,kick:Vector3=Vector3.ZERO)->void:
+	if not is_instance_valid(art) or not is_instance_valid(get_parent()): return
+	var names:Array=[Data.PANEL_PARTS[key]] if Data.PANEL_PARTS.has(key) else Data.VISIBLE_PARTS.get(key,[])
+	for part_name in names:
+		var source:=art.find_child(part_name,true,false) as Node3D
+		if not is_instance_valid(source) or not source.visible: continue
+		var out:=source.global_position-global_position
+		out.y=0.0
+		var body:=Detachable.new()
+		get_parent().add_child(body)
+		body.setup(source,self,kick+out.normalized()*1.5+Vector3.UP*1.3)
+		source.hide()
+
+func refresh_dents()->void:
+	if original_body==null: return
+	var dents:Array=record.get("dents",[0.0,0.0,0.0,0.0])
+	if dents==previous_dents: return
+	previous_dents=dents.duplicate()
+	var mesh:=art.find_child("Body",true,false) as MeshInstance3D
+	if mesh: mesh.mesh=original_body if dents==[0.0,0.0,0.0,0.0] else BodyDamage.deformed(original_body,dents)
+
+func mark_wreck_visual()->void:
+	wreck_visual=true
+	for node in art.find_children("*","MeshInstance3D",true,false):
+		var mesh:=node as MeshInstance3D
+		if mesh.name=="Shadow": continue
+		for i in mesh.get_surface_override_material_count():
+			var material:=mesh.get_active_material(i) as StandardMaterial3D
+			if material:
+				var burnt:=material.duplicate() as StandardMaterial3D
+				burnt.albedo_color=Color(0.25,0.21,0.18)
+				mesh.set_surface_override_material(i,burnt)
+	set_meta("title","Carcaça destruída · H desmontar")
+	stop()
+
+func wreck_smoke()->void:
+	var smoke:=CPUParticles3D.new()
+	add_child(smoke)
+	smoke.position=Vector3(0,dimensions.y*0.6,-dimensions.z*0.3)
+	smoke.emitting=false
+	smoke.amount=24
+	smoke.lifetime=1.8
+	smoke.one_shot=true
+	smoke.explosiveness=0.8
+	smoke.direction=Vector3.UP
+	smoke.spread=70.0
+	smoke.gravity=Vector3(0,0.6,0)
+	smoke.initial_velocity_min=0.8
+	smoke.initial_velocity_max=2.5
+	smoke.scale_amount_min=0.4
+	smoke.scale_amount_max=1.4
+	var ball:=SphereMesh.new()
+	ball.radius=0.3
+	ball.height=0.6
+	var mat:=StandardMaterial3D.new()
+	mat.albedo_color=Color("#40403c")
+	ball.material=mat
+	smoke.mesh=ball
+	smoke.finished.connect(smoke.queue_free)
+	smoke.emitting=true
+
+func apply_impact(travel:float,throttle:float,dt:float,impact:float,normal:Vector3)->void:
+	var previous:Dictionary=record.components
+	record.components=Mechanics.component_step(previous,travel,throttle,running,dt,impact,normal)
+	if impact>=3.0:
+		if not record.has("dents"): record.dents=[0.0,0.0,0.0,0.0]
+		# Imported model faces +Z; vehicle local forward is -Z.
+		var side:int=(1 if normal.x>0.0 else 0) if absf(normal.x)>absf(normal.z) else (3 if normal.z>0.0 else 2)
+		record.dents[side]=minf(1.0,float(record.dents[side])+clampf((impact-3.0)*0.055,0.0,0.5))
+		for key in Data.VISIBLE_PARTS:
+			if previous[key]>0.0 and record.components[key]<=0.0:
+				detach_visual(key,global_transform.basis*normal*impact*0.3)
+				var material:String="rubber" if key.begins_with("tire_") else Data.STRIP_OUTPUT[key]
+				part_broken.emit(self,key,material)
+		if previous.chassis>0.0 and record.components.chassis<=0.0:
+			record.components.engine=0.0
+			record.components.tank=0.0
+			record.fuel=0.0
+			stop()
+			wreck_smoke()
+	refresh_parts()
 
 func toggle_lights()->void:
 	lights_on=not lights_on and record.components.lights>=10.0 and record.components.battery>=5.0
@@ -107,6 +216,7 @@ func stop()->void:
 	transmission=Mechanics.transmission_reset()
 
 func warning()->String:
+	if record.components.chassis<=0.0: return "CARCAÇA DESTRUÍDA"
 	if record.fuel<=0.01: return "SEM COMBUSTÍVEL"
 	if record.components.engine<10: return "MOTOR DANIFICADO"
 	if not running and record.components.battery<5: return "BATERIA DESCARREGADA"
@@ -120,7 +230,7 @@ func warning()->String:
 
 func drive(dt:float,throttle:float,steer:float,brake:bool)->void:
 	var c:Dictionary=record.components
-	if global_position.y<Terrain.WATER_Y-0.45 or c.engine<10.0 or c.tank<=0.0 or record.fuel<=0.01:
+	if global_position.y<Terrain.WATER_Y-0.45 or c.chassis<=0.0 or c.engine<10.0 or c.tank<=0.0 or record.fuel<=0.01:
 		stop()
 	var grip:float=0.35+0.65*minf(minf(c.tire_fl,c.tire_fr),minf(c.tire_rl,c.tire_rr))/100.0
 	grip*=0.5+0.5*minf(c.suspension,c.wheels)/100.0
@@ -159,8 +269,7 @@ func drive(dt:float,throttle:float,steer:float,brake:bool)->void:
 	# Enforce finite world boundary without leaving valid save coordinates.
 	position.x=clampf(position.x,-Layout.EDGE+2,Layout.EDGE-2)
 	position.z=clampf(position.z,-Layout.EDGE+2,Layout.EDGE-2)
-	record.components=Mechanics.component_step(c,travel,throttle,running,dt,impact,normal)
-	refresh_parts()
+	apply_impact(travel,throttle,dt,impact,normal)
 	if lights_on:
 		if not running: Mechanics.degrade(record.components,"battery",dt*0.04)
 		if record.components.lights<10.0 or record.components.battery<5.0: toggle_lights()

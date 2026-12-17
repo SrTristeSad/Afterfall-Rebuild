@@ -25,6 +25,7 @@ O planejamento e os trinta requisitos de Alfa permanecem integralmente em AGENTS
 | 0.9.5 Reintegração do legado | 12 modelos de fauna, política de comportamento, água/chuva, HUD contextual e contato de rodas recuperados da base original. Rebanhos, infecção, pecuária, IA global e decoração ainda pendentes. |
 | 0.9.6 Fabricação e reciclagem | Grade livre 2×2 e 3×3, arraste, reconhecimento por composição exata, fundição e moldagem com quantidade explícita. Indústria universal e saves preservados. |
 | 0.9.7 Veículos modulares | Três modelos GLB com peças independentes, desmontagem visual inicial e correção de carro doador reaparecendo. Explosões, capô/tampa e animação de desmontagem pendentes. |
+| 0.9.8 Danos e desmontagem | Peças físicas, materiais no chão, abertura/remoção de capô e tampa, amassados e carcaça reciclável. Pendente: fogo/explosão de área e desmonte gradual de doadores. |
 | Alfa 1 | Não concluído. |
 
 Marcos representam sistemas conectados, e não mera quantidade de arquivos.

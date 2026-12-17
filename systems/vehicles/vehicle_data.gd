@@ -12,6 +12,7 @@ const MODULES={"bench":{"plank":3,"iron_bar":2},"bed":{"plank":2,"cloth":3},"che
 const MODULE_NAMES={"":"Sem módulo","bench":"Bancada móvel","bed":"Cama móvel","chest":"Caixa de carga"}
 
 const VISIBLE_PARTS={"tire_fl":["Wheel_FL"],"tire_fr":["Wheel_FR"],"tire_rl":["Wheel_RL"],"tire_rr":["Wheel_RR"],"doors":["Door_L","Door_R"],"lights":["Headlights","Taillights"]}
+const PANEL_PARTS={"hood":"Hood","tailgate":"Tailgate"}
 const STRIP_OUTPUT={"tire_fl":"salvaged_tire","tire_fr":"salvaged_tire","tire_rl":"salvaged_tire","tire_rr":"salvaged_tire","doors":"scrap_iron","lights":"electronic_parts"}
 
 static func model_path(id:String)->String:
@@ -27,7 +28,7 @@ static func capacity(row:Dictionary)->int:
 static func create(id:String,at:Vector3)->Dictionary:
 	var c:=Mechanics.components_default()
 	c.merge({"engine":55.0 if id=="sedan_0" else 25.0,"battery":0.0,"tank":80.0,"tire_fl":75.0,"tire_fr":65.0,"tire_rl":85.0,"tire_rr":80.0,"chassis":75.0,"radiator":70.0,"suspension":70.0,"wheels":80.0,"doors":75.0,"lights":55.0,"windshield":65.0},true)
-	var row:={"kind":kind(id),"position":[at.x,at.y,at.z],"yaw":0.0,"fuel":20.0 if id=="sedan_0" else 8.0,"components":c,"module":"","scrapped":false,"cargo":[]}
+	var row:={"kind":kind(id),"position":[at.x,at.y,at.z],"yaw":0.0,"fuel":20.0 if id=="sedan_0" else 8.0,"components":c,"module":"","scrapped":false,"panels":{"hood":true,"tailgate":true},"dents":[0.0,0.0,0.0,0.0],"cargo":[]}
 	row.cargo.resize(capacity(row))
 	return row
 
@@ -44,6 +45,13 @@ static func valid(records:Variant,driven:Variant="",position:Array=[])->bool:
 			return false
 		if not row.get("module") is String or not MODULE_NAMES.has(row.module) or (row.kind!="pickup" and row.module!=""):
 			return false
+		var panels:Variant=row.get("panels",{"hood":true,"tailgate":true})
+		if not panels is Dictionary or panels.size()!=2 or not panels.get("hood") is bool or not panels.get("tailgate") is bool:
+			return false
+		var dents:Variant=row.get("dents",[0.0,0.0,0.0,0.0])
+		if not dents is Array or dents.size()!=4: return false
+		for dent in dents:
+			if not Farm.number(dent,0.0,1.0): return false
 		if not Farm.number(row.get("fuel"),0.0,100.0) or not Farm.number(row.get("yaw"),-TAU,TAU):
 			return false
 		var at:Variant=row.get("position")
@@ -66,7 +74,21 @@ static func valid(records:Variant,driven:Variant="",position:Array=[])->bool:
 	return true
 
 static func can_start(row:Dictionary)->bool:
-	return not row.scrapped and row.fuel>0.01 and row.components.engine>=10.0 and row.components.battery>=5.0 and row.components.tank>0.0
+	return not row.scrapped and row.components.chassis>0.0 and row.fuel>0.01 and row.components.engine>=10.0 and row.components.battery>=5.0 and row.components.tank>0.0
+
+static func strip_reward(row:Dictionary,key:String)->String:
+	if row.scrapped: return ""
+	if PANEL_PARTS.has(key):
+		return "scrap_iron" if row.get("panels",{}).get(key,true) else ""
+	if not STRIP_OUTPUT.has(key) or row.components[key]<=0.0: return ""
+	return "rubber" if key.begins_with("tire_") and row.components[key]<20.0 else STRIP_OUTPUT[key]
+
+static func mark_removed(row:Dictionary,key:String)->void:
+	if PANEL_PARTS.has(key):
+		if not row.has("panels"): row.panels={"hood":true,"tailgate":true}
+		row.panels[key]=false
+	else:
+		row.components[key]=0.0
 
 static func service(row:Dictionary,cargo:RefCounted,bag:RefCounted,action:String,key:String="",commit:bool=true)->bool:
 	if row.scrapped:
@@ -79,11 +101,11 @@ static func service(row:Dictionary,cargo:RefCounted,bag:RefCounted,action:String
 				return false
 			delta={"fuel_can":-1,"empty_fuel_can":1}
 		"repair":
-			if not COSTS.has(key) or c[key]>=100.0 or (VISIBLE_PARTS.has(key) and c[key]<=0.0):
+			if c.chassis<=0.0 or not COSTS.has(key) or c[key]>=100.0 or (VISIBLE_PARTS.has(key) and c[key]<=0.0):
 				return false
 			for id in COSTS[key]: delta[id]=-COSTS[key][id]
 		"replace":
-			if not PARTS.has(key) or c[key]>=100.0:
+			if c.chassis<=0.0 or not PARTS.has(key) or c[key]>=100.0:
 				return false
 			delta={PARTS[key]:-1}
 		"mount":
@@ -95,16 +117,16 @@ static func service(row:Dictionary,cargo:RefCounted,bag:RefCounted,action:String
 				return false
 			delta={"plank":1}
 		"strip":
-			if not STRIP_OUTPUT.has(key) or c[key]<=0.0:
-				return false
-			if key.begins_with("tire_") and c[key]<20.0:
-				delta={"rubber":1}
-			else:
-				delta={STRIP_OUTPUT[key]:1}
+			var recovered:=strip_reward(row,key)
+			if recovered=="": return false
+			delta={recovered:1}
+		"replace_panel":
+			if c.chassis<=0.0 or not PANEL_PARTS.has(key) or row.get("panels",{}).get(key,true): return false
+			delta={"iron_plate":-1}
 		"scrap":
 			if cargo.slots_used()>0 or row.module!="":
 				return false
-			delta={"scrap_iron":5,"scrap_steel":3,"salvaged_motor":1}
+			delta={"scrap_iron":5,"scrap_steel":3,"salvaged_motor":1} if c.chassis>0.0 else {"scrap_iron":5,"scrap_steel":3,"mechanical_parts":1}
 			for tire in ["tire_fl","tire_fr","tire_rl","tire_rr"]:
 				if c[tire]>=20.0: delta["salvaged_tire"]=int(delta.get("salvaged_tire",0))+1
 		_:
@@ -115,9 +137,15 @@ static func service(row:Dictionary,cargo:RefCounted,bag:RefCounted,action:String
 		return true
 	match action:
 		"refuel": row.fuel+=25.0
-		"repair": c[key]=minf(100.0,float(c[key])+25.0)
-		"replace": c[key]=100.0
-		"strip": c[key]=0.0
+		"repair":
+			c[key]=minf(100.0,float(c[key])+25.0)
+			if key=="chassis" and row.has("dents"):
+				for i in 4: row.dents[i]=maxf(0.0,float(row.dents[i])-0.33)
+		"replace":
+			c[key]=100.0
+			if key=="chassis": row.dents=[0.0,0.0,0.0,0.0]
+		"strip": mark_removed(row,key)
+		"replace_panel": row.panels[key]=true
 		"mount":
 			row.module=key
 			cargo.resize_capacity(capacity(row))

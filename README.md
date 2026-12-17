@@ -1,4 +1,4 @@
-# Afterfall: Rebuild — 0.9.7
+# Afterfall: Rebuild — 0.9.8
 
 Sobrevivência sandbox pós-apocalíptica 3D, single-player e offline. Projeto autoral de SrTristeSad, construído em Godot 4/GDScript. **Marco pré-alfa**: mundo regional explorável e cadeia inicial de reaproveitamento, não o Alfa 1.
 
@@ -43,7 +43,7 @@ Na mochila (Tab), abra **Fabricação manual 2 × 2** para curativo, composto e 
 ## O que experimentar
 
 - Explore a casa em frente ao local inicial. Abra a porta, recupere maçãs, conservas, água e madeira; use a cama.
-- Na estrada, recupere sucata do carro doador. Próximo dele, recupere bateria e galões. Siga para o norte até o automóvel recuperável (aprox. x=3, z=−30); H gerencia peças e abastece, clique entra, H liga o motor. WASD dirige, Espaço freia, R liga faróis, V troca câmera; Tab acessa porta-malas quando parado. No painel H, retire rodas, portas e luzes para reciclagem; a peça some visualmente. Veja [VEHICLES.md](VEHICLES.md).
+- Na estrada, recupere sucata do carro doador. Próximo dele, recupere bateria e galões. Siga para o norte até o automóvel recuperável (aprox. x=3, z=−30); H gerencia peças e abastece, clique entra, H liga o motor. WASD dirige, Espaço freia, R liga faróis, V troca câmera; Tab acessa porta-malas quando parado. No painel H, abra portas/capô/tampa; retire rodas, portas, luzes, capô e tampa para o chão e recolha o material. Impactos amassam a carroceria e podem soltar peças. Veja [VEHICLES.md](VEHICLES.md).
 - Na oficina coberta, abra a fornalha e escolha 1–4 sucatas de ferro + uma madeira por lote de 8 s. Feche o painel para o tempo avançar.
 - Abra a recicladora e escolha quantas barras moldar (uma unidade líquida = uma barra).
 - H nas máquinas fixas abre o painel universal (estoque separado do modo rápido F). Selecione uma receita, deposite matéria-prima, inicie o lote, saia do painel e aguarde; reabra para enviar saídas a estações próximas e retirar produtos sólidos.
