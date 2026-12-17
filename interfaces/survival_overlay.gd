@@ -94,7 +94,7 @@ func update_equipment(inv:RefCounted,gear:RefCounted)->void:
 		var condition:=0
 		for i in inv.capacity:
 			var item:Dictionary=inv.slot(i)
-			if item.get("id","")==id: condition=maxi(condition,int(item.get("condition",0)))
+			if item.get("id","")==id and (pair[0]!="tool" or i==gear.selected): condition=maxi(condition,int(item.get("condition",0)))
 		var pct:=roundf(100.0*condition/maximum)
 		# The base shows protection only when worn down; a held tool always appears.
 		if pair[0]=="tool" or pct<=20.0:
@@ -103,7 +103,10 @@ func update_equipment(inv:RefCounted,gear:RefCounted)->void:
 		if pct<=20.0: warnings.append("Ferramenta gasta" if pair[0]=="tool" else "Colete gasto")
 	var full:bool=inv.slots_used()>=inv.capacity
 	if full: warnings.append("Sem espaços livres")
-	var title:String="Mãos livres" if gear.hand.is_empty() else Catalog.label(gear.hand)
+	var held:String=gear.active_item(inv)
+	var support:String=gear.support_item(inv)
+	var title:String="Mãos livres" if held.is_empty() else Catalog.label(held)
+	if support!="": title+=" + "+Catalog.label(support)
 	var warning:=" · ".join(warnings)
 	if equipment_rings!=next or equipment_text!=title or equipment_detail!=detail or condition_warning!=warning or bag_full!=full:
 		equipment_rings=next

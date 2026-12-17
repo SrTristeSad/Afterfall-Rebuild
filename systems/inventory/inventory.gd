@@ -164,6 +164,14 @@ func transfer_slot(target: RefCounted,source: int,qty: int) -> bool:
 	target._slots=trial
 	return true
 
+func swap_slots(a:int,b:int)->bool:
+	if a<0 or b<0 or a>=capacity or b>=capacity: return false
+	ensure_slots()
+	var previous:Variant=_slots[a]
+	_slots[a]=_slots[b]
+	_slots[b]=previous
+	return true
+
 func move_slot(target: RefCounted,source: int,destination: int,qty: int) -> bool:
 	if source<0 or source>=capacity or destination<0 or destination>=target.capacity or (target==self and source==destination):
 		return false
@@ -171,7 +179,7 @@ func move_slot(target: RefCounted,source: int,destination: int,qty: int) -> bool
 	var b: Dictionary=target.slot(destination)
 	if a.is_empty() or qty<=0 or qty>int(a.qty):
 		return false
-	if not b.is_empty() and b.id!=a.id:
+	if not b.is_empty() and (b.id!=a.id or a.has("condition")):
 		# Swapping dissimilar stacks is only allowed inside one inventory.
 		if target!=self or qty!=int(a.qty):
 			return false
@@ -195,28 +203,30 @@ func split(index: int,qty: int) -> bool:
 			return move_slot(self,index,i,qty)
 	return false
 
-func organize() -> void:
-	var items:=slots_snapshot().filter(func(item: Variant) -> bool: return item is Dictionary)
+func organize(preserve:int=0) -> void:
+	var items:=slots_snapshot().slice(preserve).filter(func(item: Variant) -> bool: return item is Dictionary)
 	items.sort_custom(func(a: Dictionary,b: Dictionary) -> bool:
 		var ca:=str(Catalog.definition(a.id).category)
 		var cb:=str(Catalog.definition(b.id).category)
 		return ca<cb if ca!=cb else a.id<b.id)
 	var trial: Array=[]
-	trial.resize(capacity)
+	trial.resize(capacity-preserve)
 	for item in items:
 		if not put(trial,item.id,item.qty,int(item.get("condition",-1))):
 			return
-	_slots=trial
+	_slots=slots_snapshot().slice(0,preserve)+trial
 
 func resize_capacity(value: int) -> bool:
 	if value<1 or value>MAX_CAPACITY or slots_used()>value:
 		return false
 	if value<capacity:
-		var compact: Array=[]
-		for item in _slots:
-			if item!=null:
-				compact.append(item)
-		_slots=compact
+		ensure_slots()
+		for i in range(value,capacity):
+			if _slots[i]!=null:
+				for j in value:
+					if _slots[j]==null:
+						_slots[j]=_slots[i]
+						break
 	capacity=value
 	_slots.resize(capacity)
 	return true

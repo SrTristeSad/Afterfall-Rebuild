@@ -993,9 +993,9 @@ func soil_candidate(cell:Vector2i)->Dictionary:
 		return {"reason":"Espaço ocupado."}
 	return {"reason":"","y":hi+0.01}
 
-func prepare_soil(cell:Vector2i,inv:RefCounted,elapsed:float)->bool:
+func prepare_soil(cell:Vector2i,inv:RefCounted,elapsed:float,held_slot:int=-2)->bool:
 	var trial:=soil_candidate(cell)
-	var slot:int=inv.best_usable_slot("hoe")
+	var slot:int=inv.best_usable_slot("hoe") if held_slot==-2 else held_slot
 	if not trial.reason.is_empty() or slot<0:
 		return false
 	var id:=Farm.id(cell)

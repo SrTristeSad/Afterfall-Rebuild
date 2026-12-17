@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.15 — mãos e HUD físico do Dead Harvest
+- Espaços reais compartilhados entre HUD e mochila: dois sem mochila e oito equipada; capacidade 12/20 preservada. Seleção por teclas, roda e Q, consumo explícito, durabilidade da cópia selecionada e organização sem alterar a barra.
+- Rig original de luvas e mangas reaproveitado na primeira pessoa, modelos do catálogo nas duas mãos, vínculo com pulsos em terceira pessoa e visibilidade contextual na condução e manutenção.
+- Saves v12 anteriores migram referências para espaços físicos sem perder itens. Grades de fabricação, livro de receitas, máquinas e reciclagem preservados.
+
 ## 0.10.14 — desmontagem, atalhos e receitas
 - Interação com recicláveis e doadores abre opções sem retirar material. Chave de desmontagem equipada exigida; 4 pontos de desgaste por etapa bem-sucedida, 120 de condição máxima. Receita manual e ferramenta inicial recuperável.
 - Veículos: ferramenta exigida para desmontagem, retirada de componentes e módulos; estrutura final bloqueada enquanto houver peças externas.

@@ -57,3 +57,5 @@ Existência e licenças acima verificadas em páginas públicas/documentos do pr
 - 0.10.12: correção autoral: **Quaternius Ultimate Modular Men – Feb 2022** (ZIP fornecido pelo criador, CC0). Adventurer, Worker e Casual_Hoodie dos FBX Individual Characters; importação Blender 4.3, seleção de clips, remoção do acessório de mochila embutido, criação das poses de agachamento e marcha infectada, ajuste de cores/alpha e compactação via tools/export_modular_characters.py e tools/compact_modular_characters.py. Licença original em licenses/Quaternius-Ultimate-Modular-Men-CC0.txt. Os três GLBs de 2019 usados por engano na 0.10.11 foram removidos. Universal Base Characters Standard foi avaliado, mas não integrado nesta versão.
 
 - 0.10.14: chave de desmontagem em assets/items/salvage_wrench.tscn, geometria low-poly própria e ícone tool.svg já recuperado do Dead Harvest. Nenhum novo asset externo.
+
+- 0.10.15: rig procedural de luvas e mangas de `game/first_person_hands.gd` do Dead Harvest (785feb8), reutilizado em `actors/player/first_person_hands.gd`. Modelos existentes do catálogo; nenhum novo recurso externo.

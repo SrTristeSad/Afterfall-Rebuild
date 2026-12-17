@@ -234,10 +234,10 @@ func run() -> void:
 	verify(carrying.change({"wood":130,"apple":8}),"expanded pack accepts extra capacity")
 	verify(not gear.unequip(carrying,"backpack") and carrying.capacity==20 and gear.backpack=="backpack","cannot shrink below occupied slots")
 	verify(carrying.change({"wood":-130}) and gear.unequip(carrying,"backpack") and carrying.capacity==12,"safe shrink conserves remaining stock")
-	verify(gear.bind(carrying,"axe",2) and gear.quick[2]=="axe" and not gear.bind(carrying,"wood",0),"quickbar only binds owned actionable items")
+	verify(gear.bind(carrying,"axe",0) and carrying.slot(0).id=="axe" and not gear.bind(carrying,"wood",0),"quickbar only binds owned actionable items")
 	carrying.change({"axe":-1})
 	gear.sync(carrying)
-	verify(gear.hand=="" and gear.quick[2]=="axe","removed hand clears, shortcut remains assigned")
+	verify(gear.hand=="" and carrying.slot(0).is_empty(),"removed hand clears, shortcut remains assigned")
 	var old_store:=RegionalStorage.new()
 	old_store.setup({})
 	var reordered:=old_store.register("case",{"wood":3,"apple":2})
@@ -470,7 +470,6 @@ func run() -> void:
 	verify(world.region.get_node_or_null("AbandonedOriginCar")==null,"donor mesh removed immediately")
 	verify(world.inventory.slot(world.inventory.best_usable_slot("salvage_wrench")).condition==84,"every donor stage wears tool")
 	world.equipment.unequip(world.inventory,"salvage_wrench")
-	world.equipment.bind(world.inventory,"",0)
 	world.sync_equipment()
 	var furnace: Node3D=world.region.targets["furnace"]
 	await aim(world,"furnace",furnace.global_position+Vector3(0,0.12,2.0))
@@ -890,13 +889,18 @@ func run() -> void:
 	world.hud.inventory_command.emit("unequip",{"side":"bag","index":axe_slot,"id":"axe"})
 	verify(world.equipment.hand=="" and not world.player.axe_visual.visible,"unequip hides built-in axe")
 	world.hud.inventory_command.emit("bind",{"side":"bag","index":axe_slot,"id":"axe","quick":0})
+	for i in world.inventory.capacity:
+		if world.inventory.slot(i).get("id","")=="apple": apple_slot=i
 	world.hud.inventory_command.emit("bind",{"side":"bag","index":apple_slot,"id":"apple","quick":1})
-	verify(world.equipment.quick[0]=="axe" and world.equipment.quick[1]=="apple","assign quickbar via inventory signal")
+	verify(world.inventory.slot(0).get("id")=="axe" and world.inventory.slot(1).get("id")=="apple","assign quickbar via inventory signal")
 	world.toggle_inventory()
 	world.use_quick(0)
 	verify(world.equipment.hand=="axe" and world.player.axe_visual.visible,"quickbar equips actual hand tool")
 	var apples_before: int=world.inventory.amount("apple")
 	world.use_quick(1)
+	verify(world.inventory.amount("apple")==apples_before,"select food without consuming")
+	world.use_held()
+	world.use_quick(0)
 	verify(world.inventory.amount("apple")==apples_before-1 and world.player.active and world.hud.selected_panel.is_empty(),"quickbar consumes without pausing")
 	# UI drag payload and precise target slot; simulate the engine drop callback
 	# with the actual rendered slot controls (not just the data model).
@@ -934,7 +938,7 @@ func run() -> void:
 	await settle(10)
 	world=main.game
 	verify(world.inventory.capacity==20 and world.inventory.slot(dest_index).id=="wood" and world.equipment.hand=="axe","reload exact slots and equipment")
-	verify(world.equipment.quick[1]=="apple" and is_instance_valid(world.player.pack_visual),"quickbar and pack art persist after reload")
+	verify(world.inventory.slot(1).get("id")=="apple" and is_instance_valid(world.player.pack_visual),"quickbar and pack art persist after reload")
 	var v3:=regional.duplicate(true)
 	v3.format=3
 	v3.erase("equipment")

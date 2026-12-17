@@ -35,6 +35,19 @@ var equipped_pack: String=""
 var equipped_torso:String=""
 var torso_visual:Node3D
 var attack_animation_timer:float=0.0
+const Catalog=preload("res://data/item_catalog.gd")
+const Hands=preload("res://actors/player/first_person_hands.gd")
+var right_anchor:Node3D
+var left_anchor:Node3D
+var right_view:Node3D
+var left_view:Node3D
+var held_first:Node3D
+var held_third:Node3D
+var support_third:Node3D
+var held_key:String="~"
+var support_key:String="~"
+var swing_left:bool=false
+var using_item:bool=false
 
 func _ready() -> void:
 	collision_layer = 4
@@ -60,6 +73,8 @@ func _ready() -> void:
 	wrench_first=Model.attach(camera,"res://assets/items/salvage_wrench.tscn",Vector3(0.27,-0.23,-0.54),0.27,true)
 	wrench_first.rotation=Vector3(-0.65,0.2,-0.32)
 	wrench_first.hide()
+	wrench_first.reparent(camera,false)
+	# The separate camera-space rigs do not affect player collision or targeting.
 	arm = SpringArm3D.new()
 	arm.spring_length = 3.4
 	arm.collision_mask = 1
@@ -75,10 +90,15 @@ func _ready() -> void:
 				var anchor:=BoneAttachment3D.new()
 				anchor.bone_name="Wrist.R"
 				skeleton.add_child(anchor)
+				right_anchor=anchor
 				axe_visual=Model.attach(anchor,"res://assets/survival/Axe.fbx",Vector3.ZERO,0.55)
 				axe_visual.hide()
 				wrench_visual=Model.attach(anchor,"res://assets/items/salvage_wrench.tscn",Vector3.ZERO,0.32,true)
 				wrench_visual.hide()
+			if skeleton.find_bone("Wrist.L")>=0:
+				left_anchor=BoneAttachment3D.new()
+				left_anchor.bone_name="Wrist.L"
+				skeleton.add_child(left_anchor)
 		model.hide()
 		var players := model.find_children("*", "AnimationPlayer", true, false)
 		if not players.is_empty():
@@ -87,9 +107,12 @@ func _ready() -> void:
 				if str(key).get_file() in ["Idle", "Walk", "Run", "Duck", "DuckWalk"]:
 					animation.get_animation(key).loop_mode = Animation.LOOP_LINEAR
 			play_animation("Idle")
+	update_hands("","")
+	update_wrench_view()
 
-func set_equipment(hand: String,pack: String,torso: String="") -> void:
+func set_equipment(hand: String,pack: String,torso: String="",held:String="~",support:String="") -> void:
 	equipped_hand=hand
+	update_hands(hand if held=="~" else held,support)
 	if is_instance_valid(axe_visual):
 		axe_visual.visible=hand=="axe" and not servicing
 	if is_instance_valid(wrench_visual):
@@ -150,7 +173,58 @@ func set_torso(torso: String) -> void:
 	Model.attach(mount,"res://assets/items/vest.tscn",Vector3.ZERO,0.48)
 	torso_visual=anchor
 
-func animate_attack(axe: bool) -> void:
+# Restore the original glove/sleeve rig, attaching Afterfall catalogue models
+# to it instead of duplicating the legacy inventory or player controller.
+func prop(parent:Node3D,id:String,pos:Vector3,first:bool)->Node3D:
+	if not is_instance_valid(parent) or id=="": return null
+	var path:String=Catalog.definition(id).get("model","")
+	if path=="" or not ResourceLoader.exists(path): return null
+	var tall:bool=id in ["axe","hoe","rod"]
+	var size:float=(0.45 if first else 0.55) if tall else (0.19 if first else 0.25)
+	var result:=Model.attach(parent,path,pos,size,not tall)
+	if is_instance_valid(result):
+		result.rotation=Vector3(-0.42,0.18,-0.32) if first else Vector3.ZERO
+	return result
+
+func remove_visual(node:Node3D)->void:
+	if is_instance_valid(node):
+		node.hide()
+		node.queue_free()
+
+func update_hands(main:String,support:String)->void:
+	if main!=held_key:
+		held_key=main
+		remove_visual(right_view)
+		remove_visual(held_third)
+		right_view=Hands.new()
+		camera.add_child(right_view)
+		right_view.position=Vector3(0.23,-0.29,-0.59)
+		right_view.configure("resource:"+main,Vector3.ZERO)
+		# The independent support rig below owns the left arm.
+		right_view.left_arm.hide()
+		right_view.left_cuff.hide()
+		right_view.left_hand.hide()
+		held_first=prop(right_view,main,Vector3(0,-0.01,-0.04),true) if main!="salvage_wrench" else null
+		held_third=prop(right_anchor,main,Vector3.ZERO,false) if main not in ["axe","salvage_wrench"] else null
+	if support!=support_key:
+		support_key=support
+		remove_visual(left_view)
+		remove_visual(support_third)
+		left_view=Hands.new()
+		camera.add_child(left_view)
+		left_view.position=Vector3(-0.23,-0.29,-0.59)
+		left_view.configure_support(Vector3.ZERO)
+		prop(left_view,support,Vector3(0,-0.01,-0.04),true)
+		support_third=prop(left_anchor,support,Vector3.ZERO,false)
+
+func animate_use()->void:
+	using_item=true
+	swing_left=false
+	attack_animation_timer=0.55
+
+func animate_attack(axe: bool,support:bool=false) -> void:
+	using_item=false
+	swing_left=support
 	attack_animation_timer=0.55
 	play_animation("SwordSlash" if axe else "Punch")
 
@@ -182,8 +256,31 @@ func set_driving(car:Node3D,enabled:bool)->void:
 	apply_camera_mode()
 
 func update_wrench_view()->void:
+	var first:bool=not third_person and not driving and not servicing
+	for node in [right_view,left_view]:
+		if is_instance_valid(node): node.visible=first
 	if is_instance_valid(wrench_first):
-		wrench_first.visible=equipped_hand=="salvage_wrench" and not third_person and not driving and not servicing
+		wrench_first.visible=held_key=="salvage_wrench" and first
+	for node in [held_third,support_third]:
+		if is_instance_valid(node): node.visible=not servicing
+	if is_instance_valid(axe_visual): axe_visual.visible=equipped_hand=="axe" and not servicing
+	if is_instance_valid(wrench_visual): wrench_visual.visible=equipped_hand=="salvage_wrench" and not servicing
+
+func update_hand_motion()->void:
+	if not is_instance_valid(right_view) or not is_instance_valid(left_view): return
+	var arc:float=sin(PI*clampf(attack_animation_timer/0.55,0.0,1.0))
+	var stride:float=sin(Time.get_ticks_msec()*0.009)*minf(Vector2(velocity.x,velocity.z).length()*0.004,0.035)
+	right_view.position=Vector3(0.23,-0.29+stride,-0.59)
+	left_view.position=Vector3(-0.23,-0.29-stride,-0.59)
+	right_view.rotation.x=0.0
+	left_view.rotation.x=0.0
+	var active_view:Node3D=left_view if swing_left else right_view
+	active_view.rotation.x=-arc*0.85
+	active_view.position.y+=arc*(0.18 if using_item else 0.08)
+	active_view.position.z-=arc*0.13
+	if is_instance_valid(wrench_first):
+		wrench_first.position=right_view.position+Vector3(0.04,0.06,0.05)
+		wrench_first.rotation.x=-0.65+right_view.rotation.x
 
 func apply_camera_mode()->void:
 	if driving:
@@ -264,6 +361,7 @@ func _physics_process(dt: float) -> void:
 	move_and_slide()
 	underwater=terrain!=null and terrain.water_depth(global_position.x,global_position.z)>0.25 and view.global_position.y<Terrain.WATER_Y-0.04
 	attack_animation_timer=maxf(0,attack_animation_timer-dt)
+	update_hand_motion()
 	if attack_animation_timer>0:
 		return
 	if swimming:

@@ -53,29 +53,28 @@ func run()->void:
 	world.hud.open_handcraft(world.inventory,world.equipment)
 	world.hud.craft_grid_requested.emit([{"id":"scrap_iron","qty":2},{"id":"wood","qty":1},{},{}],2)
 	verify(world.inventory.amount("salvage_wrench")==1 and world.equipment.hand=="salvage_wrench","manual starter tool craft and auto-equip")
-	verify(world.equipment.quick[0]=="salvage_wrench" and world.hud.quick_icons[0].texture!=null,"new tool auto binds and renders HUD icon")
+	verify(world.equipment.active_item(world.inventory)=="salvage_wrench" and world.hud.quick_icons[world.equipment.selected].texture!=null,"new tool auto binds and renders HUD icon")
 	world.toggle_inventory()
 	var apple_index:int=-1
 	for i in world.inventory.capacity:
 		if world.inventory.slot(i).get("id","")=="apple": apple_index=i
+	var destination:int=1-world.equipment.selected
 	var source:Button=world.hud.inventory_view.buttons.bag[apple_index]
-	var quick:Button=world.hud.inventory_view.find_child("QuickBind2",true,false)
+	var quick:Button=world.hud.inventory_view.buttons.bag[destination]
 	var payload:Dictionary=source.drag_payload()
-	verify(quick._can_drop_data(Vector2.ZERO,payload),"drag actual apple slot into quick slot")
-	quick._drop_data(Vector2.ZERO,payload)
-	verify(world.equipment.quick[1]=="apple" and world.hud.quick_icons[1].texture!=null and world.inventory.amount("apple")==2,"assigned shortcut without consuming")
-	quick=world.hud.inventory_view.find_child("QuickBind2",true,false)
-	verify(not quick._can_drop_data(Vector2.ZERO,payload),"stale drag rejected")
-	quick.cleared.emit()
-	verify(world.equipment.quick[1]=="","right-click clears shortcut")
-	world.hud.inventory_view.select_slot("bag",apple_index)
-	quick=world.hud.inventory_view.find_child("QuickBind2",true,false)
-	quick.pressed.emit()
-	verify(world.equipment.quick[1]=="apple","click alternative binds shortcut")
+	if apple_index!=destination:
+		verify(quick._can_drop_data(Vector2.ZERO,payload),"drag actual apple slot into quick slot")
+		quick._drop_data(Vector2.ZERO,payload)
+		quick=world.hud.inventory_view.buttons.bag[destination]
+		verify(not quick._can_drop_data(Vector2.ZERO,payload),"stale drag rejected")
+	verify(world.inventory.slot(destination).id=="apple" and world.hud.quick_icons[destination].texture!=null and world.inventory.amount("apple")==2,"physical shortcut without consuming")
 	world.toggle_inventory()
 	world.needs.food=30
-	world.hud.quick_requested.emit(1)
-	verify(world.inventory.amount("apple")==1,"shortcut consumes actual item")
+	world.hud.quick_requested.emit(destination)
+	verify(world.inventory.amount("apple")==2,"selection does not consume")
+	world.use_held()
+	verify(world.inventory.amount("apple")==1,"explicit use consumes exact slot")
+	world.hud.quick_requested.emit(1-destination)
 	world.current_target=donor
 	world.interact()
 	var button:Button=world.hud.list.find_child("SalvageNext",true,false)

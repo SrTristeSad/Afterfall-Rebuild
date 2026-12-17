@@ -156,7 +156,7 @@ func industry_route()->bool:
 	if not await click_button("Equipar chave de desmontagem"): return false
 	for i in range(9):
 		if not await click_button("Desmontar próxima etapa"): return false
-	world.hud.quick_requested.emit(world.equipment.quick.find("salvage_wrench"))
+	world.hud.quick_requested.emit(1-world.equipment.selected)
 	await frames(2)
 	if not check(world.inventory.amount("scrap_iron")==6 and not world.region.targets.has("carro_sucata"),"finite gradual salvage recovered on foot"):
 		return false

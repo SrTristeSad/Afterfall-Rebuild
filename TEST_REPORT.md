@@ -1,4 +1,8 @@
-# Testes — 0.10.10 (17/12/2026)
+# Testes — 0.10.15 (17/12/2026)
+
+Godot 4.8 stable, Linux headless. Regressão: 1.217; jornada: 177; HUD legado: 99; usabilidade: 22; veículos: 901; personagens: 77; reciclagem: 54; distribuição: 4.110; mãos físicas: 19. **Total: 6.676 verificações, zero falhas.** A jornada completou 1.444,05 segundos de jogo, 23 descansos e terminou com 100 HP. A seleção física, condição individual, migração, visibilidade das mãos e modelos, consumo explícito e interação contextual são validados. Importação, boot e exportação PCK (5.783.572 bytes) com boot externo aprovados. A aparência renderizada, encaixe fino das mãos e controles em hardware Windows/Android ainda precisam de validação visual.
+
+## Histórico 0.10.10
 
 Godot 4.8 stable, Linux headless: 1.198 verificações de regressão, 799 de módulos, 174 de jornada e 99 de reintegração. **Total: 2.270 verificações sem falhas.** Os 21 novos testes avaliam mira contextual, atalhos compactos, alertas e anéis, layout de toque, estado real dos três mostradores, reversão, câmera, avisos de motor/combustível, alternância HUD a pé/veículo/inventário e ausência de alterações no inventário. Importação, exportação de PCK de 4.854.388 bytes e boot externo aprovados. Sem validação visual renderizada: servidor de exibição virtual não conseguiu iniciar neste ambiente; Windows/Android e FPS reais continuam pendentes.
 

@@ -211,7 +211,6 @@ static func upgrade(data: Dictionary) -> Dictionary:
 		inv.restore(result.inventory)
 	if data.get("format")<4 and inv.amount("axe")>0:
 		eq.equip(inv,"axe")
-		eq.bind(inv,"axe",0)
 	var migrated_needs:=Needs.new()
 	migrated_needs.restore(result.needs)
 	result.needs=migrated_needs.snapshot()

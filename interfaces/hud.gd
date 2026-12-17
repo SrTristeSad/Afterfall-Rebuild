@@ -143,7 +143,7 @@ func _ready() -> void:
 	feedback.modulate = Color("#e5d5b0")
 	root.add_child(feedback)
 	controls = Label.new()
-	controls.text = "WASD  Mover     Mouse  Interagir     TAB  Mochila     V  Câmera     M  Mapa     ESC  Pausa"
+	controls.text = "WASD  Mover     Mouse  Interagir/Usar     Q / Roda  Mãos     TAB  Mochila     V  Câmera     M  Mapa     ESC  Pausa"
 	controls.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	controls.offset_left = -420
 	controls.offset_right = 420
@@ -156,8 +156,8 @@ func _ready() -> void:
 	root.add_child(controls)
 	quickbar=HBoxContainer.new()
 	quickbar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	quickbar.offset_left=-136
-	quickbar.offset_right=136
+	quickbar.offset_left=-228
+	quickbar.offset_right=228
 	quickbar.offset_top=-78
 	quickbar.offset_bottom=-23
 	quickbar.mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -173,7 +173,7 @@ func _ready() -> void:
 	# four bindings instead of the incompatible old inventory.
 	compact_normal=UI.panel_style(Color(0.05,0.07,0.06,0.66),Color(0.65,0.70,0.65,0.48),3.0,3)
 	compact_selected=UI.panel_style(Color(0.05,0.07,0.06,0.66),Color("d8ddd4"),3.0,3,2)
-	for i in range(4):
+	for i in range(8):
 		var button:=Button.new()
 		button.custom_minimum_size=Vector2(52,48)
 		button.focus_mode=Control.FOCUS_NONE
@@ -326,14 +326,15 @@ func action_button(title: String, callback: Callable) -> Button:
 func render_quick(inventory: RefCounted,equipment: RefCounted) -> void:
 	survival_overlay.update_equipment(inventory,equipment)
 	for i in range(quick_buttons.size()):
-		var key: String=equipment.quick[i]
 		var b:=quick_buttons[i]
+		b.visible=i<equipment.quick_count()
+		b.disabled=not b.visible
+		var item:Dictionary=inventory.slot(i) if b.visible else {}
+		var key:String=item.get("id","")
 		quick_icons[i].texture=Catalog.icon(key) if key!="" else null
-		var slot:int=inventory.best_usable_slot(key) if key!="" and Catalog.max_condition(key)>0 else -1
-		quick_values[i].text=("%d%%"%roundi(100.0*inventory.slot(slot).condition/Catalog.max_condition(key)) if slot>=0 else str(inventory.amount(key))) if key!="" else "·"
-		b.tooltip_text=Catalog.label(key) if key!="" else "Atribua na mochila"
-		b.add_theme_stylebox_override("normal",compact_selected if key!="" and equipment.hand==key else compact_normal)
-		b.disabled=key=="" or inventory.amount(key)<=0 or (Catalog.max_condition(key)>0 and slot<0)
+		quick_values[i].text=("%d%%"%roundi(100.0*float(item.condition)/Catalog.max_condition(key)) if item.has("condition") else str(item.qty)) if key!="" else "·"
+		b.tooltip_text=Catalog.label(key) if key!="" else "Mão vazia"
+		b.add_theme_stylebox_override("normal",compact_selected if equipment.selected==i else compact_normal)
 
 func show_inventory(title: String,inventory: RefCounted,other: RefCounted,equipment: RefCounted) -> void:
 	var side: String="bag"

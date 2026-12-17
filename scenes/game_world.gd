@@ -141,7 +141,7 @@ func setup(world_seed: int, snapshot: Dictionary) -> void:
 	hud.map_requested.connect(toggle_map)
 	hud.save_requested.connect(save_world)
 	hud.menu_requested.connect(return_to_menu)
-	hud.interact_requested.connect(interact)
+	hud.interact_requested.connect(use_held_or_interact)
 	hud.attack_requested.connect(attack_target)
 	hud.settings_requested.connect(hud.open_settings)
 	hud.graphics_changed.connect(apply_settings)
@@ -199,7 +199,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("map"):
 		toggle_map()
 	elif player.active and event.is_action_pressed("interact"):
-		interact()
+		if event is InputEventMouseButton: use_held_or_interact()
+		else: interact()
 	elif player.active and event.is_action_pressed("attack"):
 		if event is InputEventMouseButton:
 			primary_action()
@@ -207,8 +208,16 @@ func _unhandled_input(event: InputEvent) -> void:
 			attack_target()
 	elif player.active and event.is_action_pressed("camera"):
 		player.toggle_camera()
-	elif player.active:
-		for i in range(4):
+	elif player.active and driver_id=="":
+		if event.is_action_pressed("switch_hand"):
+			equipment.switch_hand(inventory)
+			sync_equipment()
+			return
+		if event is InputEventMouseButton and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
+			equipment.cycle(inventory,1 if event.button_index==MOUSE_BUTTON_WHEEL_DOWN else -1)
+			sync_equipment()
+			return
+		for i in range(equipment.quick_count()):
 			if event.is_action_pressed("quick_%d" % (i+1)):
 				use_quick(i)
 				break
@@ -332,6 +341,8 @@ Clique posicionar · R girar · Esc cancelar"
 	if fish_at.is_finite():
 		return "Clique · Recolher peixe" if fish_timer<=0.0 else "Pescando · %.1f s" % fish_timer
 	if not is_instance_valid(current_target):
+		var held:String=equipment.active_item(inventory)
+		if player.active and (Catalog.edible(held) or Catalog.medicine(held)): return "Clique dir. · Usar "+Catalog.label(held)
 		if player.active and equipment.hand=="rod" and fish_point().is_finite():
 			return "Clique · Lançar linha de pesca"
 		if player.active and equipment.hand=="hoe" and soil_point().is_finite():
@@ -492,17 +503,16 @@ func interact() -> void:
 		"pickup", "harvest_tree", "drop_pickup":
 			if owner.collected.has(id):
 				return
-			if action == "harvest_tree" and (inventory.best_usable_slot("axe")<0 or equipment.hand!="axe"):
+			if action == "harvest_tree" and (equipment.active_index(inventory,"axe")<0 or equipment.hand!="axe"):
 				hud.notice("Equipe um machado na mão para cortar árvores.")
 				return
 			var delta: Dictionary = current_target.get_meta("payload")
 			var added: bool=inventory.add_record(str(delta.keys()[0]),int(delta.values()[0]),int(current_target.get_meta("condition",-1))) if action=="drop_pickup" else inventory.change(delta)
 			if added:
-				if delta.has(SALVAGE_TOOL): bind_first_free(SALVAGE_TOOL)
 				if action=="harvest_tree":
 					owner.note_tree_cut(id,elapsed)
 					player.animate_attack(true)
-					inventory.wear(inventory.best_usable_slot("axe"),8)
+					inventory.wear(equipment.active_index(inventory,"axe"),8)
 					audio.effect("impact")
 					noise_timer=0.8
 				var parts: Array[String] = []
@@ -579,20 +589,14 @@ func migrate_legacy_foundry()->void:
 		foundry.liquid-=n
 
 func salvage_tool_ready()->bool:
-	return equipment.hand==SALVAGE_TOOL and inventory.best_usable_slot(SALVAGE_TOOL)>=0
+	return equipment.active_index(inventory,SALVAGE_TOOL)>=0
 
 func wear_salvage_tool()->void:
-	inventory.wear(inventory.best_usable_slot(SALVAGE_TOOL),SALVAGE_WEAR)
+	inventory.wear(equipment.active_index(inventory,SALVAGE_TOOL),SALVAGE_WEAR)
 	sync_equipment()
-
-func bind_first_free(id:String)->void:
-	if equipment.quick.has(id): return
-	var index:int=equipment.quick.find("")
-	if index>=0: equipment.bind(inventory,id,index)
 
 func equip_salvage_tool()->bool:
 	if not equipment.equip(inventory,SALVAGE_TOOL): return false
-	bind_first_free(SALVAGE_TOOL)
 	sync_equipment()
 	return true
 
@@ -603,7 +607,7 @@ func open_salvage(owner:Node3D,id:String)->void:
 	if player.global_position.distance_to(target.global_position)>5.5: return
 	salvage_owner=owner
 	salvage_id=id
-	var slot:int=inventory.best_usable_slot(SALVAGE_TOOL)
+	var slot:int=equipment.active_index(inventory,SALVAGE_TOOL) if salvage_tool_ready() else inventory.best_usable_slot(SALVAGE_TOOL)
 	hud.open_salvage(str(target.get_meta("title")),target.get_meta("payload",{}),int(inventory.slot(slot).get("condition",0)),slot>=0,salvage_tool_ready())
 	set_active(false)
 
@@ -652,7 +656,6 @@ func craft_grid_command(cells:Array,width:int)->void:
 		return
 	if Catalog.definition(id).get("equip","")=="hand":
 		if equipment.hand.is_empty(): equipment.equip(inventory,id)
-		bind_first_free(id)
 	sync_equipment()
 	if width==3: hud.open_workbench(inventory)
 	else: hud.open_handcraft(inventory,equipment)
@@ -764,7 +767,7 @@ func drop_item(id: String,qty: int,slot_index: int=-1) -> bool:
 func sync_equipment() -> void:
 	equipment.sync(inventory)
 	if is_instance_valid(player):
-		player.set_equipment(equipment.hand,equipment.backpack,equipment.torso)
+		player.set_equipment(equipment.hand,equipment.backpack,equipment.torso,equipment.active_item(inventory),equipment.support_item(inventory))
 	if is_instance_valid(hud):
 		hud.vehicle_tool_ready=salvage_tool_ready()
 		hud.render_quick(inventory,equipment)
@@ -792,11 +795,8 @@ func inventory_command(action: String,args: Dictionary) -> void:
 	var source:=active_inventory(side)
 	if source==null:
 		return
-	if action=="clear_quick" and source==inventory:
-		if equipment.bind(inventory,"",int(args.get("quick",-1))): refresh_items()
-		return
 	if action=="organize":
-		source.organize()
+		source.organize(equipment.quick_count() if source==inventory else 0)
 		refresh_items()
 		return
 	var index: int=int(args.get("index",-1))
@@ -832,8 +832,7 @@ func inventory_command(action: String,args: Dictionary) -> void:
 			return
 		"equip":
 			if source==inventory:
-				ok=equipment.equip(inventory,id)
-				if ok and Catalog.quickable(id): bind_first_free(id)
+				ok=equipment.equip(inventory,id,index)
 		"unequip":
 			if source==inventory:
 				ok=equipment.unequip(inventory,id)
@@ -845,39 +844,37 @@ func inventory_command(action: String,args: Dictionary) -> void:
 				ok=needs.consume(inventory,id,index) if Catalog.edible(id) else needs.treat(inventory,id,index)
 		"bind":
 			if source==inventory:
-				ok=equipment.bind(inventory,id,int(args.get("quick",-1)))
-		"unbind":
-			if source==inventory:
-				for i in range(4):
-					if equipment.quick[i]==id:
-						equipment.bind(inventory,"",i)
-						ok=true
+				ok=equipment.place_quick(inventory,index,int(args.get("quick",-1)))
 	if ok:
 		refresh_items()
 	else:
 		hud.notice("Ação recusada: confira quantidade, espaço e equipamento.")
 
-func use_quick(index: int) -> void:
-	if not service_job.is_empty(): return
-	if not player.active or not hud.selected_panel.is_empty() or needs.hp<=0 or index<0 or index>=4:
-		return
-	var id: String=equipment.quick[index]
-	if id.is_empty() or inventory.amount(id)<=0:
-		return
-	var ok:=false
-	if Catalog.edible(id):
-		ok=needs.consume(inventory,id)
-	elif Catalog.medicine(id):
-		ok=needs.treat(inventory,id)
-	elif equipment.hand==id:
-		ok=equipment.unequip(inventory,id)
-	else:
-		ok=equipment.equip(inventory,id)
+func use_quick(index:int)->void:
+	if not service_job.is_empty() or not player.active or driver_id!="" or not hud.selected_panel.is_empty() or needs.hp<=0: return
+	if equipment.activate(inventory,index): sync_equipment()
+
+func use_held()->bool:
+	if not player.active or driver_id!="" or not service_job.is_empty() or not build_kind.is_empty() or needs.hp<=0: return false
+	var id:String=equipment.active_item(inventory)
+	if not Catalog.edible(id) and not Catalog.medicine(id): return false
+	var ok:bool=needs.consume(inventory,id,equipment.selected) if Catalog.edible(id) else needs.treat(inventory,id,equipment.selected)
 	if ok:
+		player.animate_use()
 		sync_equipment()
 		hud.notice(Catalog.label(id))
-	else:
-		hud.notice("Ação indisponível.")
+	else: hud.notice("Não é possível usar agora.")
+	return true
+
+func use_held_or_interact()->void:
+	if driver_id=="" and build_kind.is_empty() and not fish_at.is_finite():
+		var target:Node3D=interaction_target()
+		if is_instance_valid(target) and target.get_meta("action","") in ["threat","wildlife"] and equipment.support_index(inventory,"axe")>=0:
+			attack_target(true)
+			return
+		if not is_instance_valid(target) and use_held(): return
+		current_target=target
+	interact()
 
 func treat(id: String) -> void:
 	if hud.selected_panel!="inventory":
@@ -1008,7 +1005,7 @@ func return_to_menu() -> void:
 	else:
 		hud.notice("Falha ao salvar. A partida continua aberta.")
 
-func attack_target() -> bool:
+func attack_target(support:bool=false) -> bool:
 	if not service_job.is_empty(): return false
 	if driver_id!="" or not player.active or attack_cooldown>0 or needs.hp<=0 or not build_kind.is_empty():
 		return false
@@ -1017,8 +1014,8 @@ func attack_target() -> bool:
 		return false
 	if target.has_meta("build_id"):
 		var owner:Node3D=stream.region_for_target(target)
-		var axe_slot:=inventory.best_usable_slot("axe")
-		if owner!=null and equipment.hand=="axe" and axe_slot>=0 and player.global_position.distance_to(target.global_position)<4.0:
+		var axe_slot:=equipment.support_index(inventory,"axe") if support else equipment.active_index(inventory,"axe")
+		if owner!=null and axe_slot>=0 and player.global_position.distance_to(target.global_position)<4.0:
 			var id:String=target.get_meta("build_id")
 			if owner.damage_build(id,24):
 				inventory.wear(axe_slot,4)
@@ -1033,11 +1030,11 @@ func attack_target() -> bool:
 	if target.get_meta("action","")=="wildlife":
 		if target.hp<=0 or player.global_position.distance_to(target.global_position)>2.8:
 			return false
-		var axe_slot:=inventory.best_usable_slot("axe")
-		var damage:=24 if equipment.hand=="axe" and axe_slot>=0 else 6
+		var axe_slot:=equipment.support_index(inventory,"axe") if support else equipment.active_index(inventory,"axe")
+		var damage:=24 if axe_slot>=0 else 6
 		if damage==24:
 			inventory.wear(axe_slot,4)
-		player.animate_attack(damage==24)
+		player.animate_attack(damage==24,support)
 		audio.effect("swing")
 		attack_cooldown=0.75
 		noise_timer=0.8
@@ -1055,11 +1052,11 @@ func attack_target() -> bool:
 	if owner==null or owner.threats.get(str(target.get_meta("target_id","")))!=target:
 		return false
 	var damage:=8
-	var index:=inventory.best_usable_slot("axe")
-	if equipment.hand=="axe" and index>=0:
+	var index:=equipment.support_index(inventory,"axe") if support else equipment.active_index(inventory,"axe")
+	if index>=0:
 		damage=24
 		inventory.wear(index,4)
-	player.animate_attack(damage==24)
+	player.animate_attack(damage==24,support)
 	audio.effect("swing")
 	noise_timer=0.8
 	attack_cooldown=0.75
@@ -1349,7 +1346,7 @@ func prepare_soil()->bool:
 		return false
 	var cell:=Farm.cell_at(owner.to_local(at))
 	var trial:Dictionary=owner.soil_candidate(cell)
-	var ok:bool=trial.reason.is_empty() and owner.prepare_soil(cell,inventory,elapsed)
+	var ok:bool=trial.reason.is_empty() and owner.prepare_soil(cell,inventory,elapsed,equipment.active_index(inventory,"hoe"))
 	hud.notice("Solo preparado." if ok else ("Enxada indisponível." if trial.reason.is_empty() else trial.reason))
 	sync_equipment()
 	return ok
@@ -1394,7 +1391,7 @@ func fish_point()->Vector3:
 
 func start_fishing()->bool:
 	var point:=fish_point()
-	if not point.is_finite() or equipment.hand!="rod" or inventory.best_usable_slot("rod")<0:
+	if not point.is_finite() or equipment.hand!="rod" or equipment.active_index(inventory,"rod")<0:
 		return false
 	var owner:Node3D=stream.regions.get(Layout.coord_for(point.x,point.z))
 	if owner==null or not Fish.available(owner.fish_cells,Fish.key(owner.to_local(point)),elapsed):
@@ -1419,7 +1416,7 @@ func start_fishing()->bool:
 func step_fishing(dt:float)->void:
 	if not fish_at.is_finite():
 		return
-	if not player.active or player.swimming or equipment.hand!="rod" or player.global_position.distance_to(fish_origin)>1.6 or inventory.best_usable_slot("rod")<0:
+	if not player.active or player.swimming or equipment.hand!="rod" or player.global_position.distance_to(fish_origin)>1.6 or equipment.active_index(inventory,"rod")<0:
 		cancel_fishing()
 		return
 	fish_timer=maxf(0.0,fish_timer-dt)
@@ -1430,7 +1427,7 @@ func finish_fishing()->bool:
 	if not fish_at.is_finite() or fish_timer>0.0 or equipment.hand!="rod" or player.global_position.distance_to(fish_origin)>1.6:
 		return false
 	var owner:Node3D=stream.regions.get(Layout.coord_for(fish_at.x,fish_at.z))
-	var slot:=inventory.best_usable_slot("rod")
+	var slot:=equipment.active_index(inventory,"rod")
 	if owner==null or slot<0:
 		cancel_fishing()
 		return false

@@ -12,7 +12,7 @@ var move_pending: Dictionary={}
 var details: VBoxContainer
 var grid_host: HBoxContainer
 var buttons: Dictionary={}
-const QuickSlot=preload("res://interfaces/quick_slot.gd")
+var quick_row:HBoxContainer
 
 func setup(bag: RefCounted,container: RefCounted,gear: RefCounted,token: int,side: String="",index: int=-1) -> void:
 	backpack=bag
@@ -44,33 +44,17 @@ func setup(bag: RefCounted,container: RefCounted,gear: RefCounted,token: int,sid
 
 func make_quickbar()->void:
 	var label:=Label.new()
-	label.text="ATALHOS 1–4 · arraste uma ferramenta, alimento ou remédio; clique após selecionar um item. Botão direito limpa."
-	label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	label.text="MÃOS · %d espaços reais · arraste ou selecione Mover para trocar"%equipment.quick_count()
 	add_child(label)
-	var row:=HBoxContainer.new()
-	row.add_theme_constant_override("separation",6)
-	add_child(row)
-	for i in range(4):
-		var b:=QuickSlot.new()
-		var id:String=equipment.quick[i]
-		b.generation=generation
-		b.bag=backpack
-		b.name="QuickBind%d"%(i+1)
-		b.custom_minimum_size=Vector2(90,52)
-		b.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-		b.text="%d · %s"%[i+1,Catalog.label(id) if id!="" else "Vazio"]
-		b.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
-		b.icon=Catalog.icon(id) if id!="" else null
-		b.expand_icon=true
-		b.add_theme_constant_override("icon_max_width",26)
-		b.tooltip_text=Catalog.label(id) if id!="" else "Atribua um item"
-		b.assigned.connect(func(index:int,item_id:String)->void: command.emit("bind",{"side":"bag","index":index,"id":item_id,"quick":i}))
-		b.cleared.connect(func()->void: command.emit("clear_quick",{"side":"bag","quick":i}))
-		b.pressed.connect(func()->void:
-			var item:Dictionary=backpack.slot(selected_index) if selected_side=="bag" else {}
-			if not item.is_empty() and Catalog.quickable(item.id):
-				command.emit("bind",{"side":"bag","index":selected_index,"id":item.id,"quick":i}))
-		row.add_child(b)
+	quick_row=HBoxContainer.new()
+	quick_row.add_theme_constant_override("separation",5)
+	add_child(quick_row)
+
+func configure_cell(cell:Button,side:String,index:int,inv:RefCounted)->void:
+	cell.configure(side,index,inv.slot(index),generation,side==selected_side and index==selected_index)
+	if side=="bag" and equipment!=null and index<equipment.quick_count():
+		cell.text="%d · %s"%[index+1,cell.text]
+		cell.name="QuickBind%d"%(index+1)
 
 func get_inventory(side: String) -> RefCounted:
 	return backpack if side=="bag" else external
@@ -100,13 +84,14 @@ func make_grid(side: String,title: String,inv: RefCounted) -> void:
 	buttons[side]=[]
 	for i in range(inv.capacity):
 		var cell:=Slot.new()
-		cell.configure(side,i,inv.slot(i),generation,side==selected_side and i==selected_index)
+		configure_cell(cell,side,i,inv)
 		cell.pressed.connect(func() -> void: select_slot(side,i))
 		cell.moved.connect(func(a: String,src: int,b: String,dst: int,qty: int,id: String) -> void:
 			selected_side=b
 			selected_index=dst
 			command.emit("move",{"side":a,"index":src,"target_side":b,"target_index":dst,"qty":qty,"id":id}))
-		grid.add_child(cell)
+		if side=="bag" and equipment!=null and i<equipment.quick_count(): quick_row.add_child(cell)
+		else: grid.add_child(cell)
 		buttons[side].append(cell)
 
 func select_slot(side: String,index: int) -> void:
@@ -125,7 +110,7 @@ func select_slot(side: String,index: int) -> void:
 	for key in buttons:
 		for i in range(buttons[key].size()):
 			var b: Button=buttons[key][i]
-			b.configure(key,i,get_inventory(key).slot(i),generation,key==side and i==index)
+			configure_cell(b,key,i,get_inventory(key))
 	show_details()
 
 func make_action(parent: HBoxContainer,label: String,callback: Callable) -> void:
@@ -194,17 +179,16 @@ func show_details() -> void:
 		if Catalog.edible(id) or Catalog.medicine(id):
 			make_action(actions,"Usar",func() -> void: command.emit("use",context))
 	if selected_side=="bag" and equipment!=null and definition.has("equip"):
-		var equipped: bool=equipment.hand==id or equipment.backpack==id or equipment.torso==id
+		var equipped: bool=(equipment.hand==id and equipment.selected==selected_index) or equipment.backpack==id or equipment.torso==id
 		make_action(actions,"Desequipar" if equipped else "Equipar",func() -> void: command.emit("unequip" if equipped else "equip",context))
-	if selected_side=="bag" and equipment!=null and Catalog.quickable(id):
+	if selected_side=="bag" and equipment!=null:
 		var bind_row:=HBoxContainer.new()
 		details.add_child(bind_row)
 		var label:=Label.new()
-		label.text="Acesso rápido:"
+		label.text="Mover para:"
 		bind_row.add_child(label)
-		for i in range(4):
-			make_action(bind_row,"%d%s" % [i+1," ✓" if equipment.quick[i]==id else ""],func() -> void:
+		for i in equipment.quick_count():
+			make_action(bind_row,"%d%s" % [i+1," ✓" if selected_index==i else ""],func() -> void:
 				var args:=context.duplicate()
 				args.quick=i
 				command.emit("bind",args))
-		make_action(bind_row,"Limpar",func() -> void: command.emit("unbind",context))

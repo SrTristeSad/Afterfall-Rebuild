@@ -1,4 +1,4 @@
-# Afterfall: Rebuild — 0.10.14
+# Afterfall: Rebuild — 0.10.15
 
 Sobrevivência sandbox pós-apocalíptica 3D, single-player e offline. Projeto autoral de SrTristeSad, construído em Godot 4/GDScript. **Marco pré-alfa**: mundo regional explorável e cadeia inicial de reaproveitamento, não o Alfa 1.
 
@@ -10,13 +10,13 @@ A frota inclui dois veículos prontos para dirigir, dois que precisam somente de
 
 ## HUD de sobrevivência e condução
 
-O HUD em partida recupera o estilo hardcore do Dead Harvest: bússola central, relógio à esquerda, clima e local à direita, mira contextual, quatro atalhos compactos, equipamento atual e anéis de necessidades/ferimentos. Avisos aparecem conforme o estado real do personagem.
+O HUD em partida recupera o estilo hardcore do Dead Harvest: bússola central, relógio à esquerda, clima e local à direita, mira contextual, dois espaços de mão (oito com mochila), equipamento atual e anéis de necessidades/ferimentos. Avisos aparecem conforme o estado real do personagem.
 
 Ao dirigir, os três mostradores originais exibem combustível à esquerda, velocímetro e marcha no centro e RPM à direita. Faróis, condição do chassi, alertas mecânicos e câmera são informados discretamente. O retrovisor central tem moldura e só é renderizado na câmera interna. O inventário e as interfaces de trabalho continuam com o layout novo.
 
 ## Atalhos e receitas (Tab)
 
-No inventário, arraste uma ferramenta, alimento ou medicamento para um dos quatro atalhos visíveis no topo. Alternativamente, selecione o objeto e clique no atalho. Clique direito limpa a referência. No jogo, use 1–4; ferramentas são equipadas/desequipadas, alimentos e remédios são usados. A ferramenta fabricada ou equipada é atribuída a um atalho livre, sem substituir os anteriores.
+No inventário, os primeiros espaços são os mesmos espaços físicos do HUD. Arraste qualquer item para eles ou use Mover para escolher a posição. Sem mochila há dois; com mochila, oito (capacidade total permanece 12/20). Teclas 1–2/1–8, roda do mouse e Q selecionam; selecionar não consome. Clique direito no espaço livre do mundo usa alimento/remédio da mão ativa. Clique sobre um alvo mantém a interação contextual. As mãos exibem os modelos reais dos itens.
 
 Abra **Livro de receitas** no topo da mochila: pesquisa por produto, ingrediente e estação; filtre fabricação manual, bancada, seis máquinas industriais, cozinha ou construção. A consulta informa materiais, resultado, duração industrial e ingredientes faltantes; não fabrica automaticamente. Nas grades manuais e de bancada, a lista de receitas fica acima da grade.
 
@@ -74,7 +74,8 @@ Ao enviar o aplicativo para segundo plano, a partida é pausada e salva imediata
 | Clique direito / F | Interagir; sair do veículo quando parado |
 | Clique esquerdo / G | Atacar infectado sob a mira a curta distância |
 | Tab | Inventário visual: equipar, dividir, arrastar, consumir, tratar ou soltar |
-| 1–4 | Usar item associado na barra rápida |
+| 1–2 / 1–8 | Selecionar espaço físico (com mochila: oito) |
+| Q / roda | Trocar mãos / percorrer espaços |
 | B | Catálogo de construção; selecione uma peça |
 | R | Girar a prévia em 90° |
 | Clique esquerdo (modo construção) | Confirmar encaixe verde; roda troca peça, B abre categorias, Esc cancela |
@@ -101,7 +102,7 @@ Na mochila (Tab), abra **Fabricação manual 2 × 2** para curativo, composto e 
 - Caminhe pelas estradas conectadas para explorar casas isoladas, bosques e postos abandonados. O mapa finito possui 81 regiões e aproximadamente 4,82 km²; até nove regiões vizinhas permanecem carregadas.
 - Explore também depósitos, oficinas mecânicas, mercearias, postos médicos e propriedades rurais. Abra caixas, armários e estantes com F; transfira unidades ou pilhas entre o recipiente e a mochila.
 - Recupere a mochila de expedição em propriedades rurais. Equipe-a no inventário para expandir de 12 para 20 espaços. Selecione pilhas, arraste ao destino ou use Mover e toque no espaço de destino; quantidades específicas podem ser divididas ou transferidas.
-- Associe alimentos, medicamentos ou o machado aos quatro atalhos. O machado deve estar equipado na mão para cortar árvores.
+- Mova alimentos, medicamentos, materiais ou o machado aos espaços de mão. O machado deve estar equipado na mão para cortar árvores.
 - Recupere tecido em propriedades rurais e postos médicos; use a bancada para fabricar curativos, colete e reparar ou desmontar equipamento. A condição acompanha o item ao trocar de slot, guardar ou soltar.
 - Ao seguir a estrada para a região (0,1), explore mais adiante: um infectado pode perseguir você quando avistado. Acerte de perto com machado ou punhos; equipe o colete para reduzir dano e use medicamentos para tratar ferimentos.
 - Observe chuva, neblina, estações, dia/noite e conforto térmico. Telhados interrompem a chuva e protegem contra umidade; roupas molhadas secam gradualmente.
