@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.0 — ciclo de incêndio automotivo
+- Explosão de chassi destruído consome combustível, gera flash, chamas contínuas, fumaça e dano de proximidade ao jogador (sem sangramento por corte).
+- Incêndio dura 15–40 segundos de jogo, continua em setores descarregados e salva o tempo restante. Porta-malas, manutenção, desmonte e descanso próximo bloqueados até apagar.
+- Extintor recuperável na oficina, uso pelo H, consumo atômico e retorno de sucata de aço do cilindro.
+- Carcaça carbonizada permanece reciclável após o fogo. Não há propagação de incêndio a outras entidades.
+
 ## 0.9.9 — desmonte gradual de doadores e carcaças
 - Carros abandonados da origem e dos postos têm nove etapas físicas: quatro rodas, luzes, portas, capô, tampa traseira e estrutura final. A próxima peça aparece no HUD; materiais entram na mochila por interação atômica.
 - Estoque original de ferro preservado (6 na origem, 4–7 nos postos); rodas e eletrônicos adicionais recuperáveis. O modelo parcial é reconstruído pelo save.

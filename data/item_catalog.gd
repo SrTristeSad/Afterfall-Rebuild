@@ -68,6 +68,7 @@ const ITEMS := {
 	"vehicle_tank":{"name":"Tanque automotivo","category":"Veículos","model":"res://assets/industry/container.tscn","stack":4,"weight":2.0,"use":"Substituir tanque danificado.","icon":"metal"},
 	"vehicle_tire":{"name":"Pneu utilizável","category":"Veículos","model":"res://assets/industry/tire.tscn","stack":4,"weight":2.0,"use":"Substituir um dos quatro pneus.","icon":"metal"},
 	"fuel_can":{"name":"Galão de combustível","category":"Veículos","model":"res://assets/vehicles/fuel_can.tscn","stack":4,"weight":2.5,"use":"Abastecer 25 unidades; recuperado em quantidade finita.","icon":"metal"},
+	"fire_extinguisher":{"name":"Extintor","category":"Veículos","model":"res://assets/vehicles/fire_extinguisher.tscn","stack":1,"weight":2.0,"use":"Apagar um incêndio automotivo no painel de manutenção. Cilindro recuperado como sucata de aço.","icon":"metal"},
 	"empty_fuel_can":{"name":"Galão vazio","category":"Veículos","model":"res://assets/vehicles/empty_fuel_can.tscn","stack":4,"weight":0.35,"use":"Recipiente devolvido após abastecer.","icon":"metal"}
 }
 

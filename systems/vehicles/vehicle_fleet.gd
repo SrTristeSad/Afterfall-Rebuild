@@ -1,4 +1,6 @@
 extends Node3D
+const Fire=preload("res://systems/vehicles/vehicle_fire.gd")
+var blast_queue:Array[Vector3]=[]
 const Data=preload("res://systems/vehicles/vehicle_data.gd")
 const Car=preload("res://actors/vehicles/vehicle.gd")
 const Inventory=preload("res://systems/inventory/inventory.gd")
@@ -40,6 +42,7 @@ func reconcile(driver:String="")->void:
 			car.setup(id,row)
 			car.terrain_surface=stream
 			car.part_broken.connect(_broken_part)
+			car.exploded.connect(_exploded)
 			cars[id]=car
 		elif not wanted and cars.has(id):
 			var car:Node3D=cars[id]
@@ -91,3 +94,27 @@ func strip_to_ground(id:String,key:String)->bool:
 func _broken_part(car:Node3D,_key:String,item:String)->void:
 	# An impact may destroy materials if the area cannot accept a pickup.
 	place_recovered(car,item)
+
+func _exploded(car:Node3D)->void:
+	blast_queue.append(car.global_position+Vector3.UP*0.7)
+
+func fire_near(point:Vector3,radius:float=6.0)->bool:
+	for row in records.values():
+		if Fire.burning(row) and point.distance_to(Vector3(row.position[0],row.position[1],row.position[2]))<radius:
+			return true
+	return false
+
+func step_fire(dt:float,point:Vector3)->Dictionary:
+	var blast:=0.0
+	for origin in blast_queue:
+		blast+=Fire.blast_damage(point.distance_to(origin))
+	blast_queue.clear()
+	var heat:=0.0
+	for id in records:
+		var row:Dictionary=records[id]
+		if not Fire.burning(row): continue
+		var active:=Fire.step(row,dt)
+		var origin:=Vector3(row.position[0],row.position[1]+0.7,row.position[2])
+		heat+=Fire.heat_damage(point.distance_to(origin),active)
+		if cars.has(id): cars[id].refresh_fire()
+	return {"blast":blast,"heat":heat}

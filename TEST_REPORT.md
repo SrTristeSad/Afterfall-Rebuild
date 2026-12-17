@@ -1,4 +1,8 @@
-# Testes — 0.9.9 (16/12/2026)
+# Testes — 0.10.0 (16/12/2026)
+
+Godot 4.8 stable, Linux headless: 1.031 verificações de regressão, 169 de jornada, 78 de reintegração e 163 de veículos modulares. **Total: 1.441 verificações sem falhas.** A regressão confirma dano real ao motorista, save queimando enquanto sentado, acesso ao porta-malas bloqueado, desembarque e uso do extintor via HUD. Testes modulares validam fogo contínuo, material carbonizado, temporizador, distância de dano, ausência de ferimento por corte, restauração visual, extinção natural e artificial. Exportação e boot PCK de 4.738.844 bytes aprovados. Aparência do fogo, som e FPS em hardware não verificados.
+
+## Histórico 0.9.9
 
 Godot 4.8 stable, Linux headless: 1.024 verificações de regressão, 169 de jornada, 78 de reintegração e 134 de veículos modulares. **Total: 1.405 verificações sem falhas.** Jornada recupera os seis ferros do doador em nove interações reais. Regressão verifica retirada e save parcial; testes modulares verificam reconstrução de peças ausentes, bloqueio por mochila cheia, economia original do ferro, carcaça explodida e painel de desmontagem final. PCK de 4.726.680 bytes exportado e inicializado. Renderização da explosão, áudio e FPS em hardware não verificados.
 

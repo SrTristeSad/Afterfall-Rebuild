@@ -761,6 +761,14 @@ func open_vehicle_wreck(row:Dictionary,cargo:RefCounted,bag:RefCounted)->void:
 	selected_panel="vehicle"
 	heading.text="Carcaça destruída"
 	clear_list()
+	if VehicleData.Fire.burning(row):
+		heading.text="Veículo em chamas"
+		var warning:=Label.new()
+		warning.text="Fogo ativo · %.0f s restantes. Feche o painel e afaste-se para aguardar."%row.fire_remaining
+		list.add_child(warning)
+		vehicle_button(row,cargo,bag,"extinguish","","Usar extintor")
+		panel.show()
+		return
 	var info:=Label.new()
 	info.text="%d componentes restantes · retire as peças antes da estrutura"%VehicleData.wreck_parts_remaining(row)
 	list.add_child(info)

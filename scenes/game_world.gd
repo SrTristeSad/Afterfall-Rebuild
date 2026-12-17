@@ -147,7 +147,16 @@ func setup(world_seed: int, snapshot: Dictionary) -> void:
 	stream.update_light(elapsed)
 	sync_equipment()
 	if snapshot.get("driven_vehicle","")!="" and needs.hp>0:
-		enter_vehicle(snapshot.driven_vehicle)
+		var saved_car:Node3D=fleet.cars.get(snapshot.driven_vehicle)
+		if is_instance_valid(saved_car) and saved_car.record.components.chassis<=0.0:
+			# A save made during a crash must not spawn the occupant inside
+			# the solid wreck. Restore the seat, then permit safe evacuation.
+			driver_id=snapshot.driven_vehicle
+			player.set_driving(saved_car,true)
+			player.position=saved_car.position
+			exit_vehicle()
+		else:
+			enter_vehicle(snapshot.driven_vehicle)
 	if needs.hp <= 0:
 		set_active(false)
 		hud.open_pause(true)
@@ -205,6 +214,14 @@ func _physics_process(dt: float) -> void:
 		fleet.reconcile(driver_id)
 		region=stream.active_region()
 		elapsed += dt
+		var hazard:Dictionary=fleet.step_fire(dt,player.position+Vector3.UP*0.7)
+		if hazard.blast>0.0:
+			needs.receive_heat(hazard.blast)
+			audio.effect("impact")
+			hud.notice("Explosão! Afaste-se do veículo.")
+		if hazard.heat>0.0:
+			needs.receive_heat(hazard.heat)
+			if hazard.blast<=0.0: hud.notice("Calor intenso! Afaste-se das chamas.")
 		stream.step_ecology(elapsed)
 		step_fishing(dt)
 		shelter_timer-=dt
@@ -460,11 +477,14 @@ func interact() -> void:
 		"door":
 			owner.toggle_door()
 		"rest":
-			if is_instance_valid(region.threat) and region.threat.global_position.distance_to(player.global_position)<14.0:
+			if fleet.fire_near(player.position):
+				hud.notice("Incêndio próximo. Não é seguro descansar.")
+			elif is_instance_valid(region.threat) and region.threat.global_position.distance_to(player.global_position)<14.0:
 				hud.notice("Não é seguro descansar com uma ameaça por perto.")
 			elif needs.rest():
 				# Two in-game hours. Industry advances, time/weather remain deterministic.
 				elapsed+=60.0
+				fleet.step_fire(60.0,player.position)
 				stream.step_ecology(elapsed)
 				var rest_conditions:Dictionary=stream.weather.duplicate()
 				rest_conditions.sheltered=stream.sheltered_at(player.position)
@@ -1362,6 +1382,9 @@ func open_vehicle_service(id:String)->void:
 	set_active(false)
 
 func open_vehicle_cargo(id:String)->void:
+	if fleet.cars.has(id) and VehicleData.Fire.burning(fleet.records[id]):
+		hud.notice("Não abra o porta-malas enquanto o veículo estiver em chamas.")
+		return
 	if not fleet.cars.has(id) or absf(fleet.cars[id].speed)>0.5:
 		hud.notice("Pare para acessar o porta-malas.")
 		return
@@ -1376,6 +1399,21 @@ func vehicle_action(action:String,key:String)->void:
 	if hud.selected_panel!="vehicle" or not fleet.cars.has(vehicle_service_id) or driver_id!="":
 		return
 	var id:String=vehicle_service_id
+	var car:Node3D=fleet.cars[id]
+	if VehicleData.Fire.burning(car.record):
+		if action!="extinguish": return
+		if player.position.distance_to(car.position)>5.5:
+			hud.notice("Aproxime-se para usar o extintor.")
+			return
+		if VehicleData.service(car.record,fleet.cargo[id],inventory,"extinguish"):
+			car.refresh_fire()
+			sync_equipment()
+			hud.close()
+			set_active(true)
+			hud.notice("Incêndio apagado. Carcaça liberada para desmontagem.")
+		else:
+			hud.notice("Necessário um extintor e espaço para o cilindro recuperado.")
+		return
 	if action=="enter":
 		enter_vehicle(id)
 		return
@@ -1414,6 +1452,9 @@ func vehicle_action(action:String,key:String)->void:
 
 func rest_in_vehicle()->void:
 	# Same sleep clock and costs as a stationary bed.
+	if fleet.fire_near(player.position):
+		hud.notice("Incêndio próximo. Não é seguro descansar.")
+		return
 	if is_instance_valid(region.threat) and region.threat.global_position.distance_to(player.global_position)<14.0:
 		hud.notice("Não é seguro descansar com uma ameaça por perto.")
 		return
@@ -1421,6 +1462,7 @@ func rest_in_vehicle()->void:
 		hud.notice("Não é necessário descansar ou faltam suprimentos.")
 		return
 	elapsed+=60.0
+	fleet.step_fire(60.0,player.position)
 	stream.step_ecology(elapsed)
 	var conditions:Dictionary=stream.weather.duplicate()
 	conditions.sheltered=true

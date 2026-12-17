@@ -129,5 +129,14 @@ func receive_contact(damage: int,inventory: RefCounted,equipment: RefCounted) ->
 	wound_state.alive=hp>0
 	return actual
 
+## Thermal and blast exposure use their own injury channel: no cutting wound.
+func receive_heat(damage:float)->float:
+	if hp<=0.0 or damage<=0.0 or not is_finite(damage): return 0.0
+	var actual:=minf(hp,damage)
+	hp-=actual
+	wound_state.hp=ceili(hp)
+	wound_state.alive=hp>0.0
+	return actual
+
 func stamina_factor() -> float:
 	return clampf(1.0-maxf(0.0,40.0-energy)*0.008-maxf(0.0,sleep_debt-65.0)*0.004,0.48,1.0)

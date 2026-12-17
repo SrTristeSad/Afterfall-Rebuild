@@ -74,3 +74,5 @@ Gerado por `godot --headless --path . -s tools/export_catalog.gd`. Fonte: `data/
 | empty_fuel_can | Galão vazio | Veículos | 4 | 0.35 kg | Recipiente devolvido após abastecer. |
 
 Pesos informativos. Capacidade: 12 espaços padrão, 20 com mochila de expedição equipada, 24 por recipiente. Pilhas reais, organização, transferência, equipamentos referenciados e atalhos. Machado e colete possuem condição individual (0–100); qualidade, validade e categorias adicionais serão integradas progressivamente.
+
+- Extintor (0.10.0): recuperável na oficina, uso único em veículo em chamas pelo painel H; retorna uma sucata de aço do cilindro.

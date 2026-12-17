@@ -1,5 +1,6 @@
 extends RefCounted
 ## Persistent fleet records and atomic field service. No fuel is created by repair.
+const Fire=preload("res://systems/vehicles/vehicle_fire.gd")
 const Inventory=preload("res://systems/inventory/inventory.gd")
 const Mechanics=preload("res://systems/vehicles/mechanics.gd")
 const Layout=preload("res://systems/world/world_layout.gd")
@@ -28,7 +29,7 @@ static func capacity(row:Dictionary)->int:
 static func create(id:String,at:Vector3)->Dictionary:
 	var c:=Mechanics.components_default()
 	c.merge({"engine":55.0 if id=="sedan_0" else 25.0,"battery":0.0,"tank":80.0,"tire_fl":75.0,"tire_fr":65.0,"tire_rl":85.0,"tire_rr":80.0,"chassis":75.0,"radiator":70.0,"suspension":70.0,"wheels":80.0,"doors":75.0,"lights":55.0,"windshield":65.0},true)
-	var row:={"kind":kind(id),"position":[at.x,at.y,at.z],"yaw":0.0,"fuel":20.0 if id=="sedan_0" else 8.0,"components":c,"module":"","scrapped":false,"panels":{"hood":true,"tailgate":true},"dents":[0.0,0.0,0.0,0.0],"cargo":[]}
+	var row:={"kind":kind(id),"position":[at.x,at.y,at.z],"yaw":0.0,"fuel":20.0 if id=="sedan_0" else 8.0,"components":c,"module":"","scrapped":false,"fire_remaining":0.0,"panels":{"hood":true,"tailgate":true},"dents":[0.0,0.0,0.0,0.0],"cargo":[]}
 	row.cargo.resize(capacity(row))
 	return row
 
@@ -59,6 +60,8 @@ static func valid(records:Variant,driven:Variant="",position:Array=[])->bool:
 			return false
 		if not Mechanics.valid_components(row.get("components")) or row.components.size()!=Mechanics.COMPONENT_KEYS.size():
 			return false
+		if not Farm.number(row.get("fire_remaining",0.0),0.0,Fire.MAX_SECONDS): return false
+		if Fire.burning(row) and (row.scrapped or row.components.chassis>0.0 or row.fuel!=0.0): return false
 		var cargo:=Inventory.new()
 		cargo.capacity=capacity(row)
 		if not cargo.restore_slots(row.get("cargo")):
@@ -77,7 +80,7 @@ static func can_start(row:Dictionary)->bool:
 	return not row.scrapped and row.components.chassis>0.0 and row.fuel>0.01 and row.components.engine>=10.0 and row.components.battery>=5.0 and row.components.tank>0.0
 
 static func strip_reward(row:Dictionary,key:String)->String:
-	if row.scrapped: return ""
+	if row.scrapped or Fire.burning(row): return ""
 	if PANEL_PARTS.has(key):
 		return "scrap_iron" if row.get("panels",{}).get(key,true) else ""
 	if not STRIP_OUTPUT.has(key) or row.components[key]<=0.0: return ""
@@ -101,6 +104,12 @@ static func mark_removed(row:Dictionary,key:String)->void:
 static func service(row:Dictionary,cargo:RefCounted,bag:RefCounted,action:String,key:String="",commit:bool=true)->bool:
 	if row.scrapped:
 		return false
+	if Fire.burning(row):
+		if action!="extinguish" or not bag.change({"fire_extinguisher":-1,"scrap_steel":1},commit):
+			return false
+		if commit: row.fire_remaining=0.0
+		return true
+	if action=="extinguish": return false
 	var c:Dictionary=row.components
 	var delta:Dictionary={}
 	match action:

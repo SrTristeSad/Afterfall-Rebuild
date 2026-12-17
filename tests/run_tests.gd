@@ -1943,6 +1943,21 @@ func test_vehicle_world(main:Node,world:Node3D)->void:
 		var time_before:float=restored.elapsed
 		restored.toggle_build_menu()
 		verify(restored.elapsed>=time_before+60.0 and restored.needs.energy>40.0,"mobile sleep advances world and restores energy")
+		var hp_before:float=restored.needs.hp
+		pickup.record.components.chassis=1.0
+		pickup.apply_impact(0,0,0,12,Vector3(0,0,1))
+		await settle(3)
+		verify(VehicleData.Fire.burning(pickup.record) and restored.needs.hp<hp_before-10.0,"world applies real blast and heat to driver")
+		var burning_save:Dictionary=restored.snapshot()
+		verify(Save.validate(burning_save,restored.seed_value),"burning vehicle save valid while seated")
+		restored.toggle_inventory()
+		verify(restored.hud.selected_panel!="storage","burning car cargo blocked")
+		verify(restored.exit_vehicle(),"driver can evacuate fire")
+		restored.inventory.change({"fire_extinguisher":1})
+		restored.open_vehicle_service(pickup.id)
+		restored.hud.vehicle_action.emit("extinguish","")
+		verify(not VehicleData.Fire.burning(pickup.record) and restored.inventory.amount("fire_extinguisher")==0,"actual extinguisher HUD action works")
+
 
 func test_woodland(world:Node3D)->void:
 	var region:Node3D=world.stream.regions[Vector2i.ZERO]

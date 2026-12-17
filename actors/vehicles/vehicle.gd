@@ -1,4 +1,8 @@
 extends CharacterBody3D
+signal exploded(car:Node3D)
+const Fire=preload("res://systems/vehicles/vehicle_fire.gd")
+const FireVisual=preload("res://actors/vehicles/fire_visual.gd")
+var fire_art:Node3D
 signal part_broken(car:Node3D,key:String,item:String)
 const BodyDamage=preload("res://actors/vehicles/body_damage.gd")
 const Detachable=preload("res://actors/vehicles/detachable_part.gd")
@@ -57,6 +61,7 @@ func setup(key:String,row:Dictionary)->void:
 	set_meta("title",Data.NAMES[row.kind]+" · entrar / H manutenção")
 	refresh_module()
 	refresh_parts()
+	refresh_fire()
 	for side in [-1.0,1.0]:
 		var lamp:=SpotLight3D.new()
 		add_child(lamp)
@@ -84,8 +89,21 @@ func refresh_parts()->void:
 	var shadow:=art.find_child("Shadow",true,false) as Node3D
 	if shadow: shadow.hide()
 
+func refresh_fire()->void:
+	if Fire.burning(record):
+		set_meta("title","Carro em chamas · afaste-se / H extintor")
+		if not is_instance_valid(fire_art):
+			fire_art=FireVisual.new()
+			add_child(fire_art)
+			fire_art.setup(dimensions)
+	elif is_instance_valid(fire_art):
+		fire_art.hide()
+		fire_art.queue_free()
+		fire_art=null
+		set_meta("title","Carcaça destruída · H desmontar")
+
 func toggle_panel(part_name:String)->bool:
-	if not OPEN_ANGLES.has(part_name) or not is_instance_valid(art): return false
+	if Fire.burning(record) or not OPEN_ANGLES.has(part_name) or not is_instance_valid(art): return false
 	var part:=art.find_child(part_name,true,false) as Node3D
 	if not is_instance_valid(part) or not part.visible: return false
 	var is_open:bool=not opened.get(part_name,false)
@@ -204,12 +222,13 @@ func apply_impact(travel:float,throttle:float,dt:float,impact:float,normal:Vecto
 				var material:String="rubber" if key.begins_with("tire_") else Data.STRIP_OUTPUT[key]
 				part_broken.emit(self,key,material)
 		if previous.chassis>0.0 and record.components.chassis<=0.0:
-			record.components.engine=0.0
-			record.components.tank=0.0
-			record.fuel=0.0
+			Fire.ignite(record)
 			stop()
+			speed=0.0
 			wreck_smoke()
+			exploded.emit(self)
 	refresh_parts()
+	refresh_fire()
 
 func toggle_lights()->void:
 	lights_on=not lights_on and record.components.lights>=10.0 and record.components.battery>=5.0

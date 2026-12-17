@@ -435,6 +435,7 @@ func make_abandoned_car() -> void:
 	pickup("carro_vidro","scrap_glass",2,ground_at(11,15.5),0.4)
 	pickup("oficina_bateria","vehicle_battery",1,ground_at(12,17.5),0.42)
 	pickup("oficina_combustivel","fuel_can",2,ground_at(12.8,17.5),0.48)
+	pickup("oficina_extintor","fire_extinguisher",1,ground_at(14,17.5),0.5)
 
 func make_outpost(at: Vector2) -> void:
 	var shelter := Node3D.new()

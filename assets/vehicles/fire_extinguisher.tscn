@@ -1,0 +1,29 @@
+[gd_scene load_steps=7 format=3]
+[sub_resource type="StandardMaterial3D" id="Red"]
+albedo_color = Color(0.72, 0.09, 0.055, 1)
+roughness = 0.75
+[sub_resource type="CylinderMesh" id="Body"]
+material = SubResource("Red")
+top_radius = 0.11
+bottom_radius = 0.11
+height = 0.38
+[sub_resource type="StandardMaterial3D" id="Black"]
+albedo_color = Color(0.12, 0.13, 0.12, 1)
+[sub_resource type="BoxMesh" id="Handle"]
+material = SubResource("Black")
+size = Vector3(0.18, 0.055, 0.08)
+[sub_resource type="StandardMaterial3D" id="Label"]
+albedo_color = Color(0.9, 0.85, 0.65, 1)
+[sub_resource type="BoxMesh" id="LabelMesh"]
+material = SubResource("Label")
+size = Vector3(0.12, 0.15, 0.025)
+[node name="Extinguisher" type="Node3D"]
+[node name="Cylinder" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("Body")
+[node name="Handle" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.403, 0)
+mesh = SubResource("Handle")
+[node name="Label" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.23, 0.105)
+mesh = SubResource("LabelMesh")
