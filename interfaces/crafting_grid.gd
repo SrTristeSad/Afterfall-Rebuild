@@ -20,6 +20,19 @@ func setup(inv:RefCounted,side:int,generation:int)->void:
 	inventory=inv
 	width=side
 	token=generation
+	var book:=Button.new()
+	book.text="Receitas disponíveis nesta grade · consultar ingredientes"
+	add_child(book)
+	var recipes:=VBoxContainer.new()
+	add_child(recipes)
+	recipes.hide()
+	book.pressed.connect(func()->void:recipes.visible=not recipes.visible)
+	for id in Workbench.RECIPES:
+		if width==2 and id not in Grid.HAND_RECIPES: continue
+		var recipe:=Label.new()
+		recipe.text=Catalog.label(id)+"  ←  "+Workbench.describe(Workbench.RECIPES[id])
+		recipe.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		recipes.add_child(recipe)
 	var row:=HBoxContainer.new()
 	row.add_theme_constant_override("separation",20)
 	add_child(row)
@@ -83,18 +96,6 @@ func setup(inv:RefCounted,side:int,generation:int)->void:
 	hint.text="Cada clique ou arraste coloca 1 unidade. Botão direito limpa o espaço. O resultado aparece na saída; os insumos só são consumidos quando você recolher o produto."
 	hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	add_child(hint)
-	var book:=Button.new()
-	book.text="Consultar receitas"
-	add_child(book)
-	var recipes:=VBoxContainer.new()
-	add_child(recipes)
-	recipes.hide()
-	book.pressed.connect(func()->void:recipes.visible=not recipes.visible)
-	for id in Workbench.RECIPES:
-		if width==2 and id not in Grid.HAND_RECIPES: continue
-		var recipe:=Label.new()
-		recipe.text=Catalog.label(id)+"  ←  "+Workbench.describe(Workbench.RECIPES[id])
-		recipes.add_child(recipe)
 	refresh()
 func loaded(id:String)->int:
 	return int(Grid.ingredients(cells,width).get(id,0))

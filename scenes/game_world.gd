@@ -54,6 +54,10 @@ var elapsed: float = 0.0
 var autosave: float = 0.0
 var light_timer: float = 0.0
 var current_target: Node3D
+var salvage_owner:Node3D
+var salvage_id:String=""
+const SALVAGE_TOOL="salvage_wrench"
+const SALVAGE_WEAR=4
 var storage_owner: Node3D
 var storage_id: String = ""
 var closed: bool = false
@@ -132,6 +136,7 @@ func setup(world_seed: int, snapshot: Dictionary) -> void:
 	hud.workbench_requested.connect(workbench_command)
 	hud.craft_grid_requested.connect(craft_grid_command)
 	hud.quick_requested.connect(use_quick)
+	hud.salvage_requested.connect(salvage_command)
 	hud.drop_requested.connect(drop_item)
 	hud.map_requested.connect(toggle_map)
 	hud.save_requested.connect(save_world)
@@ -347,8 +352,8 @@ Clique posicionar · R girar · Esc cancelar"
 			title += " • atacar (clique esq.)"
 		"bench":
 			title += " • fabricar, reparar, desmontar"
-		"salvage","prop_salvage":
-			title += " → "+Workbench.describe(current_target.get_meta("payload",{}))
+		"salvage","prop_salvage","donor_salvage":
+			return title+" · Clique/H opções de desmontagem"
 	return "Clique  ·  " + title
 
 # The eye ray is precise for small objects; a nearby low car may sit entirely
@@ -482,29 +487,9 @@ func interact() -> void:
 			manage_structure()
 		"threat":
 			attack_target()
-		"donor_salvage":
-			var reward:Dictionary=owner.strip_donor(id,inventory)
-			if reward.is_empty():
-				hud.notice("Mochila cheia. A peça permanece no carro.")
-				return
-			player.animate_attack(false)
-			audio.effect("impact")
-			sync_equipment()
-			var item:String=reward.keys()[0]
-			hud.notice("Recuperado: %s ×%d"%[Catalog.label(item),reward[item]])
-			if not owner.targets.has(id): current_target=null
-		"prop_salvage":
-			var reward:Dictionary=owner.strip_prop(id,inventory)
-			if reward.is_empty():
-				hud.notice("Mochila cheia. A peça permanece no objeto.")
-				return
-			player.animate_attack(false)
-			audio.effect("impact")
-			noise_timer=0.8
-			sync_equipment()
-			hud.notice("Recuperado: "+Workbench.describe(reward))
-			if not owner.targets.has(id): current_target=null
-		"pickup", "salvage", "harvest_tree", "drop_pickup":
+		"donor_salvage","prop_salvage","salvage":
+			open_salvage(owner,id)
+		"pickup", "harvest_tree", "drop_pickup":
 			if owner.collected.has(id):
 				return
 			if action == "harvest_tree" and (inventory.best_usable_slot("axe")<0 or equipment.hand!="axe"):
@@ -513,6 +498,7 @@ func interact() -> void:
 			var delta: Dictionary = current_target.get_meta("payload")
 			var added: bool=inventory.add_record(str(delta.keys()[0]),int(delta.values()[0]),int(current_target.get_meta("condition",-1))) if action=="drop_pickup" else inventory.change(delta)
 			if added:
+				if delta.has(SALVAGE_TOOL): bind_first_free(SALVAGE_TOOL)
 				if action=="harvest_tree":
 					owner.note_tree_cut(id,elapsed)
 					player.animate_attack(true)
@@ -592,6 +578,70 @@ func migrate_legacy_foundry()->void:
 	if n>0 and Machine.push(row.output,{"hot_iron":n}):
 		foundry.liquid-=n
 
+func salvage_tool_ready()->bool:
+	return equipment.hand==SALVAGE_TOOL and inventory.best_usable_slot(SALVAGE_TOOL)>=0
+
+func wear_salvage_tool()->void:
+	inventory.wear(inventory.best_usable_slot(SALVAGE_TOOL),SALVAGE_WEAR)
+	sync_equipment()
+
+func bind_first_free(id:String)->void:
+	if equipment.quick.has(id): return
+	var index:int=equipment.quick.find("")
+	if index>=0: equipment.bind(inventory,id,index)
+
+func equip_salvage_tool()->bool:
+	if not equipment.equip(inventory,SALVAGE_TOOL): return false
+	bind_first_free(SALVAGE_TOOL)
+	sync_equipment()
+	return true
+
+func open_salvage(owner:Node3D,id:String)->void:
+	if not is_instance_valid(owner) or not owner.targets.has(id): return
+	var target:Node3D=owner.targets[id]
+	if target.get_meta("action","") not in ["salvage","prop_salvage","donor_salvage"]: return
+	if player.global_position.distance_to(target.global_position)>5.5: return
+	salvage_owner=owner
+	salvage_id=id
+	var slot:int=inventory.best_usable_slot(SALVAGE_TOOL)
+	hud.open_salvage(str(target.get_meta("title")),target.get_meta("payload",{}),int(inventory.slot(slot).get("condition",0)),slot>=0,salvage_tool_ready())
+	set_active(false)
+
+func salvage_command(action:String)->void:
+	if hud.selected_panel!="salvage" or not is_instance_valid(salvage_owner) or not salvage_owner.targets.has(salvage_id) or needs.hp<=0: return
+	var target:Node3D=salvage_owner.targets[salvage_id]
+	if player.global_position.distance_to(target.global_position)>5.5: return
+	if action=="equip":
+		equip_salvage_tool()
+		open_salvage(salvage_owner,salvage_id)
+		return
+	if action!="strip" or not salvage_tool_ready():
+		hud.notice("Equipe uma chave de desmontagem em boas condições.")
+		return
+	var reward:Dictionary={}
+	match str(target.get_meta("action","")):
+		"prop_salvage": reward=salvage_owner.strip_prop(salvage_id,inventory)
+		"donor_salvage": reward=salvage_owner.strip_donor(salvage_id,inventory)
+		"salvage":
+			var delta:Dictionary=target.get_meta("payload",{})
+			if not delta.is_empty() and inventory.change(delta):
+				reward=delta
+				salvage_owner.mark_collected(salvage_id)
+	if reward.is_empty():
+		hud.notice("Mochila cheia ou etapa indisponível; objeto preservado.")
+		return
+	wear_salvage_tool()
+	player.animate_attack(false)
+	audio.effect("impact")
+	noise_timer=0.8
+	if salvage_owner.targets.has(salvage_id):
+		open_salvage(salvage_owner,salvage_id)
+	else:
+		current_target=null
+		hud.close()
+		set_active(true)
+	hud.notice("Recuperado: "+Workbench.describe(reward))
+
 func craft_grid_command(cells:Array,width:int)->void:
 	var expected:int=3 if hud.selected_panel=="workbench" else (2 if hud.selected_panel=="handcraft" else 0)
 	if width!=expected or needs.hp<=0:
@@ -600,9 +650,9 @@ func craft_grid_command(cells:Array,width:int)->void:
 	if id=="":
 		hud.notice("Combinação inválida, materiais insuficientes ou mochila cheia.")
 		return
-	if id=="axe":
+	if Catalog.definition(id).get("equip","")=="hand":
 		if equipment.hand.is_empty(): equipment.equip(inventory,id)
-		if equipment.quick[0].is_empty(): equipment.bind(inventory,id,0)
+		bind_first_free(id)
 	sync_equipment()
 	if width==3: hud.open_workbench(inventory)
 	else: hud.open_handcraft(inventory,equipment)
@@ -716,6 +766,7 @@ func sync_equipment() -> void:
 	if is_instance_valid(player):
 		player.set_equipment(equipment.hand,equipment.backpack,equipment.torso)
 	if is_instance_valid(hud):
+		hud.vehicle_tool_ready=salvage_tool_ready()
 		hud.render_quick(inventory,equipment)
 
 func active_inventory(side: String) -> RefCounted:
@@ -740,6 +791,9 @@ func inventory_command(action: String,args: Dictionary) -> void:
 	var side: String=args.get("side","")
 	var source:=active_inventory(side)
 	if source==null:
+		return
+	if action=="clear_quick" and source==inventory:
+		if equipment.bind(inventory,"",int(args.get("quick",-1))): refresh_items()
 		return
 	if action=="organize":
 		source.organize()
@@ -779,6 +833,7 @@ func inventory_command(action: String,args: Dictionary) -> void:
 		"equip":
 			if source==inventory:
 				ok=equipment.equip(inventory,id)
+				if ok and Catalog.quickable(id): bind_first_free(id)
 		"unequip":
 			if source==inventory:
 				ok=equipment.unequip(inventory,id)
@@ -872,7 +927,7 @@ func toggle_inventory() -> void:
 		vehicle_storage_id=""
 		hud.close()
 		set_active(true)
-	elif hud.selected_panel=="handcraft":
+	elif hud.selected_panel in ["handcraft","recipes"]:
 		hud.open_inventory(inventory,equipment)
 	elif hud.selected_panel.is_empty():
 		if driver_id!="":
@@ -1223,6 +1278,9 @@ func manage_structure()->void:
 	var target:Node3D=interaction_target()
 	if not is_instance_valid(target):
 		return
+	if target.get_meta("action","") in ["salvage","prop_salvage","donor_salvage"]:
+		open_salvage(stream.region_for_target(target),str(target.get_meta("target_id")))
+		return
 	if target.get_meta("action","")=="vehicle":
 		open_vehicle_service(str(target.get_meta("target_id")), "doors" if aimed_vehicle_part(target)=="doors" else "")
 		return
@@ -1513,6 +1571,7 @@ func open_vehicle_service(id:String,key:String="")->void:
 	if driver_id!="" or not fleet.cars.has(id):
 		return
 	vehicle_service_id=id
+	hud.vehicle_tool_ready=salvage_tool_ready()
 	hud.vehicle_replay_available=not fleet.cars[id].last_service.is_empty()
 	if key!="":
 		hud.open_vehicle_component(fleet.records[id],fleet.cargo[id],inventory,key)
@@ -1539,6 +1598,14 @@ func vehicle_action(action:String,key:String)->void:
 		return
 	var id:String=vehicle_service_id
 	var car:Node3D=fleet.cars[id]
+	if action=="equip_salvage":
+		if equip_salvage_tool():
+			if hud.vehicle_focus!="": hud.open_vehicle_component(car.record,fleet.cargo[id],inventory,hud.vehicle_focus)
+			else: hud.open_vehicle(car.record,fleet.cargo[id],inventory)
+		return
+	if action in ["strip_ground","strip","recover_part","scrap","unmount"] and not salvage_tool_ready():
+		hud.notice("Equipe a chave de desmontagem antes de retirar peças.")
+		return
 	if VehicleData.Fire.burning(car.record):
 		if action!="extinguish": return
 		if player.position.distance_to(car.position)>5.5:
@@ -1572,6 +1639,7 @@ func vehicle_action(action:String,key:String)->void:
 		return
 	if action=="strip_ground":
 		if fleet.strip_to_ground(id,key):
+			wear_salvage_tool()
 			hud.close()
 			set_active(true)
 			player.animate_attack(false)
@@ -1586,6 +1654,7 @@ func vehicle_action(action:String,key:String)->void:
 	var row:Dictionary=fleet.records[id]
 	var ok:bool=VehicleData.service(row,fleet.cargo[id],inventory,action,key)
 	if ok:
+		if action in ["strip","scrap","unmount"]: wear_salvage_tool()
 		sync_equipment()
 		if row.scrapped:
 			fleet.reconcile()
@@ -1644,10 +1713,11 @@ func step_vehicle_work(dt:float)->void:
 		if service_job.time>=service_job.duration:
 			# Recheck inventory and car state at commit; unfinished service
 			# never consumes a part or modifies the authoritative save.
-			if not VehicleData.service(car.record,fleet.cargo[id],inventory,service_job.action,service_job.key):
+			if (service_job.action=="recover_part" and not salvage_tool_ready()) or not VehicleData.service(car.record,fleet.cargo[id],inventory,service_job.action,service_job.key):
 				cancel_vehicle_work()
 				return
 			service_job.committed=true
+			if service_job.action=="recover_part": wear_salvage_tool()
 			car.refresh_parts()
 			if service_job.action=="install_used":
 				car.play_service_visual("replace",VehicleData.part_key(service_job.key))

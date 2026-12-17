@@ -44,10 +44,12 @@ func setup(player:CharacterBody3D,car:Node3D,key:String,action:String)->void:
 	direction=direction.normalized()
 	player.rotation.y=atan2(-direction.x,-direction.z)
 	player.servicing=true
+	player.update_wrench_view()
 	player.noise_radius=0.0
 	player.is_exerting=false
 	player.model.show()
 	if is_instance_valid(player.axe_visual): player.axe_visual.hide()
+	if is_instance_valid(player.wrench_visual): player.wrench_visual.hide()
 	player.play_animation("Idle")
 	if is_instance_valid(player.animation):
 		player.animation.advance(0)
@@ -135,4 +137,5 @@ func release()->void:
 		character.apply_camera_mode()
 		character.camera.make_current()
 		if is_instance_valid(character.axe_visual): character.axe_visual.visible=character.equipped_hand=="axe"
+		if is_instance_valid(character.wrench_visual): character.wrench_visual.visible=character.equipped_hand=="salvage_wrench"
 	queue_free()

@@ -3,7 +3,7 @@ extends RefCounted
 ## Recipes are exact ingredient sets; no arbitrary item can become material.
 const Workbench=preload("res://systems/crafting/workbench.gd")
 const Catalog=preload("res://data/item_catalog.gd")
-const HAND_RECIPES=["bandage","compost","seed_apple"]
+const HAND_RECIPES=["bandage","compost","seed_apple","salvage_wrench"]
 
 static func ingredients(cells:Array,width:int)->Dictionary:
 	if width not in [2,3] or cells.size()!=width*width:

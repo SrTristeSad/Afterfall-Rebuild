@@ -1,10 +1,10 @@
-# Afterfall: Rebuild — 0.10.13
+# Afterfall: Rebuild — 0.10.14
 
 Sobrevivência sandbox pós-apocalíptica 3D, single-player e offline. Projeto autoral de SrTristeSad, construído em Godot 4/GDScript. **Marco pré-alfa**: mundo regional explorável e cadeia inicial de reaproveitamento, não o Alfa 1.
 
 ## Recuperação de materiais no mundo
 
-A versão 0.10.11 distribui nove objetos novos pelas estradas: painéis elétricos, janelas, contentores plásticos, paletes, bancos, bombas, entulho, pneus e eletrodomésticos. Desmonte as etapas por interação; o objeto perde suas partes e desaparece ao terminar. Recursos são finitos e a desmontagem permanece salva. Ferro, aço, alumínio, cobre, plástico, vidro, tecido, madeira, mecanismos, eletrônicos, pneus e entulho são recuperáveis; a indústria usa os mesmos slots e máquinas da versão anterior. Não existem jazidas metálicas.
+A versão 0.10.11 distribui nove objetos novos pelas estradas: painéis elétricos, janelas, contentores plásticos, paletes, bancos, bombas, entulho, pneus e eletrodomésticos. Abra as opções do objeto e confirme a etapa com a ferramenta equipada; o objeto perde suas partes e desaparece ao terminar. Recursos são finitos e a desmontagem permanece salva. Ferro, aço, alumínio, cobre, plástico, vidro, tecido, madeira, mecanismos, eletrônicos, pneus e entulho são recuperáveis; a indústria usa os mesmos slots e máquinas da versão anterior. Não existem jazidas metálicas.
 
 A frota inclui dois veículos prontos para dirigir, dois que precisam somente de combustível e os três originais danificados. Além da frota original, cada setor visitado pode ter até dois veículos de campo, operacionais, sem combustível, avariados ou em carcaça. Oficinas e depósitos concentram veículos e sucata industrial; casas, lojas, clínicas e propriedades rurais têm objetos específicos. Setores habitados comportam até oito infectados individuais; bosques isolados têm menor densidade e a origem continua segura. Posições e condições são determinadas pela semente, com prioridade a solo seco, afastamento de entradas e estradas livres. Desmontagem, remoções e veículos deslocados são persistentes. O jogador e os infectados usam exclusivamente os modelos do pacote CC0 Ultimate Modular Men (fevereiro de 2022) de Quaternius, selecionado entre os dois anexos indicados pelo criador: vestimenta Adventurer para o jogador, e Worker/Casual Hoodie adaptados visualmente e animados como infectados. Não há uso dos modelos antigos de 2019.
 
@@ -13,6 +13,12 @@ A frota inclui dois veículos prontos para dirigir, dois que precisam somente de
 O HUD em partida recupera o estilo hardcore do Dead Harvest: bússola central, relógio à esquerda, clima e local à direita, mira contextual, quatro atalhos compactos, equipamento atual e anéis de necessidades/ferimentos. Avisos aparecem conforme o estado real do personagem.
 
 Ao dirigir, os três mostradores originais exibem combustível à esquerda, velocímetro e marcha no centro e RPM à direita. Faróis, condição do chassi, alertas mecânicos e câmera são informados discretamente. O retrovisor central tem moldura e só é renderizado na câmera interna. O inventário e as interfaces de trabalho continuam com o layout novo.
+
+## Atalhos e receitas (Tab)
+
+No inventário, arraste uma ferramenta, alimento ou medicamento para um dos quatro atalhos visíveis no topo. Alternativamente, selecione o objeto e clique no atalho. Clique direito limpa a referência. No jogo, use 1–4; ferramentas são equipadas/desequipadas, alimentos e remédios são usados. A ferramenta fabricada ou equipada é atribuída a um atalho livre, sem substituir os anteriores.
+
+Abra **Livro de receitas** no topo da mochila: pesquisa por produto, ingrediente e estação; filtre fabricação manual, bancada, seis máquinas industriais, cozinha ou construção. A consulta informa materiais, resultado, duração industrial e ingredientes faltantes; não fabrica automaticamente. Nas grades manuais e de bancada, a lista de receitas fica acima da grade.
 
 ## Recuperação e manutenção de veículos
 
@@ -30,7 +36,10 @@ Na montadora, fabrique um chassi com 8 barras de aço, 4 chapas de ferro, 4 para
 
 ## Reciclagem de objetos e peças
 
-Mire em geladeiras, cadeiras e televisões danificadas das casas, estantes vazias e computadores dos depósitos ou caminhões abandonados das oficinas. O HUD mostra a próxima peça, o progresso e o material recuperável. Clique para retirar cada etapa; a peça se desprende visualmente, e o objeto restante mantém colisão e estado. A remoção final elimina a geometria; mochila cheia preserva a etapa. A desmontagem parcial e final persiste no save.
+A **chave de desmontagem** é encontrada perto do primeiro carro abandonado; também pode ser fabricada na grade manual 2 × 2 com 2 sucatas de ferro e 1 madeira. Equipe-a (inclusive pelo próprio painel de desmontagem). Cada etapa concluída consome 4 de 120 pontos de condição; a ferramenta quebra ao chegar a zero, pode ser reparada na bancada e não se desgasta em ações canceladas ou recusadas. Retirada de peças, módulos e estrutura de veículos também exige a chave. A estrutura final só fica disponível após retirar as peças externas; confirmação irreversível permanece. Recursos soltos podem ser recolhidos sem ferramenta. A bancada fixa continua permitindo desmontagem de itens em estoque por suas próprias ferramentas.
+
+
+Mire em geladeiras, cadeiras e televisões danificadas das casas, estantes vazias e computadores dos depósitos ou caminhões abandonados das oficinas. O HUD mostra a próxima peça, o progresso e o material recuperável. Clique ou pressione H para abrir as opções; equipe a chave de desmontagem e escolha **Desmontar próxima etapa**; a peça se desprende visualmente, e o objeto restante mantém colisão e estado. A remoção final elimina a geometria; mochila cheia preserva a etapa. A desmontagem parcial e final persiste no save.
 
 Peças automotivas novas, chassi excedente, motores industriais, circuitos, kits e embalagens vazias podem ser separados na **Processadora**. Peças usadas com desgaste individual são desmontadas pelo espaço exato da mochila na **Bancada de recuperação**, inclusive se quebradas. Em carcaças incendiadas, aguarde o fogo apagar ou use o extintor e recupere bateria e radiador sobreviventes pelo painel H (o fogo destrói motor e tanque na regra atual) antes do desmonte final.
 

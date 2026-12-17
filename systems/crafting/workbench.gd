@@ -3,6 +3,7 @@ extends RefCounted
 const Inventory=preload("res://systems/inventory/inventory.gd")
 const Catalog=preload("res://data/item_catalog.gd")
 const RECIPES := {
+	"salvage_wrench":{"scrap_iron":2,"wood":1},
 	"axe":{"iron_bar":2,"wood":1},
 	"bandage":{"cloth":2},
 	"vest":{"cloth":4,"iron_bar":2},
@@ -12,12 +13,14 @@ const RECIPES := {
 	"seed_apple":{"apple":1}
 }
 const REPAIRS := {
+	"salvage_wrench":{"scrap_iron":1},
 	"axe":{"iron_bar":1,"wood":1},
 	"vest":{"cloth":2,"iron_bar":1},
 	"hoe":{"wood":1,"iron_bar":1},
 	"rod":{"wood":1,"cloth":1}
 }
 const DISMANTLE := {
+	"salvage_wrench":{"scrap_iron":1},
 	"axe":{"scrap_iron":1},
 	"vest":{"scrap_iron":1,"cloth":1},
 	"hoe":{"scrap_iron":1},

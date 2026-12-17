@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.14 — desmontagem, atalhos e receitas
+- Interação com recicláveis e doadores abre opções sem retirar material. Chave de desmontagem equipada exigida; 4 pontos de desgaste por etapa bem-sucedida, 120 de condição máxima. Receita manual e ferramenta inicial recuperável.
+- Veículos: ferramenta exigida para desmontagem, retirada de componentes e módulos; estrutura final bloqueada enquanto houver peças externas.
+- Mochila: quatro atalhos por clique/arraste, limpeza por botão direito, atribuição automática de novas ferramentas a espaços livres; condição no HUD.
+- Livro de receitas pesquisável e categorizado, disponível no Tab, sem fabricação automática; consulta de receitas movida para o topo das grades.
+- Save v12 compatível e distribuição, HUD de sobrevivência, personagens e carros preservados.
+
 ## 0.10.13 — distribuição contextual do mundo
 - Recicláveis adicionais por tipo de local, com duas etapas e IDs individuais.
 - Veículos de campo determinísticos, com modelos modulares existentes e quatro condições mecânicas; surgem ao visitar setores, permanecem deslocados ou desmontados.

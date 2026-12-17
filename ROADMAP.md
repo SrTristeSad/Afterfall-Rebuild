@@ -41,6 +41,7 @@ O planejamento e os trinta requisitos de Alfa permanecem integralmente em AGENTS
 | 0.10.11 Recuperação de materiais e população | Nove objetos desmontáveis, fontes finitas de todos os insumos recicláveis básicos, quatro veículos adicionais, infectados persistentes e pacote humanoide CC0 aprovado. |
 | 0.10.12 Correção autoral da arte humanoide | Ultimate Modular Men 2022: sobrevivente Adventurer e infectados Worker e Casual Hoodie, rig/materiais/poses integrados e regressão animada. |
 | 0.10.13 Distribuição regional contextual | Recicláveis por tipo de local, frota ampliada por setor visitado, grupos de infectados, solo e acessos validados; persistência individual. |
+| 0.10.14 Usabilidade de recuperação e fabricação | Painel explícito de desmontagem, ferramenta com desgaste, atalhos arrastáveis e livro de receitas pesquisável. |
 | Alfa 1 | Não concluído. |
 
 Marcos representam sistemas conectados, e não mera quantidade de arquivos.

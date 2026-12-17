@@ -1,6 +1,7 @@
 extends RefCounted
 ## IDs estáveis. Catálogo inicial; todo objeto coletável tem uso declarado.
 const ITEMS := {
+	"salvage_wrench":{"icon":"tool","equip":"hand","name":"Chave de desmontagem","category":"Ferramentas","stack":1,"durability":120,"weight":0.7,"model":"res://assets/items/salvage_wrench.tscn","use":"Equipe para desmontar móveis, objetos e veículos. Cada etapa desgasta a ferramenta; repare na bancada."},
 	"apple": {"icon":"eat","name": "Maçã", "category": "Alimentos", "stack": 8, "food": 18.0, "water": 5.0, "weight": 0.18, "model": "res://assets/food/apple.glb", "use": "Consumir para restaurar fome e um pouco de sede."},
 	"canned_food": {"icon":"eat","name": "Conserva", "category": "Alimentos", "stack": 6, "food": 32.0, "water": 2.0, "weight": 0.35, "model": "res://assets/food/can-small.glb", "use": "Consumir como alimento durável."},
 	"clean_water": {"icon":"water","name": "Água potável", "category": "Bebidas", "stack": 6, "food": 0.0, "water": 35.0, "weight": 0.6, "model": "res://assets/survival/WaterBottle_1.fbx", "use": "Beber para recuperar hidratação; mantém a garrafa vazia."},

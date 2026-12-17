@@ -27,6 +27,8 @@ var capsule_shape:CapsuleShape3D
 var body_collision:CollisionShape3D
 var noise_radius:float=0.0
 var axe_visual: Node3D
+var wrench_visual: Node3D
+var wrench_first:Node3D
 var pack_visual: Node3D
 var equipped_hand: String=""
 var equipped_pack: String=""
@@ -55,6 +57,9 @@ func _ready() -> void:
 	camera.far = 260.0
 	view.add_child(camera)
 	camera.current = true
+	wrench_first=Model.attach(camera,"res://assets/items/salvage_wrench.tscn",Vector3(0.27,-0.23,-0.54),0.27,true)
+	wrench_first.rotation=Vector3(-0.65,0.2,-0.32)
+	wrench_first.hide()
 	arm = SpringArm3D.new()
 	arm.spring_length = 3.4
 	arm.collision_mask = 1
@@ -72,6 +77,8 @@ func _ready() -> void:
 				skeleton.add_child(anchor)
 				axe_visual=Model.attach(anchor,"res://assets/survival/Axe.fbx",Vector3.ZERO,0.55)
 				axe_visual.hide()
+				wrench_visual=Model.attach(anchor,"res://assets/items/salvage_wrench.tscn",Vector3.ZERO,0.32,true)
+				wrench_visual.hide()
 		model.hide()
 		var players := model.find_children("*", "AnimationPlayer", true, false)
 		if not players.is_empty():
@@ -85,6 +92,9 @@ func set_equipment(hand: String,pack: String,torso: String="") -> void:
 	equipped_hand=hand
 	if is_instance_valid(axe_visual):
 		axe_visual.visible=hand=="axe" and not servicing
+	if is_instance_valid(wrench_visual):
+		wrench_visual.visible=hand=="salvage_wrench" and not servicing
+	update_wrench_view()
 	set_torso(torso)
 	if equipped_pack==pack:
 		return
@@ -171,6 +181,10 @@ func set_driving(car:Node3D,enabled:bool)->void:
 		arm.remove_excluded_object(car.get_rid())
 	apply_camera_mode()
 
+func update_wrench_view()->void:
+	if is_instance_valid(wrench_first):
+		wrench_first.visible=equipped_hand=="salvage_wrench" and not third_person and not driving and not servicing
+
 func apply_camera_mode()->void:
 	if driving:
 		var h:float=vehicle_height
@@ -191,6 +205,7 @@ func apply_camera_mode()->void:
 	camera.rotation=Vector3.ZERO
 	if model:
 		model.visible=not driving and third_person
+	update_wrench_view()
 
 func toggle_camera() -> void:
 	if servicing: return
@@ -204,6 +219,7 @@ func toggle_camera() -> void:
 	camera.rotation = Vector3.ZERO
 	if model:
 		model.visible = third_person
+	update_wrench_view()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not active or servicing:

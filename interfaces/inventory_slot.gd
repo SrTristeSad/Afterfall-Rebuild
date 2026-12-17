@@ -18,6 +18,8 @@ func configure(which: String,index: int,data: Dictionary,token: int,selected: bo
 	icon_alignment=HORIZONTAL_ALIGNMENT_LEFT
 	add_theme_constant_override("icon_max_width",32)
 	focus_mode=Control.FOCUS_NONE
+	modulate=Color.WHITE
+	icon=null
 	if not item.is_empty():
 		icon=Catalog.icon(item.id)
 		text=str(item.qty)

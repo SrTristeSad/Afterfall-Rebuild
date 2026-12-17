@@ -37,6 +37,7 @@ signal transfer_requested(id: String, quantity: int, deposit: bool)
 signal drop_requested(id: String, quantity: int)
 signal inventory_command(action: String,args: Dictionary)
 signal quick_requested(index: int)
+signal salvage_requested(action:String)
 signal map_requested
 signal close_requested
 signal settings_requested
@@ -65,6 +66,7 @@ var heading: Label
 var list: VBoxContainer
 var selected_panel: String = ""
 var notice_timer: float = 0.0
+var vehicle_tool_ready:bool=false
 var quickbar: HBoxContainer
 var quick_buttons: Array[Button]=[]
 var quick_icons:Array[TextureRect]=[]
@@ -327,10 +329,11 @@ func render_quick(inventory: RefCounted,equipment: RefCounted) -> void:
 		var key: String=equipment.quick[i]
 		var b:=quick_buttons[i]
 		quick_icons[i].texture=Catalog.icon(key) if key!="" else null
-		quick_values[i].text=str(inventory.amount(key)) if key!="" else "·"
+		var slot:int=inventory.best_usable_slot(key) if key!="" and Catalog.max_condition(key)>0 else -1
+		quick_values[i].text=("%d%%"%roundi(100.0*inventory.slot(slot).condition/Catalog.max_condition(key)) if slot>=0 else str(inventory.amount(key))) if key!="" else "·"
 		b.tooltip_text=Catalog.label(key) if key!="" else "Atribua na mochila"
 		b.add_theme_stylebox_override("normal",compact_selected if key!="" and equipment.hand==key else compact_normal)
-		b.disabled=key=="" or inventory.amount(key)<=0
+		b.disabled=key=="" or inventory.amount(key)<=0 or (Catalog.max_condition(key)>0 and slot<0)
 
 func show_inventory(title: String,inventory: RefCounted,other: RefCounted,equipment: RefCounted) -> void:
 	var side: String="bag"
@@ -341,16 +344,57 @@ func show_inventory(title: String,inventory: RefCounted,other: RefCounted,equipm
 	if other==null and side=="storage":
 		side="bag"
 		index=-1
-	selected_panel="inventory" if other==null else "storage"
+	var next_panel:="inventory" if other==null else "storage"
+	if selected_panel!=next_panel: list.get_parent().set_deferred("scroll_vertical",0)
+	selected_panel=next_panel
 	heading.text=title
 	clear_list()
 	view_token+=1
 	inventory_view=InventoryPanel.new()
 	list.add_child(inventory_view)
 	inventory_view.command.connect(func(action: String,args: Dictionary) -> void: inventory_command.emit(action,args))
-	inventory_view.setup(inventory,other,equipment,view_token,side,index)
 	if other==null:
-		action_button("Fabricação manual 2 × 2",func()->void:open_handcraft(inventory,equipment))
+		var shortcuts:=HBoxContainer.new()
+		list.add_child(shortcuts)
+		list.move_child(shortcuts,0)
+		for option in ["Fabricação manual 2 × 2","Livro de receitas"]:
+			var b:=Button.new()
+			b.text=option
+			b.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+			b.custom_minimum_size.y=42
+			b.pressed.connect(func()->void:
+				if option=="Livro de receitas": open_recipe_book(inventory,equipment)
+				else: open_handcraft(inventory,equipment))
+			shortcuts.add_child(b)
+	inventory_view.setup(inventory,other,equipment,view_token,side,index)
+	panel.show()
+
+func open_recipe_book(inventory:RefCounted,equipment:RefCounted)->void:
+	selected_panel="recipes"
+	heading.text="Livro de receitas"
+	clear_list()
+	list.get_parent().set_deferred("scroll_vertical",0)
+	action_button("Voltar à mochila",func()->void:open_inventory(inventory,equipment))
+	var book:=preload("res://interfaces/recipe_book.gd").new()
+	list.add_child(book)
+	book.setup(inventory)
+	panel.show()
+
+func open_salvage(title:String,reward:Dictionary,condition:int,available:bool,equipped:bool)->void:
+	selected_panel="salvage"
+	heading.text="Desmontagem"
+	clear_list()
+	vehicle_label(title)
+	if not reward.is_empty(): vehicle_label("Próxima etapa: "+Workbench.describe(reward))
+	vehicle_label("Chave de desmontagem · %d/120"%condition if available else "Necessário: chave de desmontagem em boas condições.",Color("#a6dbb5") if equipped else Color("#f1a56d"))
+	if available and not equipped:
+		action_button("Equipar chave de desmontagem",func()->void:salvage_requested.emit("equip"))
+	if not available:
+		vehicle_label("Encontre a chave perto do carro abandonado inicial ou fabrique na grade manual: "+Workbench.describe(Workbench.RECIPES.salvage_wrench))
+	var remove:=action_button("Desmontar próxima etapa",func()->void:salvage_requested.emit("strip"))
+	remove.name="SalvageNext"
+	remove.disabled=not equipped
+	action_button("Cancelar",func()->void:close_requested.emit())
 	panel.show()
 
 func open_inventory(inventory: RefCounted,equipment: RefCounted=null) -> void:
@@ -460,6 +504,7 @@ func open_handcraft(inventory:RefCounted,equipment:RefCounted)->void:
 	selected_panel="handcraft"
 	heading.text="Fabricação manual"
 	clear_list()
+	list.get_parent().set_deferred("scroll_vertical",0)
 	action_button("Voltar à mochila",func()->void:open_inventory(inventory,equipment))
 	make_craft_grid(inventory,2)
 	panel.show()
@@ -468,6 +513,7 @@ func open_workbench(inventory:RefCounted)->void:
 	selected_panel="workbench"
 	heading.text="Bancada de recuperação"
 	clear_list()
+	list.get_parent().set_deferred("scroll_vertical",0)
 	make_craft_grid(inventory,3)
 	var heading_service:=Label.new()
 	heading_service.text="Manutenção e reaproveitamento"
@@ -683,9 +729,17 @@ func render_vehicle(car:Node3D,third_person:bool=true)->void:
 	else:
 		dashboard.clear()
 
+func vehicle_tool_notice(bag:RefCounted)->void:
+	if vehicle_tool_ready: return
+	vehicle_label("Desmontagem requer uma chave de desmontagem equipada.",Color("#f1a56d"))
+	if bag.best_usable_slot("salvage_wrench")>=0:
+		action_button("Equipar chave",func()->void:vehicle_action.emit("equip_salvage",""))
+	else:
+		vehicle_label("Fabricação manual: "+Workbench.describe(Workbench.RECIPES.salvage_wrench))
+
 func vehicle_button(row:Dictionary,cargo:RefCounted,bag:RefCounted,action:String,key:String,title:String)->void:
 	var button:=action_button(title,func()->void:vehicle_action.emit(action,key))
-	button.disabled=not VehicleData.service(row,cargo,bag,action,key,false)
+	button.disabled=not VehicleData.service(row,cargo,bag,action,key,false) or (action in ["strip","recover_part","unmount","scrap"] and not vehicle_tool_ready)
 
 func vehicle_label(title:String,color:Color=Color.WHITE)->void:
 	var label:=Label.new()
@@ -717,7 +771,7 @@ func vehicle_component(row:Dictionary,cargo:RefCounted,bag:RefCounted,key:String
 					vehicle_button(row,cargo,bag,"install_used",key+":"+str(i),"Instalar %s · %.2f%% · espaço %d"%[Catalog.label(unit.id),float(unit.condition)/100.0,i+1])
 	if VehicleData.STRIP_OUTPUT.has(key):
 		var strip:=action_button("Retirar peça para o chão",func()->void:vehicle_action.emit("strip_ground",key))
-		strip.disabled=VehicleData.strip_reward(row,key)==""
+		strip.disabled=VehicleData.strip_reward(row,key)=="" or not vehicle_tool_ready
 
 func open_vehicle_component(row:Dictionary,cargo:RefCounted,bag:RefCounted,key:String)->void:
 	if row.components.chassis<=0.0 or not VehicleData.Mechanics.COMPONENT_KEYS.has(key):
@@ -727,6 +781,7 @@ func open_vehicle_component(row:Dictionary,cargo:RefCounted,bag:RefCounted,key:S
 	selected_panel="vehicle"
 	heading.text=VehicleData.component_name(key)
 	clear_list()
+	vehicle_tool_notice(bag)
 	vehicle_component(row,cargo,bag,key)
 	if key.begins_with("tire_"):
 		for related in ["wheels","suspension"]:
@@ -746,6 +801,7 @@ func open_vehicle(row:Dictionary,cargo:RefCounted,bag:RefCounted,tab:int=-1)->vo
 	selected_panel="vehicle"
 	heading.text=VehicleData.NAMES[row.kind]
 	clear_list()
+	vehicle_tool_notice(bag)
 	var tabs:=GridContainer.new()
 	tabs.columns=2
 	list.add_child(tabs)
@@ -789,7 +845,7 @@ func open_vehicle(row:Dictionary,cargo:RefCounted,bag:RefCounted,tab:int=-1)->vo
 				var open:=action_button("Abrir / fechar "+label,func()->void:vehicle_action.emit("open_panel",part_name))
 				open.disabled=not present
 				var remove:=action_button("Desmontar "+label+" para o chão",func()->void:vehicle_action.emit("strip_ground",key))
-				remove.disabled=not present
+				remove.disabled=not present or not vehicle_tool_ready
 				vehicle_button(row,cargo,bag,"replace_panel",key,"Instalar "+label+" · 1 chapa de ferro")
 			for side in ["Door_L","Door_R"]:
 				var label:String="Porta esquerda" if side=="Door_L" else "Porta direita"
@@ -858,6 +914,7 @@ func open_vehicle_wreck(row:Dictionary,cargo:RefCounted,bag:RefCounted)->void:
 		vehicle_button(row,cargo,bag,"extinguish","","Usar extintor")
 		panel.show()
 		return
+	vehicle_tool_notice(bag)
 	var info:=Label.new()
 	info.text="%d componentes restantes · retire as peças antes da estrutura"%VehicleData.wreck_parts_remaining(row)
 	list.add_child(info)
@@ -868,7 +925,7 @@ func open_vehicle_wreck(row:Dictionary,cargo:RefCounted,bag:RefCounted)->void:
 		var item:=VehicleData.strip_reward(row,key)
 		var title:String="Capô" if key=="hood" else ("Tampa traseira" if key=="tailgate" else VehicleMechanics.COMPONENT_NAMES[VehicleMechanics.COMPONENT_KEYS.find(key)])
 		var strip:=action_button(title+" · "+("retirada concluída" if item=="" else Catalog.label(item)),func()->void:vehicle_action.emit("strip_ground",key))
-		strip.disabled=item==""
+		strip.disabled=item=="" or not vehicle_tool_ready
 	vehicle_label("Componentes internos sobreviventes · recuperação opcional")
 	for key in ["engine","battery","tank","radiator"]:
 		var condition:float=row.components[key]
@@ -879,6 +936,8 @@ func open_vehicle_wreck(row:Dictionary,cargo:RefCounted,bag:RefCounted)->void:
 	panel.show()
 
 func add_vehicle_scrap_button(row:Dictionary,cargo:RefCounted,bag:RefCounted)->void:
+	var remaining:=VehicleData.wreck_parts_remaining(row)
+	if remaining>0: vehicle_label("Faltam %d peças externas. Retire rodas, portas, faróis, capô e tampa na aba correspondente antes da estrutura final."%remaining)
 	var dismantle:=action_button("Desmontar definitivamente…",func()->void:
 		var confirm:=ConfirmationDialog.new()
 		confirm.dialog_text="Desmontar o veículo em sucata? Esta ação não poderá ser desfeita."
@@ -888,4 +947,4 @@ func add_vehicle_scrap_button(row:Dictionary,cargo:RefCounted,bag:RefCounted)->v
 		confirm.canceled.connect(confirm.queue_free)
 		add_child(confirm)
 		confirm.popup_centered())
-	dismantle.disabled=not VehicleData.service(row,cargo,bag,"scrap","",false)
+	dismantle.disabled=not vehicle_tool_ready or not VehicleData.service(row,cargo,bag,"scrap","",false)

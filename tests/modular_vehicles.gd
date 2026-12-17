@@ -641,7 +641,12 @@ func run()->void:
 	hud.open_vehicle(wreck,cargo,bag)
 	for button in hud.list.find_children("*","Button",true,false):
 		if button.text=="Desmontar definitivamente…": final_button=button
-	verify(is_instance_valid(final_button) and not final_button.disabled,"wreck shell enabled after parts removed")
+	verify(is_instance_valid(final_button) and final_button.disabled,"wreck still requires equipped wrench")
+	hud.vehicle_tool_ready=true
+	hud.open_vehicle(wreck,cargo,bag)
+	for button in hud.list.find_children("*","Button",true,false):
+		if button.text=="Desmontar definitivamente…": final_button=button
+	verify(is_instance_valid(final_button) and not final_button.disabled,"wreck shell enabled after parts removed with tool")
 	hud.queue_free()
 	var burning:=Data.create("sedan_0",Vector3.ZERO)
 	burning.components.chassis=0.0

@@ -66,6 +66,11 @@ jobs:
           set -o pipefail
           timeout 45 godot --headless --path . -s tests/salvage_world.gd 2>&1 | tee "$RUNNER_TEMP/salvage.log"
           ! grep -E 'SCRIPT ERROR|ERROR:' "$RUNNER_TEMP/salvage.log"
+      - name: Interaction usability
+        run: |
+          set -o pipefail
+          timeout 45 godot --headless --path . -s tests/interaction_usability.gd 2>&1 | tee "$RUNNER_TEMP/usability.log"
+          ! grep -E 'SCRIPT ERROR|ERROR:' "$RUNNER_TEMP/usability.log"
       - name: Regional population distribution
         run: |
           set -o pipefail
@@ -102,6 +107,7 @@ jobs:
             ${{ runner.temp }}/tests.log
             ${{ runner.temp }}/legacy.log
             ${{ runner.temp }}/population.log
+            ${{ runner.temp }}/usability.log
             ${{ runner.temp }}/journey.log
             ${{ runner.temp }}/pack.log
 

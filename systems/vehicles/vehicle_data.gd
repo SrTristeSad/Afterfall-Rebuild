@@ -274,7 +274,7 @@ static func service(row:Dictionary,cargo:RefCounted,bag:RefCounted,action:String
 			if c.chassis<=0.0 or not PANEL_PARTS.has(key) or row.get("panels",{}).get(key,true): return false
 			delta={"iron_plate":-1}
 		"scrap":
-			if cargo.slots_used()>0 or row.module!="" or (c.chassis<=0.0 and wreck_parts_remaining(row)>0):
+			if cargo.slots_used()>0 or row.module!="" or wreck_parts_remaining(row)>0:
 				return false
 			delta={"scrap_iron":5,"scrap_steel":3} if c.chassis>0.0 else {"scrap_iron":5,"scrap_steel":3,"mechanical_parts":1}
 			if c.chassis>0.0 and c.engine>0.0: delta["salvaged_motor"]=1

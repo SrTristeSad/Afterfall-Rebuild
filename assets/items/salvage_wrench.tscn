@@ -1,0 +1,31 @@
+[gd_scene load_steps=5 format=3]
+
+[sub_resource type="StandardMaterial3D" id="Steel"]
+albedo_color = Color(0.53, 0.57, 0.58, 1)
+metallic = 0.72
+roughness = 0.4
+
+[sub_resource type="BoxMesh" id="Handle"]
+material = SubResource("Steel")
+size = Vector3(0.045, 0.025, 0.23)
+
+[sub_resource type="BoxMesh" id="Head"]
+material = SubResource("Steel")
+size = Vector3(0.11, 0.025, 0.035)
+
+[sub_resource type="BoxMesh" id="Jaw"]
+material = SubResource("Steel")
+size = Vector3(0.025, 0.025, 0.067)
+
+[node name="SalvageWrench" type="Node3D"]
+[node name="Handle" type="MeshInstance3D" parent="."]
+mesh = SubResource("Handle")
+[node name="Head" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, 0.12)
+mesh = SubResource("Head")
+[node name="JawL" type="MeshInstance3D" parent="."]
+position = Vector3(-0.043, 0, 0.16)
+mesh = SubResource("Jaw")
+[node name="JawR" type="MeshInstance3D" parent="."]
+position = Vector3(0.043, 0, 0.16)
+mesh = SubResource("Jaw")

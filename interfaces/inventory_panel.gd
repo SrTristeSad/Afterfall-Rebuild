@@ -12,6 +12,7 @@ var move_pending: Dictionary={}
 var details: VBoxContainer
 var grid_host: HBoxContainer
 var buttons: Dictionary={}
+const QuickSlot=preload("res://interfaces/quick_slot.gd")
 
 func setup(bag: RefCounted,container: RefCounted,gear: RefCounted,token: int,side: String="",index: int=-1) -> void:
 	backpack=bag
@@ -28,6 +29,7 @@ func setup(bag: RefCounted,container: RefCounted,gear: RefCounted,token: int,sid
 		gear_line.add_theme_font_size_override("font_size",15)
 		gear_line.modulate=Color("#e2d6b9")
 		add_child(gear_line)
+	if gear!=null: make_quickbar()
 	grid_host=HBoxContainer.new()
 	grid_host.add_theme_constant_override("separation",16)
 	add_child(grid_host)
@@ -39,6 +41,36 @@ func setup(bag: RefCounted,container: RefCounted,gear: RefCounted,token: int,sid
 	details.add_theme_constant_override("separation",8)
 	add_child(details)
 	show_details()
+
+func make_quickbar()->void:
+	var label:=Label.new()
+	label.text="ATALHOS 1–4 · arraste uma ferramenta, alimento ou remédio; clique após selecionar um item. Botão direito limpa."
+	label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	add_child(label)
+	var row:=HBoxContainer.new()
+	row.add_theme_constant_override("separation",6)
+	add_child(row)
+	for i in range(4):
+		var b:=QuickSlot.new()
+		var id:String=equipment.quick[i]
+		b.generation=generation
+		b.bag=backpack
+		b.name="QuickBind%d"%(i+1)
+		b.custom_minimum_size=Vector2(90,52)
+		b.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		b.text="%d · %s"%[i+1,Catalog.label(id) if id!="" else "Vazio"]
+		b.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+		b.icon=Catalog.icon(id) if id!="" else null
+		b.expand_icon=true
+		b.add_theme_constant_override("icon_max_width",26)
+		b.tooltip_text=Catalog.label(id) if id!="" else "Atribua um item"
+		b.assigned.connect(func(index:int,item_id:String)->void: command.emit("bind",{"side":"bag","index":index,"id":item_id,"quick":i}))
+		b.cleared.connect(func()->void: command.emit("clear_quick",{"side":"bag","quick":i}))
+		b.pressed.connect(func()->void:
+			var item:Dictionary=backpack.slot(selected_index) if selected_side=="bag" else {}
+			if not item.is_empty() and Catalog.quickable(item.id):
+				command.emit("bind",{"side":"bag","index":selected_index,"id":item.id,"quick":i}))
+		row.add_child(b)
 
 func get_inventory(side: String) -> RefCounted:
 	return backpack if side=="bag" else external
