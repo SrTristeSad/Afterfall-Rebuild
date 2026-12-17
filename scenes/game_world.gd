@@ -220,7 +220,11 @@ func _physics_process(dt: float) -> void:
 		attack_cooldown=maxf(0,attack_cooldown-dt)
 		noise_timer=maxf(0,noise_timer-dt)
 		if is_instance_valid(region.deer):
-			region.deer.step(dt,player,stream.profile)
+			var animal_damage:int=region.deer.step(dt,player,stream.profile)
+			if animal_damage>0 and driver_id=="":
+				needs.receive_contact(animal_damage,inventory,equipment)
+				sync_equipment()
+				hud.notice(region.deer.animal_name()+" atacou você.")
 		if is_instance_valid(region.threat):
 			var before_mode:String=region.threat.mode
 			var visibility:float=clampf(1.0-float(stream.weather.fog)*24.0,0.55,1.0)
@@ -269,6 +273,7 @@ func _physics_process(dt: float) -> void:
 	audio.vehicle_mix(fleet.cars.get(driver_id))
 	hud.render_vehicle(fleet.cars.get(driver_id))
 	hud.render(needs, elapsed, player.rotation.y, target_label(),stream.location(),stream.weather,covered,player.crouching)
+	hud.survival_overlay.update_rearview(fleet.cars.get(driver_id),not player.vehicle_third,dt)
 
 func target_label() -> String:
 	if driver_id!="":
@@ -848,8 +853,8 @@ func attack_target() -> bool:
 		attack_cooldown=0.75
 		noise_timer=0.8
 		if target.take_hit(damage):
-			target.set_meta("title","Carcaça de cervo · recuperar carne")
-			hud.notice("Cervo abatido. Clique para recuperar carne.")
+			target.set_meta("title","Carcaça de "+target.animal_name()+" · recuperar carne")
+			hud.notice(target.animal_name()+" abatido. Clique para recuperar carne.")
 		sync_equipment()
 		return true
 	if target.get_meta("action","")!="threat":

@@ -1,4 +1,5 @@
 extends CharacterBody3D
+const Ground=preload("res://systems/vehicles/vehicle_ground.gd")
 const Model=preload("res://components/model_fit.gd")
 const Mechanics=preload("res://systems/vehicles/mechanics.gd")
 const Data=preload("res://systems/vehicles/vehicle_data.gd")
@@ -9,6 +10,8 @@ var id:String
 var running:bool=false
 var speed:float=0.0
 var transmission:=Mechanics.transmission_reset()
+var terrain_surface:Node3D
+var tilt_root:Node3D
 var art:Node3D
 var module_art:Node3D
 var dimensions:=Vector3(1.9,1.5,4.2)
@@ -27,7 +30,9 @@ func setup(key:String,row:Dictionary)->void:
 	collision_mask=5
 	floor_snap_length=0.6
 	floor_max_angle=deg_to_rad(43)
-	art=Model.attach(self,"res://assets/car/truck.glb" if row.kind=="pickup" else "res://assets/car/sedan.glb",Vector3.ZERO,4.9 if row.kind=="pickup" else 4.2,true)
+	tilt_root=Node3D.new()
+	add_child(tilt_root)
+	art=Model.attach(tilt_root,"res://assets/car/truck.glb" if row.kind=="pickup" else "res://assets/car/sedan.glb",Vector3.ZERO,4.9 if row.kind=="pickup" else 4.2,true)
 	if art:
 		dimensions=art.get_meta("model_size")
 		art.rotation.y=PI
@@ -60,13 +65,13 @@ func toggle_lights()->void:
 
 func refresh_module()->void:
 	if is_instance_valid(module_art):
-		remove_child(module_art)
+		module_art.get_parent().remove_child(module_art)
 		module_art.queue_free()
 	module_art=null
 	if record.module=="":
 		return
 	module_art=Node3D.new()
-	add_child(module_art)
+	tilt_root.add_child(module_art)
 	module_art.position=Vector3(0,dimensions.y*0.57,dimensions.z*0.26)
 	match record.module:
 		"bed":
@@ -110,7 +115,16 @@ func drive(dt:float,throttle:float,steer:float,brake:bool)->void:
 	var grip:float=0.35+0.65*minf(minf(c.tire_fl,c.tire_fr),minf(c.tire_rl,c.tire_rr))/100.0
 	grip*=0.5+0.5*minf(c.suspension,c.wheels)/100.0
 	var power:float=(0.40+0.60*float(c.engine)/100.0)*(0.60+0.40*float(c.chassis)/100.0)
-	var desired:float=throttle*(13.0 if throttle>=0 else 4.0)*power*grip if running and not brake else 0.0
+	var grade:float=0.0
+	var water_factor:float=1.0
+	if is_instance_valid(terrain_surface):
+		var contact:Dictionary=Ground.contact(terrain_surface,global_position,rotation.y,dimensions.x*0.35,dimensions.z*0.36,dimensions)
+		grade=-float(contact.grade)
+		var wanted:=Vector3(contact.pitch,0,contact.roll)
+		tilt_root.rotation=tilt_root.rotation.lerp(wanted,clampf(dt*8.0,0.0,1.0))
+		water_factor=terrain_surface.profile.movement_factor(global_position,0.0,true)
+	var slope_factor:=clampf(1.0-maxf(0.0,grade*signf(throttle))*0.95,0.48,1.0)
+	var desired:float=throttle*(13.0 if throttle>=0 else 4.0)*power*grip*slope_factor*water_factor if running and not brake else 0.0
 	var accel:float=8.0 if brake or desired*speed<0.0 else (3.8*power if absf(desired)>absf(speed) else 2.5)
 	speed=move_toward(speed,desired,accel*dt)
 	if absf(speed)>0.18:

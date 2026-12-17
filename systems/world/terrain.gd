@@ -11,6 +11,7 @@ var hills: Array[Vector4] = []
 const WATER_Y := -0.12
 const SWIM_DEPTH := 1.05
 const SWIM_CENTER := WATER_Y+0.23
+var world_offset:=Vector2.ZERO
 var river_side := 1.0
 var river_phase := 0.0
 var lake_center := Vector2.ZERO
@@ -112,7 +113,8 @@ func swim_vertical_speed(position: Vector3,previous: float,dt: float) -> float:
 # Match the natural terrain triangles and carry signed depth in UV.x.
 # UV.y distinguishes the river from the lake; it is cosmetic only.
 func river_influence(point: Vector2) -> float:
-	return 1.0-smoothstep(7.0,10.0,absf(point.x-river_x(point.y)))
+	var p:=point+world_offset
+	return 1.0-smoothstep(7.0,10.0,absf(p.x-river_x(p.y)))
 
 # Dry terrain still occludes the water, and the shore keeps its original shape.
 func make_water_mesh() -> ArrayMesh:

@@ -41,6 +41,7 @@ const Catalog = preload("res://data/item_catalog.gd")
 const InventoryPanel=preload("res://interfaces/inventory_panel.gd")
 const Layout = preload("res://systems/world/world_layout.gd")
 const Clock = preload("res://systems/environment/day_cycle.gd")
+var survival_overlay:Control
 var root: Control
 var status: Label
 var prompt: Label
@@ -82,6 +83,9 @@ func _ready() -> void:
 	header.offset_right = -24
 	header.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(header)
+	survival_overlay=preload("res://interfaces/survival_overlay.gd").new()
+	root.add_child(survival_overlay)
+	survival_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var stack := VBoxContainer.new()
 	stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	header.add_child(stack)
@@ -93,6 +97,7 @@ func _ready() -> void:
 		var column := VBoxContainer.new()
 		column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(column)
+		column.hide()
 		var label := Label.new()
 		label.text = item[0]
 		label.add_theme_font_size_override("font_size",12)
@@ -242,6 +247,8 @@ const Workbench=preload("res://systems/crafting/workbench.gd")
 const Wounds=preload("res://systems/survival/wounds.gd")
 
 func render(needs: RefCounted, elapsed: float, yaw: float, target_label: String, location: String = "",weather:Dictionary={},covered:bool=false,crouched:bool=false) -> void:
+	survival_overlay.visible=selected_panel.is_empty()
+	survival_overlay.update_state(needs,yaw,driving)
 	bars.VIDA.value = needs.hp
 	bars.FOME.value = needs.food
 	bars.SEDE.value = needs.water

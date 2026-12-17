@@ -1,4 +1,9 @@
-# Testes — 0.9.4 (16/12/2026)
+# Testes — 0.9.5 (16/12/2026)
+
+- Teste de reintegração: 78 verificações sem falhas, incluindo 12 modelos, cinco animações essenciais por modelo, política de comportamento, estado meteorológico da água, contato pelas quatro rodas e HUD. Não substitui inspeção visual, áudio ou FPS.
+- Regressão: 1.001 verificações, zero falhas; jornada integrada: 143 verificações, zero falhas na rodada final. Total: 1.222 verificações. Importação e PCK de 4.365.536 bytes com boot externo headless aprovados.
+
+## Histórico 0.9.4
 
 Regressão: 1.001 verificações, zero falhas, incluindo seleção de carro próximo pela mira horizontal e entrada por clique esquerdo. Jornada ampliada: 143 verificações, zero falhas, com seleção de receita, colocação de cada insumo, alternância de peça por roda do mouse e confirmação por clique. Importação e PCK de 2.548.564 bytes com boot externo headless aprovados. Shader novo carregado pelo teste de jornada; aparência e desempenho não validados em renderização real.
 

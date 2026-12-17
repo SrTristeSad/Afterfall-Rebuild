@@ -38,6 +38,7 @@ func reconcile(driver:String="")->void:
 			var car:=Car.new()
 			add_child(car)
 			car.setup(id,row)
+			car.terrain_surface=stream
 			cars[id]=car
 		elif not wanted and cars.has(id):
 			var car:Node3D=cars[id]

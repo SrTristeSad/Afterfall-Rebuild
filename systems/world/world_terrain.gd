@@ -65,6 +65,7 @@ func build(coord: Vector2i) -> RefCounted:
 	if coord == Vector2i.ZERO:
 		return center
 	var terrain := Terrain.new()
+	terrain.world_offset=Layout.origin(coord)
 	terrain.river_side = center.river_side
 	terrain.river_phase = center.river_phase
 	terrain.heights.resize(Terrain.SIDE*Terrain.SIDE)

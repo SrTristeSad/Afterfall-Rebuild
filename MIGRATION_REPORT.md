@@ -1,5 +1,12 @@
 # Auditoria e migração — 0.0.5
 
+## Auditoria complementar 0.9.5
+
+- Base confirmada: Dead-Harvest 785feb8d5242271a912046bfb6ba10856be34e7c. Revisão direta de wildlife_actor/policy/population, water_appearance/water.gdshader, sheltered_rain, survival_hud, vehicle_ground/contact e build_menu/wheel.
+- Integrados nesta revisão: política de animais e 11 modelos adicionais compactados, shader e ajustes meteorológicos originais de água, desenhos da bússola/indicadores e retrovisor central, contato do terreno pelas rodas e tração. Chuva sheltered_rain já tinha sido reaproveitada na 0.3.0.
+- Ainda não migrados integralmente: reprodução, ecologia de população, infecção, domesticação, leite, colisão veicular com animais, tombamento, construção multinível/decoração, mãos e equipamentos em primeira pessoa, grid livre de fabricação, modelos humanos aprovados (não presentes na revisão auditada). Não importar mineração, multiplayer, objetivos obrigatórios ou sistemas incompatíveis.
+
+
 **Origem única:** [Dead Harvest, commit 785feb8d5242271a912046bfb6ba10856be34e7c](https://github.com/SrTristeSad/Dead-Harvest/tree/785feb8d5242271a912046bfb6ba10856be34e7c). O projeto informa 0.89.8 no project.godot, mas o HEAD já contém fundição de sucata, água, energia e higiene. O Afterfall estava vazio, em main. Não houve alteração de arquivos rastreados nem publicação no repositório anterior.
 
 ## Inventário exato

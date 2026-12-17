@@ -46,6 +46,7 @@ var house: Node3D
 var door: StaticBody3D
 var door_open: bool = false
 var tree_instances: Dictionary = {}
+var water_material:ShaderMaterial
 var threat: CharacterBody3D
 var buildings:Dictionary={}
 var build_nodes:Dictionary={}
@@ -141,7 +142,7 @@ func setup(world_seed: int, region_coord: Vector2i, profile: RefCounted, state: 
 		spawn_plot(id)
 	var animal:Dictionary=state.get("animal",{})
 	animal_wait=float(animal.get("wait",0.0))
-	if coord in ANIMAL_SECTORS and animal_wait==0.0:
+	if wildlife_here() and animal_wait==0.0:
 		spawn_deer(animal)
 
 func make_boundary() -> void:
@@ -240,9 +241,11 @@ func make_ground(profile: RefCounted) -> void:
 		water_mesh.free()
 		return
 	water_mesh.position.y = Terrain.WATER_Y
-	var surface := ShaderMaterial.new()
-	surface.shader=preload("res://shaders/water_surface.gdshader")
-	water_mesh.material_override = surface
+	water_material = ShaderMaterial.new()
+	water_material.shader=preload("res://shaders/water_surface.gdshader")
+	water_material.set_shader_parameter("river_side",float(profile.center.river_side))
+	water_material.set_shader_parameter("river_phase",profile.center.river_phase)
+	water_mesh.material_override = water_material
 	add_child(water_mesh)
 
 func ground_at(x: float, z: float) -> Vector3:
@@ -930,8 +933,13 @@ func step_ecology(elapsed:float)->void:
 		regrowth.erase(id)
 		remove_scar(id)
 
+func wildlife_here()->bool:
+	# All original deer territories are preserved; the rest have a stable
+	# population spread. No migration of existing saves is required.
+	return coord in ANIMAL_SECTORS or posmod(seed_value,5)!=0
+
 func spawn_deer(saved:Dictionary)->void:
-	if is_instance_valid(deer) or coord not in ANIMAL_SECTORS:
+	if is_instance_valid(deer) or not wildlife_here():
 		return
 	var at:=Vector3.INF
 	for p in [Vector2(-36,-68),Vector2(36,-68),Vector2(-62,52),Vector2(62,52),Vector2(-80,-55),Vector2(80,-55)]:
@@ -941,6 +949,7 @@ func spawn_deer(saved:Dictionary)->void:
 	if not at.is_finite():
 		return
 	deer=Deer.new()
+	deer.animal_index=0 if coord in ANIMAL_SECTORS else 1+posmod(seed_value,Deer.ANIMALS.size()-1)
 	add_child(deer)
 	deer.position=at
 	deer.home=deer.global_position
@@ -951,7 +960,7 @@ func spawn_deer(saved:Dictionary)->void:
 		if deer.hp==0:
 			deer.mode="dead"
 			deer.play("Death")
-	register_target(deer,"deer_0","Cervo · aproximar-se agachado" if deer.hp>0 else "Carcaça de cervo · recuperar carne","wildlife")
+	register_target(deer,"deer_0",deer.animal_name()+" · vida selvagem" if deer.hp>0 else "Carcaça de "+deer.animal_name()+" · recuperar carne","wildlife")
 func harvest_deer(inv:RefCounted,elapsed:float)->bool:
 	if not is_instance_valid(deer) or deer.hp>0 or not inv.change({"raw_meat":2}):
 		return false

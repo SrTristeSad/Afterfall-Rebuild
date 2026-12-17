@@ -1,4 +1,4 @@
-# Afterfall: Rebuild — 0.9.4
+# Afterfall: Rebuild — 0.9.5
 
 Sobrevivência sandbox pós-apocalíptica 3D, single-player e offline. Projeto autoral de SrTristeSad, construído em Godot 4/GDScript. **Marco pré-alfa**: mundo regional explorável e cadeia inicial de reaproveitamento, não o Alfa 1.
 

@@ -8,6 +8,7 @@ const Region = preload("res://systems/world/region.gd")
 const Vegetation = preload("res://systems/environment/vegetation_visuals.gd")
 const Clock = preload("res://systems/environment/day_cycle.gd")
 const Weather=preload("res://systems/environment/weather.gd")
+const WaterAppearance=preload("res://systems/environment/water_appearance.gd")
 const Terrain=preload("res://systems/world/terrain.gd")
 
 var profile := Profile.new()
@@ -27,6 +28,7 @@ var sky: ProceduralSkyMaterial
 var sun: DirectionalLight3D
 var environment: Environment
 var weather:Dictionary={}
+var water_state:Dictionary={}
 var rain:MultiMeshInstance3D
 var graphics:Dictionary={}
 const CACHE_LIMIT=12
@@ -93,6 +95,7 @@ func load_region(coord: Vector2i) -> void:
 	region.position=Vector3(offset.x,0,offset.y)
 	region.setup(world_seed,coord,profile,state_by_key.get(Layout.key(coord),{}))
 	regions[coord]=region
+	WaterAppearance.apply(region.water_material,water_state)
 	remember_ground(coord,region.ground_bundle)
 	if not graphics.is_empty():
 		region.set_shrub_density(graphics.shrubs)
@@ -120,6 +123,7 @@ func apply_graphics(prefs:Dictionary)->void:
 	sun.shadow_enabled=prefs.shadows
 	sun.directional_shadow_max_distance=float(prefs.distance)
 	rain.set_budget(prefs.rain)
+	refresh_water(ecology_time)
 	for sector in regions.values():
 		sector.set_shrub_density(prefs.shrubs)
 
@@ -162,6 +166,15 @@ func snapshot_regions() -> Dictionary:
 	for coord in regions.keys():
 		capture(coord)
 	return state_by_key.duplicate(true)
+
+# Wheel contacts use the same bridge/terrain surface as the regional physics.
+func surface_height_at(x:float,z:float)->float:
+	var coord:=Layout.coord_for(x,z)
+	var sector:Node3D=regions.get(coord)
+	if is_instance_valid(sector):
+		var offset:=Layout.origin(coord)
+		return sector.terrain.surface_height_at(x-offset.x,z-offset.y)
+	return profile.height_at(x,z)
 
 func ground_at(x: float,z: float) -> Vector3:
 	return Vector3(x,profile.height_at(x,z),z)
@@ -219,6 +232,13 @@ func update_light(elapsed: float) -> void:
 	environment.ambient_light_energy=light.ambient_energy*(1.0-cloud*0.22)
 	environment.fog_density=0.0028+float(weather.fog)
 	environment.fog_light_color=light.horizon.lerp(Color("#acb9ba"),cloud)
+	refresh_water(elapsed)
+
+func refresh_water(elapsed:float)->void:
+	var quality:int=0 if graphics.get("rain",240)<=60 else (2 if graphics.get("rain",240)>=360 else 1)
+	water_state=WaterAppearance.sample(world_seed,elapsed,weather,sun.light_energy,sky.sky_horizon_color,quality)
+	for sector in regions.values():
+		WaterAppearance.apply(sector.water_material,water_state)
 
 func sheltered_at(at: Vector3) -> bool:
 	# Start above the player's head; only solid roofs, bridges and overhangs.

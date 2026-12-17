@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.5 — recuperação da base Dead Harvest
+- Reaproveitamento efetivo de todos os 12 modelos animados Quaternius do pacote autoral anterior; 11 GLBs adicionais com seis clips, sem substitutos. Distribuição determinística de espécies em mais setores, mantendo os seis territórios de cervo originais.
+- Política de fuga e defesa/predadores derivada de wildlife_policy.gd; ataques por contato confirmado, carcaças e persistência regional preservados. Ainda uma criatura por setor; reprodução, infecção, domesticação, leite e rebanhos pendentes.
+- Shader original da água com fluxo, espuma, chuva e vento, globalizado para a grade regional, qualidade por perfil. Chuva com raycasts de abrigo já reaproveitada.
+- HUD recupera bússola graduada e círculos de necessidades; espelho traseiro central de baixa resolução apenas em primeira pessoa ao dirigir. Painel analógico Afterfall mantido.
+- Cálculo legado de contato em quatro rodas: inclinação visual e redução progressiva de tração em subida/água. Colisor e direção arcade preservados.
+- Save v12 mantido. Modelos e APIs verificados headless; visual, FPS e instalação em hardware pendentes.
+
 ## 0.9.4 — revisão de jogabilidade
 - Mouse: clique esquerdo contextual para coleta, ferramentas, combate, entrada no veículo e colocação de peças; clique direito interage/sai do carro. F e G continuam como atalhos.
 - Seleção de carro baixo próximo com cone frontal e raycast livre de obstáculos, sem permitir entrada através de paredes.

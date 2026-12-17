@@ -10,6 +10,8 @@ Arte incorporada por reaproveitamento seletivo do Dead Harvest (revisão fixada 
 - Vegetação, terreno e geometria das estações: autoria/código do Dead Harvest autorizado para reaproveitamento.
 - Casa e barra de ferro: geometria própria da versão atual. Não são recursos de jogos proprietários.
 
+- 0.9.5: 11 modelos adicionais derivados da mesma coleção original CC0 Quaternius Ultimate Animated Animals July 2021: Alpaca, Bull, Cow, Donkey, Fox, Horse, Horse_White, Husky, ShibaInu, Stag e Wolf. Arquivos de origem registrados em assets/wildlife/PROVENANCE.json; GLBs derivados via tools/compact_wildlife.py com malhas, esqueletos, Idle, Walk, Gallop, Eating, Death e ataque. Deer.glb preexistente preservado. Os hashes originais não são hashes dos GLBs compactados.
+
 ## Triagem de dependências (16/12/2026)
 
 | Projeto | Licença pública identificada | Aplicação / decisão inicial |
