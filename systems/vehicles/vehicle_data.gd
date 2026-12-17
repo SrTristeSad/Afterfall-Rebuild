@@ -157,13 +157,18 @@ static func valid(records:Variant,driven:Variant="",position:Array=[])->bool:
 				return false
 	return true
 
+static func start_issue_details(row:Dictionary)->Array[Dictionary]:
+	var issues:Array[Dictionary]=[]
+	if row.scrapped or row.components.chassis<=0.0: issues.append({"part":"chassis","label":"Chassi destruído"})
+	if row.fuel<=0.01: issues.append({"part":"tank","label":"Sem combustível"})
+	if row.components.engine<10.0: issues.append({"part":"engine","label":"Motor abaixo de 10%"})
+	if row.components.battery<5.0: issues.append({"part":"battery","label":"Bateria abaixo de 5%"})
+	if row.components.tank<=0.0: issues.append({"part":"tank","label":"Tanque inutilizado"})
+	return issues
+
 static func start_issues(row:Dictionary)->Array[String]:
 	var issues:Array[String]=[]
-	if row.scrapped or row.components.chassis<=0.0: issues.append("Chassi destruído")
-	if row.fuel<=0.01: issues.append("Sem combustível")
-	if row.components.engine<10.0: issues.append("Motor abaixo de 10%")
-	if row.components.battery<5.0: issues.append("Bateria abaixo de 5%")
-	if row.components.tank<=0.0: issues.append("Tanque inutilizado")
+	for issue in start_issue_details(row): issues.append(issue.label)
 	return issues
 
 static func condition_text(row:Dictionary,key:String)->String:

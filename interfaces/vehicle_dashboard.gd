@@ -87,17 +87,25 @@ func draw_vehicle(vehicle: Dictionary) -> void:
 	draw_arc(rpm_at,small-3.0,dial_angle(0.90),dial_angle(1.0),12,CRITICAL,2.0,true)
 	caption(rpm_at+Vector2(0,small*0.48),"%.1f" % (rpm/1000.0),12,rpm_color,-1,true)
 	caption(Vector2(rpm_at.x,size.y-28),"RPM ×1000",10,NORMAL,-1,true)
-	var warning: String=vehicle_warning(fuel)
-	var status: String="Faróis ligados" if bool(vehicle.get("lights",false)) else "Faróis desligados"
-	status="Carro %d%%  •  " % vehicle.get("integrity",100)+status
-	if not warning.is_empty(): status+="  •  "+warning
-	caption(center+Vector2(0,-r-12),status,12,fuel_color if not warning.is_empty() else NORMAL,-1,true)
-	var mechanical: String=str(vehicle.get("component_warning",""))
-	if not mechanical.is_empty() and mechanical not in ["SEM COMBUSTÍVEL","RESERVA DE COMBUSTÍVEL"]: caption(center+Vector2(0,-r-29),mechanical,12,NORMAL if mechanical=="MOTOR DESLIGADO" else CRITICAL if rpm<=0.0 or mechanical.begins_with("Vazamento") else LOW,-1,true)
-	var trunk_hint: String="  |  Tab: porta-malas · B: módulo" if speed==0 else ""
-	caption(Vector2(center.x,size.y-9),"V: "+str(vehicle.get("mode_name","Câmera"))+trunk_hint+"  |  Clique dir.: sair",10,NORMAL,-1,true)
+	var alert:=priority_warning(vehicle)
+	if not alert.is_empty():
+		var critical:bool=alert not in ["MOTOR DESLIGADO","Combustível baixo"]
+		caption(center+Vector2(0,-r-12),alert,13,CRITICAL if critical else LOW,-1,true)
+	if bool(vehicle.get("lights",false)):
+		caption(rpm_at+Vector2(0,-small-8),"Faróis",10,NORMAL,-1,true)
+	if speed==0:
+		caption(Vector2(center.x,size.y-9),"H: motor  ·  Tab: porta-malas  ·  Clique dir.: sair",10,NORMAL,-1,true)
+
+# One warning at a time: mechanical failures take precedence over a low fuel
+# reminder, and fuel is already visible on its gauge.
+static func priority_warning(vehicle:Dictionary)->String:
+	var mechanical:String=str(vehicle.get("component_warning",""))
+	if mechanical not in ["","MOTOR DESLIGADO","SEM COMBUSTÍVEL","RESERVA DE COMBUSTÍVEL"]:
+		return mechanical
+	var fuel_alert:=vehicle_warning(float(vehicle.get("fuel",0.0)))
+	if not fuel_alert.is_empty(): return fuel_alert
+	return mechanical if mechanical=="MOTOR DESLIGADO" else ""
 
 func _draw()->void:
 	if view.is_empty(): return
 	draw_vehicle(view)
-	caption(Vector2(size.x*0.5,size.y-minf(74.0,size.y*0.15)*2.0-78.0),"H: motor  ·  R: faróis  ·  Espaço: freio",11,NORMAL,-1,true)

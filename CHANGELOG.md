@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.16 — interface veicular simplificada
+- Visão geral compacta com combustível, chassi, bloqueios clicáveis, entrada e porta-malas. Estado de cada componente em grade; ações de manutenção e remoção aparecem somente na peça selecionada.
+- Desmontagem mostra apenas peças restantes, mantém confirmação final e chave obrigatória. Melhorias em cartões, navegação de retorno e serviço preservam a seleção.
+- HUD em movimento preserva três instrumentos e retrovisor do legado, mostra só o aviso prioritário e faróis ligados; instruções contextuais no carro parado. Nenhuma alteração a custos, mecânica, inventário ou save.
+
 ## 0.10.15 — mãos e HUD físico do Dead Harvest
 - Espaços reais compartilhados entre HUD e mochila: dois sem mochila e oito equipada; capacidade 12/20 preservada. Seleção por teclas, roda e Q, consumo explícito, durabilidade da cópia selecionada e organização sem alterar a barra.
 - Rig original de luvas e mangas reaproveitado na primeira pessoa, modelos do catálogo nas duas mãos, vínculo com pulsos em terceira pessoa e visibilidade contextual na condução e manutenção.

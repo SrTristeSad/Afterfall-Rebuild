@@ -43,6 +43,7 @@ O planejamento e os trinta requisitos de Alfa permanecem integralmente em AGENTS
 | 0.10.13 Distribuição regional contextual | Recicláveis por tipo de local, frota ampliada por setor visitado, grupos de infectados, solo e acessos validados; persistência individual. |
 | 0.10.14 Usabilidade de recuperação e fabricação | Painel explícito de desmontagem, ferramenta com desgaste, atalhos arrastáveis e livro de receitas pesquisável. |
 | 0.10.15 Reintegração das mãos | Espaços físicos, seleção Q/roda/teclas e rig original de luvas; preservação do inventário e da indústria. |
+| 0.10.16 Usabilidade veicular | Diagnóstico com bloqueios clicáveis, grade de inspeção, ações por peça e painel de direção enxuto. |
 | Alfa 1 | Não concluído. |
 
 Marcos representam sistemas conectados, e não mera quantidade de arquivos.

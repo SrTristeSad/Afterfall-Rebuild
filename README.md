@@ -1,4 +1,4 @@
-# Afterfall: Rebuild — 0.10.15
+# Afterfall: Rebuild — 0.10.16
 
 Sobrevivência sandbox pós-apocalíptica 3D, single-player e offline. Projeto autoral de SrTristeSad, construído em Godot 4/GDScript. **Marco pré-alfa**: mundo regional explorável e cadeia inicial de reaproveitamento, não o Alfa 1.
 
@@ -12,7 +12,7 @@ A frota inclui dois veículos prontos para dirigir, dois que precisam somente de
 
 O HUD em partida recupera o estilo hardcore do Dead Harvest: bússola central, relógio à esquerda, clima e local à direita, mira contextual, dois espaços de mão (oito com mochila), equipamento atual e anéis de necessidades/ferimentos. Avisos aparecem conforme o estado real do personagem.
 
-Ao dirigir, os três mostradores originais exibem combustível à esquerda, velocímetro e marcha no centro e RPM à direita. Faróis, condição do chassi, alertas mecânicos e câmera são informados discretamente. O retrovisor central tem moldura e só é renderizado na câmera interna. O inventário e as interfaces de trabalho continuam com o layout novo.
+Ao dirigir, os três mostradores originais exibem combustível à esquerda, velocímetro e marcha no centro e RPM à direita. O painel apresenta apenas o aviso prioritário e o indicador dos faróis ligados. Os atalhos de motor, porta-malas e saída aparecem quando parado. A condição do chassi fica no diagnóstico. O retrovisor central tem moldura e só é renderizado na câmera interna. O inventário e as interfaces de trabalho continuam com o layout novo.
 
 ## Atalhos e receitas (Tab)
 
@@ -26,7 +26,7 @@ Mire diretamente no capô e clique para abri-lo. Mire na bateria, motor, radiado
 
 Reparar, substituir, aprimorar ou revestir um carro inicia um serviço no mundo com câmera de manutenção, personagem, ferramenta e barra de progresso. Esc ou o botão de cancelamento interrompe antes da conclusão sem consumir materiais. A câmera anterior e a aba de manutenção retornam ao final.
 
-Mire em um veículo recuperável parado e pressione H. O diagnóstico indica por que ele não liga. Use as abas Motor e elétrica, Rodas e chassi e Carroceria para reparar ou instalar componentes; em Melhorias, monte reforço do motor, suspensão para terreno irregular, kit de frenagem ou regulagem econômica com materiais industriais. As melhorias exigem componentes com pelo menos 60% de condição e perdem eficiência com desgaste. Na aba Personalização, aplique uma película colorida reutilizando plástico e tecido, preservando a textura original. Abra o capô para examinar os componentes internos e use Ver instalação no carro para assistir ao último serviço sem gastar materiais. Consulte [VEHICLES.md](VEHICLES.md) para custos e efeitos.
+Mire em um veículo recuperável parado e pressione H. A visão geral indica combustível, chassi e bloqueios reais de partida/rodagem; clique no bloqueio para abrir a peça. Motor e elétrica, Rodas e chassi e Carroceria apresentam só os componentes e seu estado. Abra uma peça para reparar, instalar, recuperar ou desmontar; em Melhorias, monte reforço do motor, suspensão para terreno irregular, kit de frenagem ou regulagem econômica com materiais industriais. As melhorias exigem componentes com pelo menos 60% de condição e perdem eficiência com desgaste. Na aba Personalização, aplique uma película colorida reutilizando plástico e tecido, preservando a textura original. Abra o capô para examinar os componentes internos e use Ver último serviço para assistir ao último serviço sem gastar materiais. Consulte [VEHICLES.md](VEHICLES.md) para custos e efeitos.
 
 ### Transplante de peças e montagem do próprio carro
 

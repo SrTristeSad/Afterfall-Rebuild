@@ -112,3 +112,7 @@ Após extinguir o incêndio, o painel de carcaça permite recuperar componentes 
 ## HUD de condução (0.10.10)
 
 Desenho original recuperado do Dead Harvest: combustível analógico à esquerda, velocímetro central com marcha e leitura digital, RPM analógico à direita. A linha de estado inclui condição do chassi e faróis reais; avisos de combustível e mecânica não são duplicados. V alterna câmera externa/interna; somente a câmera interna tem retrovisor central de baixa resolução (280 px de largura lógica máxima, render de 256 × 88 a até 15 Hz). Ao abrir inventário/porta-malas ou sair do veículo, o painel some. Apenas anéis críticos do motorista permanecem durante condução; não há indicador de carga ou retrovisores laterais. A interface de manutenção não foi modificada neste marco.
+
+## Interface compacta — 0.10.16
+
+H abre a visão geral: estado de partida/rodagem, combustível, chassi, entrada, porta-malas e grupos de peças. Não há uma lista de todas as ações. Clique em um bloqueio para inspecionar diretamente a peça responsável, ou escolha um grupo para ver a condição de cada componente. Só a tela da peça exibe reparo, instalação nova/usada, retirada, abertura ou abastecimento aplicáveis. Voltar retorna à origem da inspeção; o serviço visual retorna ao mesmo componente. Carcaças apresentam apenas partes recuperáveis, não as já desmontadas. Chave, confirmação, pré-requisitos e materiais continuam obrigatórios. Melhorias aparecem em cartões. Durante a direção os instrumentos do legado permanecem, com um único aviso prioritário e instruções no carro parado.

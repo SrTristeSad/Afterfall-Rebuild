@@ -1661,7 +1661,8 @@ func vehicle_action(action:String,key:String)->void:
 			return
 		fleet.cars[id].refresh_module()
 		fleet.cars[id].refresh_parts()
-		hud.open_vehicle(row,fleet.cargo[id],inventory)
+		if hud.vehicle_focus!="": hud.open_vehicle_component(row,fleet.cargo[id],inventory,hud.vehicle_focus)
+		else: hud.open_vehicle(row,fleet.cargo[id],inventory)
 	hud.notice("Serviço concluído." if ok else "Serviço recusado; confira peças, espaço e estado.")
 
 func begin_vehicle_work(car:Node3D,action:String,key:String)->void:
