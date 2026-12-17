@@ -1344,6 +1344,8 @@ func enter_vehicle(id:String)->bool:
 		return false
 	cancel_fishing()
 	cancel_build()
+	for part in car.opened.keys():
+		if car.opened[part]: car.toggle_panel(part)
 	driver_id=id
 	player.set_driving(car,true)
 	player.position=car.position
@@ -1378,6 +1380,7 @@ func open_vehicle_service(id:String)->void:
 	if driver_id!="" or not fleet.cars.has(id):
 		return
 	vehicle_service_id=id
+	hud.vehicle_replay_available=not fleet.cars[id].last_service.is_empty()
 	hud.open_vehicle(fleet.records[id],fleet.cargo[id],inventory,0)
 	set_active(false)
 
@@ -1414,6 +1417,12 @@ func vehicle_action(action:String,key:String)->void:
 		else:
 			hud.notice("Necessário um extintor e espaço para o cilindro recuperado.")
 		return
+	if action=="replay_service":
+		if car.replay_service_visual():
+			hud.close()
+			set_active(true)
+			hud.notice("Visualização do último serviço; nenhum material consumido.")
+		return
 	if action=="enter":
 		enter_vehicle(id)
 		return
@@ -1447,9 +1456,11 @@ func vehicle_action(action:String,key:String)->void:
 			return
 		fleet.cars[id].refresh_module()
 		fleet.cars[id].refresh_parts()
-		if action in ["repair","replace"] and key in ["engine","battery","radiator"] and not car.opened.get("Hood",false):
+		if ((action in ["repair","replace"] and key in ["engine","battery","radiator"]) or (action=="upgrade" and key in ["engine_tune","eco_kit"])) and not car.opened.get("Hood",false):
 			car.toggle_panel("Hood")
-		if action in ["repair","replace","replace_panel","upgrade"]:
+		if action in ["repair","replace","replace_panel","upgrade","finish"]:
+			car.play_service_visual(action,key)
+			hud.vehicle_replay_available=not car.last_service.is_empty()
 			audio.effect("impact")
 		hud.open_vehicle(row,fleet.cargo[id],inventory)
 	hud.notice("Serviço concluído." if ok else "Serviço recusado; confira peças, espaço e estado.")

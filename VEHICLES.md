@@ -67,3 +67,13 @@ Melhorias permanentes exigem pelo menos 60% de condição nos componentes relaci
 | Regulagem econômica | 1 circuito, 1 tubo de ferro, 2 componentes mecânicos | −20% consumo do motor (não corrige vazamentos do tanque) |
 
 As melhorias não têm malhas adicionais nem animação própria de instalação. O serviço ocorre imediatamente com materiais da cadeia existente; pintura e detalhamento do motor ainda pendentes. Valores são iniciais e revisáveis. Save v12 compatível (campo opcional upgrades).
+
+## Personalização e oficina visual — 0.10.2
+
+Na aba **Personalização**, selecione original, verde oliva, vermelho oxidado, azul petróleo, areia, grafite ou branco antigo. Cada mudança custa 2 chapas plásticas e 1 tecido; chassi deve ter pelo menos 60% de condição. É um revestimento de película colorida feito com materiais recuperados, não uma receita de tinta química. Reaplicar a mesma cor é bloqueado; restaurar o revestimento original também custa materiais. A seleção persiste no save v12. A textura base é copiada antes de recolorir, preservando as regiões de acabamento contrastante e as malhas separadas. Vidros, faróis e pneus mantêm seus materiais. A carbonização de uma carcaça prevalece sobre qualquer acabamento.
+
+O compartimento estilizado do motor é visível com capô aberto ou retirado. Motor, bateria e radiador acompanham a condição (zero oculta a peça). As melhorias possuem representações: admissão reforçada, controlador econômico, molas/amortecedores e pinças de freio próximos às rodas. Rodas removidas ocultam seus detalhes correspondentes. As representações não alteram o colisor ou a física existente.
+
+Reparo/substituição de componentes visíveis (motor, bateria, radiador, rodas, luzes e portas), reinstalação de painéis e instalação de melhorias animam o encaixe por 0,65 s. Os reparos sem malha específica mantêm a apresentação anterior. Serviços internos abrem o capô automaticamente. Use **Ver instalação no carro** para fechar o painel e rever o último encaixe sem efetuar outra transação; o replay é temporário, não salvo. Serviços continuam instantâneos e atômicos (a animação é apresentação, não um processo de fabricação com duração). Ao entrar no veículo, painéis que estavam abertos se fecham.
+
+A arte original dos três carros foi mantida. As peças internas usam recursos da indústria existente e geometria low-poly própria; não constituem uma simulação mecânica detalhada. A avaliação de aparência em hardware e as animações manuais específicas de ferramenta ainda são pendentes.

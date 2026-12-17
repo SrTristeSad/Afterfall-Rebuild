@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.2 — personalização e oficina visual
+- Sete opções de revestimento (original e seis cores), amostras na interface, custo de duas chapas plásticas e um tecido, requisito de chassi a 60%. Save v12 compatível.
+- Recolorimento da textura de carroceria e peças móveis, preservando regiões de acabamento, vidros e faróis. Textura original imutável e restauração disponível; amassados e carbonização continuam funcionando.
+- Compartimento do motor com motor, bateria, radiador e melhoria de admissão/controlador econômico; amortecedores e molas e pinças de freio associados às rodas.
+- Animação física curta de encaixe das peças e botão para rever serviço no mundo sem custo. Capô se abre para serviço interno e fecha ao entrar no veículo.
+- Modelos automotivos anteriores mantidos. Revestimento é uma abstração de adesivagem com plástico recuperado, não pintura química.
+
 ## 0.10.1 — oficina de recuperação e melhorias
 - Diagnóstico de partida e manutenção por categorias, barras de condição, custos e requisitos de instalação explícitos.
 - Quatro melhorias com materiais industriais: motor reforçado, suspensão para terreno irregular, kit de frenagem e regulagem econômica. Afetam a condução, não acumulam níveis e perdem eficácia quando componentes se desgastam.

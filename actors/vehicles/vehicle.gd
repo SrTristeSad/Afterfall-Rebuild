@@ -1,5 +1,10 @@
 extends CharacterBody3D
 signal exploded(car:Node3D)
+const FinishVisual=preload("res://actors/vehicles/vehicle_finish_visual.gd")
+const ServiceDetails=preload("res://actors/vehicles/service_details.gd")
+var details:Node3D
+var current_finish:String=""
+var last_service:Array[String]=[]
 const Fire=preload("res://systems/vehicles/vehicle_fire.gd")
 const FireVisual=preload("res://actors/vehicles/fire_visual.gd")
 var fire_art:Node3D
@@ -50,6 +55,10 @@ func setup(key:String,row:Dictionary)->void:
 		art.rotation.y=PI
 		var body:=art.find_child("Body",true,false) as MeshInstance3D
 		if body: original_body=body.mesh
+		details=ServiceDetails.new()
+		details.name="ServiceDetails"
+		tilt_root.add_child(details)
+		details.setup(self)
 	var col:=CollisionShape3D.new()
 	var shape:=BoxShape3D.new()
 	shape.size=Vector3(dimensions.x*0.9,dimensions.y*0.90,dimensions.z*0.94)
@@ -84,6 +93,11 @@ func refresh_parts()->void:
 		var panel:=art.find_child(Data.PANEL_PARTS[key],true,false) as Node3D
 		if panel: panel.visible=record.get("panels",{}).get(key,true)
 	refresh_dents()
+	var finish:String=record.get("finish","original")
+	if not wreck_visual and record.components.chassis>0.0 and current_finish!=finish:
+		FinishVisual.apply(art,id,finish)
+		current_finish=finish
+	if is_instance_valid(details): details.refresh(self)
 	if record.components.chassis<=0.0 and not wreck_visual:
 		mark_wreck_visual()
 	var shadow:=art.find_child("Shadow",true,false) as Node3D
@@ -108,9 +122,23 @@ func toggle_panel(part_name:String)->bool:
 	if not is_instance_valid(part) or not part.visible: return false
 	var is_open:bool=not opened.get(part_name,false)
 	opened[part_name]=is_open
+	if is_instance_valid(details): details.refresh(self)
 	var angle:Vector3=Vector3(-90,0,0) if part_name=="Tailgate" and record.kind=="pickup" else OPEN_ANGLES[part_name]
 	var target:Vector3=angle if is_open else Vector3.ZERO
 	create_tween().set_trans(Tween.TRANS_QUAD).tween_property(part,"rotation_degrees",target,0.35)
+	return true
+
+func play_service_visual(action:String,key:String)->void:
+	if is_instance_valid(details) and details.animate_service(self,action,key):
+		last_service=[action,key]
+
+func replay_service_visual()->bool:
+	if last_service.is_empty() or record.components.chassis<=0.0: return false
+	var action:String=last_service[0]
+	var key:String=last_service[1]
+	if ((key in ["engine","battery","radiator"] and action in ["repair","replace"]) or (action=="upgrade" and key in ["engine_tune","eco_kit"])) and not opened.get("Hood",false):
+		toggle_panel("Hood")
+	play_service_visual(action,key)
 	return true
 
 func detach_visual(key:String,kick:Vector3=Vector3.ZERO)->void:
@@ -132,7 +160,9 @@ func refresh_dents()->void:
 	if dents==previous_dents: return
 	previous_dents=dents.duplicate()
 	var mesh:=art.find_child("Body",true,false) as MeshInstance3D
-	if mesh: mesh.mesh=original_body if dents==[0.0,0.0,0.0,0.0] else BodyDamage.deformed(original_body,dents)
+	if mesh:
+		mesh.mesh=original_body if dents==[0.0,0.0,0.0,0.0] else BodyDamage.deformed(original_body,dents)
+		current_finish=""
 
 func mark_wreck_visual()->void:
 	wreck_visual=true

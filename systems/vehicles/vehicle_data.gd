@@ -1,5 +1,6 @@
 extends RefCounted
 ## Persistent fleet records and atomic field service. No fuel is created by repair.
+const Finish=preload("res://systems/vehicles/vehicle_finish.gd")
 const Upgrades=preload("res://systems/vehicles/vehicle_upgrades.gd")
 const Fire=preload("res://systems/vehicles/vehicle_fire.gd")
 const Inventory=preload("res://systems/inventory/inventory.gd")
@@ -30,7 +31,7 @@ static func capacity(row:Dictionary)->int:
 static func create(id:String,at:Vector3)->Dictionary:
 	var c:=Mechanics.components_default()
 	c.merge({"engine":55.0 if id=="sedan_0" else 25.0,"battery":0.0,"tank":80.0,"tire_fl":75.0,"tire_fr":65.0,"tire_rl":85.0,"tire_rr":80.0,"chassis":75.0,"radiator":70.0,"suspension":70.0,"wheels":80.0,"doors":75.0,"lights":55.0,"windshield":65.0},true)
-	var row:={"kind":kind(id),"position":[at.x,at.y,at.z],"yaw":0.0,"fuel":20.0 if id=="sedan_0" else 8.0,"components":c,"module":"","upgrades":{},"scrapped":false,"fire_remaining":0.0,"panels":{"hood":true,"tailgate":true},"dents":[0.0,0.0,0.0,0.0],"cargo":[]}
+	var row:={"kind":kind(id),"position":[at.x,at.y,at.z],"yaw":0.0,"fuel":20.0 if id=="sedan_0" else 8.0,"components":c,"module":"","upgrades":{},"finish":"original","scrapped":false,"fire_remaining":0.0,"panels":{"hood":true,"tailgate":true},"dents":[0.0,0.0,0.0,0.0],"cargo":[]}
 	row.cargo.resize(capacity(row))
 	return row
 
@@ -47,7 +48,7 @@ static func valid(records:Variant,driven:Variant="",position:Array=[])->bool:
 			return false
 		if not row.get("module") is String or not MODULE_NAMES.has(row.module) or (row.kind!="pickup" and row.module!=""):
 			return false
-		if not Upgrades.valid(row.get("upgrades",{})): return false
+		if not Upgrades.valid(row.get("upgrades",{})) or not Finish.valid(row.get("finish","original")): return false
 		var panels:Variant=row.get("panels",{"hood":true,"tailgate":true})
 		if not panels is Dictionary or panels.size()!=2 or not panels.get("hood") is bool or not panels.get("tailgate") is bool:
 			return false
@@ -141,6 +142,9 @@ static func service(row:Dictionary,cargo:RefCounted,bag:RefCounted,action:String
 			if c.chassis<=0.0 or not PARTS.has(key) or c[key]>=100.0:
 				return false
 			delta={PARTS[key]:-1}
+		"finish":
+			if c.chassis<60.0 or not Finish.valid(key) or key==row.get("finish","original"): return false
+			for item in Finish.COST: delta[item]=-Finish.COST[item]
 		"upgrade":
 			if Upgrades.installed(row,key) or not Upgrades.requirement(row,key): return false
 			for id in Upgrades.DEFINITIONS[key].cost: delta[id]=-Upgrades.DEFINITIONS[key].cost[id]
@@ -182,6 +186,7 @@ static func service(row:Dictionary,cargo:RefCounted,bag:RefCounted,action:String
 			if key=="chassis": row.dents=[0.0,0.0,0.0,0.0]
 		"strip": mark_removed(row,key)
 		"replace_panel": row.panels[key]=true
+		"finish": row.finish=key
 		"upgrade":
 			if not row.has("upgrades"): row.upgrades={}
 			row.upgrades[key]=true

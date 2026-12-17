@@ -1,4 +1,8 @@
-# Testes — 0.10.1 (16/12/2026)
+# Testes — 0.10.2 (16/12/2026)
+
+Godot 4.8 stable, Linux headless: 1.041 verificações de regressão, 169 de jornada, 78 de reintegração e 269 de veículos modulares. **Total: 1.557 verificações sem falhas.** Cobertura adicional: cores pagas e persistentes, textura original imutável, detalhes preservados nos três modelos, capô e componentes, posição de encaixe, replay sem consumo, desgaste e carcaça carbonizada, validação de saves antigos/IDs inválidos. A primeira rodada identificou mutação da imagem compartilhada e foi corrigida por cópia antes de recolorir. Importação, exportação PCK de 4.757.716 bytes e boot externo aprovados. A aparência final, áudio e desempenho em hardware não foram validados.
+
+## Histórico 0.10.1
 
 Godot 4.8 stable, Linux headless: 1.036 verificações de regressão, 169 de jornada, 78 de reintegração e 197 de veículos modulares. **Total: 1.480 verificações sem falhas.** Testes abrangem diagnóstico, abas reais, reparo do motor, capô aberto, consumo exato dos materiais, bloqueio por condição/sem estoque, quatro melhorias, efeito real na aceleração, frenagem e consumo, ausência de roda, validação de save e melhoria restaurada em partida carregada. Importação, exportação PCK (4.744.512 bytes) e inicialização externa aprovadas. Aparência, clique físico e desempenho em hardware não testados.
 

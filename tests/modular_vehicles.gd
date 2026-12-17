@@ -105,8 +105,105 @@ func test_upgrades()->void:
 	improved.queue_free()
 	await process_frame
 
+func test_finish_and_details()->void:
+	var records:Dictionary={}
+	for id in Data.IDS: records[id]=Data.create(id,Vector3.ZERO)
+	var row:Dictionary=records.sedan_0
+	var bag:=Inventory.new()
+	var cargo:=Inventory.new()
+	verify(not Data.service(row,cargo,bag,"finish","olive"),"coating requires actual materials")
+	verify(bag.change({"plastic_sheet":8,"cloth":4}),"finish materials")
+	row.components.chassis=59.0
+	verify(not Data.service(row,cargo,bag,"finish","olive"),"damaged chassis blocks color")
+	row.components.chassis=75.0
+	var before:=bag.slots_snapshot()
+	verify(Data.service(row,cargo,bag,"finish","olive",false) and row.finish=="original" and bag.slots_snapshot()==before,"finish preview has no mutation")
+	verify(not Data.service(row,cargo,bag,"finish","invalid"),"invalid color blocked")
+	var hud:=HUD.new()
+	root.add_child(hud)
+	hud.open_vehicle(row,cargo,bag,6)
+	var button:Button
+	for item in hud.list.find_children("*","Button",true,false):
+		if item.text=="Verde oliva": button=item
+	verify(is_instance_valid(button) and not button.disabled,"color swatch can be selected")
+	hud.vehicle_action.connect(func(action:String,key:String)->void: Data.service(row,cargo,bag,action,key))
+	button.pressed.emit()
+	verify(row.finish=="olive" and bag.amount("plastic_sheet")==6 and bag.amount("cloth")==3,"paint applied via UI with exact cost")
+	verify(not Data.service(row,cargo,bag,"finish","olive"),"same coating not charged again")
+	hud.queue_free()
+	for id in Data.IDS:
+		var data:Dictionary=records[id]
+		data.finish="olive"
+		var car:=Vehicle.new()
+		root.add_child(car)
+		car.setup(id,data)
+		var body:MeshInstance3D=car.art.find_child("Body",true,false)
+		var original:StandardMaterial3D=body.mesh.surface_get_material(0)
+		var coated:StandardMaterial3D=body.get_active_material(0)
+		verify(coated!=original and coated.albedo_texture!=original.albedo_texture,id+" body texture recolored")
+		var source_image:=original.albedo_texture.get_image()
+		var coated_image:=coated.albedo_texture.get_image()
+		if source_image.is_compressed(): source_image.decompress()
+		var changed:=0
+		var unchanged:=0
+		for y in range(0,source_image.get_height(),4):
+			for x in range(0,source_image.get_width(),4):
+				if source_image.get_pixel(x,y).is_equal_approx(coated_image.get_pixel(x,y)): unchanged+=1
+				else: changed+=1
+		verify(changed>20 and unchanged>20,id+" texture retains unpainted detail (%d changed, %d untouched)"%[changed,unchanged])
+		verify(body.get_active_material(1)==body.mesh.surface_get_material(1),id+" glass material preserved")
+		var hood:Node3D=car.art.find_child("Hood",true,false)
+		var hood_mesh:MeshInstance3D=hood if hood is MeshInstance3D else hood.find_children("*","MeshInstance3D",true,false)[0]
+		verify(hood_mesh.get_active_material(0)!=hood_mesh.mesh.surface_get_material(0),id+" hinged hood recolored")
+		verify(not car.details.bay.visible,id+" engine concealed when hood closed")
+		car.toggle_panel("Hood")
+		verify(car.details.bay.visible,id+" engine bay exposed")
+		data.components.battery=100.0
+		car.refresh_parts()
+		verify(car.details.components.battery.visible,id+" replacement battery present")
+		data.upgrades={"engine_tune":true,"offroad":true,"brake_kit":true,"eco_kit":true}
+		car.refresh_parts()
+		for key in Data.Upgrades.DEFINITIONS:
+			verify(car.details.upgrades[key].size()>0 and car.details.upgrades[key][0].visible,id+" visible upgrade "+key)
+		var battery:Node3D=car.details.components.battery
+		var rest:Vector3=battery.position
+		car.play_service_visual("replace","battery")
+		verify(battery.position.distance_to(rest)>0.3,id+" installation begins above mount")
+		await create_timer(0.8).timeout
+		verify(battery.position.distance_to(rest)<0.001,id+" installation animation completes")
+		car.toggle_panel("Hood")
+		verify(car.replay_service_visual() and car.details.bay.visible and battery.position.distance_to(rest)>0.3,id+" service replay reopens hood and replays placement")
+		await create_timer(0.8).timeout
+		verify(battery.position.distance_to(rest)<0.001,id+" replay settles at exact mount")
+		car.play_service_visual("repair","chassis")
+		verify(car.last_service==["replace","battery"],id+" unsupported visual does not replace last actual installation")
+		data.components.tire_fl=0.0
+		car.refresh_parts()
+		verify(not car.details.upgrades.offroad[0].visible and not car.details.upgrades.brake_kit[0].visible,id+" removed wheel hides corresponding details")
+		data.finish="original"
+		car.refresh_parts()
+		verify(body.get_active_material(0)==original,id+" original material restored")
+		data.finish="blue"
+		car.refresh_parts()
+		data.dents=[0.2,0.0,0.0,0.0]
+		car.refresh_parts()
+		verify(body.get_active_material(0)!=original,id+" paint survives deforming mesh")
+		data.components.chassis=0.0
+		car.refresh_parts()
+		verify(not car.details.visible and body.get_active_material(0).albedo_color.r<0.3,id+" fire wreck takes precedence")
+		car.queue_free()
+		await process_frame
+	verify(Data.valid(records),"finish persists on valid vehicle record")
+	var decoded:Dictionary=JSON.parse_string(JSON.stringify(records))
+	verify(Data.valid(decoded) and decoded.sedan_0.finish=="blue","finish restored from JSON")
+	decoded.sedan_0.finish="invalid"
+	verify(not Data.valid(decoded),"unknown finish rejected from save")
+	decoded.sedan_0.erase("finish")
+	verify(Data.valid(decoded),"older records without finish supported")
+
 func run()->void:
 	await test_upgrades()
+	await test_finish_and_details()
 	for id in Data.IDS:
 		var row:=Data.create(id,Vector3.ZERO)
 		var car:=Vehicle.new()

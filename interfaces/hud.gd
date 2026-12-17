@@ -6,6 +6,7 @@ const Dashboard=preload("res://interfaces/vehicle_dashboard.gd")
 var dashboard:Control
 var driving:bool=false
 var vehicle_tab:int=0
+var vehicle_replay_available:bool=false
 var controls:Label
 signal network_action(action:String,args:Dictionary)
 const Network=preload("res://systems/automation/network.gd")
@@ -745,7 +746,7 @@ func open_vehicle(row:Dictionary,cargo:RefCounted,bag:RefCounted,tab:int=-1)->vo
 	var tabs:=GridContainer.new()
 	tabs.columns=2
 	list.add_child(tabs)
-	var titles:=["Diagnóstico","Motor e elétrica","Rodas e chassi","Carroceria","Melhorias","Módulos e desmonte"]
+	var titles:=["Diagnóstico","Motor e elétrica","Rodas e chassi","Carroceria","Melhorias","Módulos e desmonte","Personalização"]
 	for i in titles.size():
 		var button:=Button.new()
 		button.text=titles[i]
@@ -754,6 +755,8 @@ func open_vehicle(row:Dictionary,cargo:RefCounted,bag:RefCounted,tab:int=-1)->vo
 		button.disabled=i==vehicle_tab
 		button.pressed.connect(func()->void:open_vehicle(row,cargo,bag,i))
 		tabs.add_child(button)
+	if vehicle_replay_available:
+		action_button("Ver instalação no carro",func()->void:vehicle_action.emit("replay_service",""))
 	match vehicle_tab:
 		0:
 			var issues:=VehicleData.start_issues(row)
@@ -813,6 +816,31 @@ func open_vehicle(row:Dictionary,cargo:RefCounted,bag:RefCounted,tab:int=-1)->vo
 				else:
 					vehicle_button(row,cargo,bag,"unmount","","Retirar módulo · recuperar uma tábua")
 			add_vehicle_scrap_button(row,cargo,bag)
+		6:
+			vehicle_label("Revestimento atual: "+VehicleData.Finish.OPTIONS[row.get("finish","original")].name)
+			vehicle_label("Película de plástico recuperado · "+Recipes.describe(VehicleData.Finish.COST))
+			if row.components.chassis<60.0: vehicle_label("Repare o chassi até 60% antes de aplicar.",Color("#f1a56d"))
+			var palette:=GridContainer.new()
+			palette.columns=2
+			list.add_child(palette)
+			for key in VehicleData.Finish.OPTIONS:
+				var option:Dictionary=VehicleData.Finish.OPTIONS[key]
+				var selected:bool=key==row.get("finish","original")
+				var choice:=VBoxContainer.new()
+				choice.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+				palette.add_child(choice)
+				var sample:=ColorRect.new()
+				sample.color=Color(option.color)
+				sample.custom_minimum_size.y=32
+				sample.mouse_filter=Control.MOUSE_FILTER_IGNORE
+				choice.add_child(sample)
+				var apply:=Button.new()
+				apply.text=option.name+(" ✓" if selected else "")
+				apply.custom_minimum_size.y=40
+				apply.disabled=not VehicleData.service(row,cargo,bag,"finish",key,false)
+				apply.pressed.connect(func()->void:vehicle_action.emit("finish",key))
+				choice.add_child(apply)
+
 	panel.show()
 
 func open_vehicle_wreck(row:Dictionary,cargo:RefCounted,bag:RefCounted)->void:

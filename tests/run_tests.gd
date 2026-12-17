@@ -1810,6 +1810,20 @@ func test_vehicle_world(main:Node,world:Node3D)->void:
 	verify(is_instance_valid(install_eco),"economy upgrade accessible after engine restoration")
 	if is_instance_valid(install_eco): install_eco.pressed.emit()
 	verify(VehicleData.Upgrades.installed(car.record,"eco_kit") and world.inventory.amount("circuit")==0 and world.hud.vehicle_tab==4,"real world upgrade transaction and persistent menu category")
+	verify(car.details.upgrades.eco_kit[0].visible,"economy controller visible after installation")
+	var before_replay:Array=world.inventory.slots_snapshot()
+	world.hud.vehicle_action.emit("replay_service","")
+	verify(world.hud.selected_panel=="" and before_replay==world.inventory.slots_snapshot(),"service replay closes panel and costs nothing")
+	world.open_vehicle_service(car.id)
+	world.inventory.change({"plastic_sheet":2,"cloth":1})
+	world.hud.open_vehicle(car.record,world.fleet.cargo[car.id],world.inventory,6)
+	var paint:Button
+	for button in world.hud.list.find_children("*","Button",true,false):
+		if button.text=="Azul petróleo": paint=button
+	verify(is_instance_valid(paint) and not paint.disabled,"real world color choice available")
+	if is_instance_valid(paint): paint.pressed.emit()
+	verify(car.record.finish=="blue" and car.current_finish=="blue" and world.inventory.amount("plastic_sheet")==0,"actual finish applied and paid")
+
 	var drops_before:int=origin.storage.drops.size()
 	var scrap_before:int=world.inventory.amount("scrap_iron")
 	world.hud.vehicle_action.emit("strip_ground","hood")
@@ -1924,6 +1938,7 @@ func test_vehicle_world(main:Node,world:Node3D)->void:
 	verify(not loaded.running and loaded.position.distance_to(Vector3(saved.vehicles.sedan_0.position[0],saved.vehicles.sedan_0.position[1],saved.vehicles.sedan_0.position[2]))<0.25,"reload parked safely with engine off")
 	verify(restored.fleet.cargo.sedan_0.amount("apple")==3 and restored.fleet.cargo.sedan_0.slot(axe_slot).condition==83,"trunk slots and durability restored")
 	verify(VehicleData.Upgrades.installed(loaded.record,"eco_kit"),"upgrades survive real save and reload")
+	verify(loaded.record.finish=="blue" and loaded.current_finish=="blue","physical finish survives actual save and reload")
 	verify(restored.exit_vehicle() and not restored.player.driving and restored.player.collision_layer==4,"safe exit restores walking physics")
 	var pickup:Node3D
 	restored.player.position=Vector3(3.2,2.0,274.0)
