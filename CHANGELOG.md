@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.8 — apresentação industrial no mundo
+- Seis máquinas com mecanismos móveis distintos, amostras de materiais de entrada/saída, luz de estado, contagem e progresso do lote. Efeitos de calor, vapor, fragmentos, corte, mistura e prensa.
+- Formas térmicas luminosas representam materiais internos; amostras de produtos reutilizam modelos do catálogo. Carga visual limitada a três tipos por bandeja; contagens exatas no indicador.
+- Acompanham lotes manuais/automatizados, cancelamento e retorno de regiões, inclusive modo rápido da oficina original. Sem alteração de inventário, receitas ou formato de save.
+- Detalhes visíveis até 34 m; malhas de apresentação sem colisão ou pickups, sem recursos externos novos.
+
 ## 0.10.7 — desmontagem visual progressiva de objetos
 - Seis tipos de objeto com 17 etapas distintas: geladeira (2 portas e gabinete), cadeira (encosto e base), estante (prateleiras e estrutura), caminhão (4 rodas e carroceria), televisão (tela e gabinete) e computador (tampa, placa-mãe e gabinete).
 - Malhas originais de portas e rodas se desprendem como visual físico temporário; cadeira e estante usam partição de triângulos do modelo licenciado. Novos modelos low-poly próprios para eletrônicos. Colisor é ajustado ao conjunto restante; o último clique remove o objeto.

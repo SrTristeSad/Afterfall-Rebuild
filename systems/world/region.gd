@@ -31,6 +31,26 @@ var network_visual_dirty:bool=true
 const Machine=preload("res://systems/industry/machine.gd")
 const Recipes=preload("res://systems/industry/recipes.gd")
 var machines:Dictionary={}
+const MachineVisual=preload("res://actors/industry/machine_visual.gd")
+var machine_visuals:Dictionary={}
+
+func attach_machine_visual(id:String,node:Node3D,kind:String)->void:
+	var visual:=MachineVisual.new()
+	visual.name="MachineVisual"
+	node.add_child(visual)
+	visual.setup(kind)
+	machine_visuals[id]=visual
+	visual.sync(machines[id],0.0)
+
+func refresh_machine_visuals(elapsed:float,observer:Vector3,legacy:RefCounted=null)->void:
+	for id in machine_visuals:
+		var visual:Node3D=machine_visuals[id]
+		if not is_instance_valid(visual) or not machines.has(id): continue
+		var nearby:bool=visual.global_position.distance_squared_to(observer)<=MachineVisual.RANGE_SQUARED
+		visual.visible=nearby
+		if nearby:
+			visual.sync(machines[id],elapsed,legacy if coord==Vector2i.ZERO and id in ["furnace","recycler"] else null)
+
 
 var terrain := Terrain.new()
 var shrub_meshes:Array[MultiMesh]=[]
@@ -413,8 +433,9 @@ func make_workshop() -> void:
 			if not machines.has(kind):
 				machines[kind]=Machine.make(kind)
 			machine.set_meta("industry_id",kind)
+			attach_machine_visual(kind,machine,kind)
 		var sign := Label3D.new()
-		sign.position = Vector3(0, 1.54, 0.1)
+		sign.position = Vector3(0, 1.95 if kind in Recipes.KINDS else 1.54, 0.1)
 		sign.text = {"furnace":"FORNALHA", "recycler":"RECICLADORA", "bench":"BANCADA"}[kind]
 		sign.font_size = 36
 		sign.pixel_size = 0.006
@@ -747,6 +768,7 @@ func spawn_build(id:String)->void:
 				machines[id]=Machine.make(kind)
 			register_target(piece,id,title,"industry")
 			piece.set_meta("industry_id",id)
+			attach_machine_visual(id,piece,kind)
 		"chest":
 			register_storage(id,piece,title,{})
 		"bed":
@@ -801,6 +823,7 @@ func erase_build(id:String)->void:
 	storage.forget(id)
 	Network.forget(network,id)
 	machines.erase(id)
+	machine_visuals.erase(id)
 	buildings.erase(id)
 
 func demolish_build(id:String,inventory:RefCounted)->bool:

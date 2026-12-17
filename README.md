@@ -1,4 +1,4 @@
-# Afterfall: Rebuild — 0.10.7
+# Afterfall: Rebuild — 0.10.8
 
 Sobrevivência sandbox pós-apocalíptica 3D, single-player e offline. Projeto autoral de SrTristeSad, construído em Godot 4/GDScript. **Marco pré-alfa**: mundo regional explorável e cadeia inicial de reaproveitamento, não o Alfa 1.
 
@@ -23,6 +23,10 @@ Mire em geladeiras, cadeiras e televisões danificadas das casas, estantes vazia
 Peças automotivas novas, chassi excedente, motores industriais, circuitos, kits e embalagens vazias podem ser separados na **Processadora**. Peças usadas com desgaste individual são desmontadas pelo espaço exato da mochila na **Bancada de recuperação**, inclusive se quebradas. Em carcaças incendiadas, aguarde o fogo apagar ou use o extintor e recupere bateria e radiador sobreviventes pelo painel H (o fogo destrói motor e tanque na regra atual) antes do desmonte final.
 
 O fluxo não cria metais: processadora separa materiais, fornalha recebe sucata, recicladora molda os produtos fundidos. Reaproveitar uma peça inteira conserva mais recursos do que destruí-la. Consulte [INDUSTRY.md](INDUSTRY.md).
+
+### Máquinas industriais animadas
+
+As seis máquinas (fornalha, recicladora, processadora, serraria, misturadora e montadora) mostram amostras de entrada e saída, luz de estado e andamento do lote no mundo. Aproxime-se para acompanhar a fundição, moldagem, trituração, corte, mistura ou montagem. Quando o lote termina, aparece o produto; recolha pelo painel de saída normal. As amostras não são pickups adicionais. O processo e as 49 receitas permanecem iguais.
 
 ## Configurações e Android
 

@@ -35,6 +35,7 @@ O planejamento e os trinta requisitos de Alfa permanecem integralmente em AGENTS
 | 0.10.5 Transplante e montagem | Peças usadas individuais e instalação em outros carros; fabricação, posicionamento de chassi e montagem funcional com peças novas/usadas. |
 | 0.10.6 Reciclagem circular | Processadora com dez receitas adicionais, bancada para cinco peças usadas, móveis e equipamentos reais recuperáveis, componentes de carcaça e eliminação de ciclo de pneus. |
 | 0.10.7 Desmontagem progressiva | Seis tipos de objeto, 17 etapas com malhas removíveis, física temporária, rendimentos e persistência parcial; TV e computador no mundo. |
+| 0.10.8 Máquinas animadas | Seis mecanismos móveis com amostras de entrada/saída, efeitos, indicador e progresso real. Reconstrução visual ao retornar à região; áudio e avaliação em hardware pendentes. |
 | Alfa 1 | Não concluído. |
 
 Marcos representam sistemas conectados, e não mera quantidade de arquivos.

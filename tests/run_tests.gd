@@ -1475,11 +1475,15 @@ func test_industry(world:Node3D,region:Node3D)->void:
 	world.hud.industry_action.emit("deposit",{"item":"wood","qty":1})
 	world.hud.industry_action.emit("start",{})
 	verify(region.machines.furnace.active=="melt_copper","HUD starts advanced furnace")
+	region.refresh_machine_visuals(world.elapsed,fixed.global_position,world.foundry)
+	verify(region.machine_visuals.furnace.current_state=="active" and region.machine_visuals.furnace.active_id=="scrap_copper","fixed furnace shows active batch")
 	world.toggle_pause()
 	world.elapsed+=9.0
 	world.stream.step_ecology(world.elapsed)
 	await aim(world,"furnace",fixed.global_position+Vector3(0,0.12,2.0))
 	world.manage_structure()
+	region.refresh_machine_visuals(world.elapsed,fixed.global_position,world.foundry)
+	verify(region.machine_visuals.furnace.current_state=="ready" and region.machine_visuals.furnace.last_output.get("hot_copper",0)==2,"fixed furnace shows thermal output")
 	world.hud.industry_action.emit("transfer",{"dest":"recycler","item":"hot_copper","qty":2})
 	world.toggle_pause()
 	var fixed_recycler:Node3D=region.targets["recycler"]
@@ -1520,6 +1524,7 @@ func test_industry(world:Node3D,region:Node3D)->void:
 					ids[kind]=id
 					placed=true
 					verify(region.machines.has(id) and region.targets[id].get_meta("action")=="industry","built "+kind+" registers machine target")
+					verify(region.machine_visuals.has(id) and region.machine_visuals[id].get_parent()==region.targets[id],"built "+kind+" has independent visual")
 					await settle()
 					break
 			if placed:
@@ -1543,9 +1548,13 @@ func test_industry(world:Node3D,region:Node3D)->void:
 		region=world.region
 		await settle()
 		verify(region.machines[id].active=="appliance","machine persists across streaming")
+		region.refresh_machine_visuals(world.elapsed,region.targets[id].global_position)
+		verify(region.machine_visuals[id].current_state=="active","streamed machine restores animation")
 		world.elapsed+=10.0
 		world.stream.step_ecology(world.elapsed)
 		verify(region.machines[id].output.get("scrap_copper",0)==2 and not region.can_remove_build(id),"unloaded/resumed production completes and stored output protected")
+		region.refresh_machine_visuals(world.elapsed,region.targets[id].global_position)
+		verify(region.machine_visuals[id].current_state=="ready" and region.machine_visuals[id].last_output.get("scrap_copper",0)==2,"streamed machine shows completed stock")
 	var old:Dictionary=world.snapshot()
 	old.format=8
 	for state in old.regions.values():

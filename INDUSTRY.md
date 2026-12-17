@@ -1,4 +1,4 @@
-# Indústria universal — revisão 0.10.7
+# Indústria universal — revisão 0.10.8
 
 A economia continua baseada exclusivamente em recuperação: nenhum metal sai do solo. Sucata e objetos abandonados são recursos finitos. Carros, depósitos, oficinas mecânicas, propriedades rurais, clínicas e mercearias oferecem itens recuperáveis distintos.
 
@@ -61,3 +61,19 @@ Como correção de economia, a receita de pneu danificado retorna 1 borracha e 1
 | Computador | Tampa, placa-mãe, gabinete | 2 sucatas de aço + 1 eletrônico |
 
 Mire e clique no objeto do mundo: o HUD indica a próxima etapa e rendimento. O objeto só avança quando o inventário recebe os recursos. Malhas removidas se desprendem como efeito físico temporário (não são um segundo item coletável). A colisão simplificada acompanha o conjunto restante; a última etapa retira o objeto. A cadeira e a estante usam divisão geométrica por altura, não reconstrução de juntas de marcenaria. A peça solta dura 3 s; o progresso é persistente, o efeito transitório não. As máquinas e receitas existentes não foram alteradas. Volumes são balanceamento técnico inicial.
+
+
+## Apresentação das máquinas (0.10.8)
+
+| Máquina | Representação durante o lote |
+|---|---|
+| Fornalha | Abertura incandescente e vapor estilizado |
+| Recicladora | Pistão do molde e material aquecido |
+| Processadora | Rolos em sentidos opostos e fragmentos |
+| Serraria | Disco com dentes em rotação e madeira avançando |
+| Misturadora | Pás giratórias e partículas |
+| Montadora | Prensa alternada e faíscas estilizadas |
+
+A luz indica parada (verde escuro), material em espera (azul), processamento (âmbar) ou produto pronto (verde claro). O lote em andamento tem prioridade sobre a saída acumulada. O indicador mostra totais exatos dos buffers e o progresso real; a bandeja mostra até três tipos representativos, não todos os itens ou quantidades físicas. Produtos térmicos são pequenas formas luminosas de cor distinta. Apenas as interfaces existentes movimentam inventários; as malhas são cosméticas e não têm colisão.
+
+Os efeitos usam o tempo da simulação e os dados de produção já existentes, inclusive lote cancelado/retomado, automático ou restaurado. Na oficina original, o modo rápido aparece identificado, sem misturar estoques com o painel universal. Quando o modo rápido está ativo, sua representação tem prioridade se não houver lote universal ativo. O estoque térmico legado é compartilhado entre as duas estações e não representa duas cargas. A moldagem rápida tem efeito transitório (0,85 s) e continua instantânea em termos de inventário. Não se persiste animação; ela é reconstruída do estado do lote. Detalhes são atualizados até 34 m do jogador. Nenhuma receita, custo, licença ou formato de save foi alterado. Áudio e avaliação visual em hardware ainda pendentes.

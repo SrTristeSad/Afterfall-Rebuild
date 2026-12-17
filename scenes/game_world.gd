@@ -297,6 +297,7 @@ func _physics_process(dt: float) -> void:
 			refresh_build_preview()
 	else:
 		current_target = null
+	stream.refresh_machine_visuals(elapsed,player.position,foundry)
 	audio.paused=not player.active
 	audio.step(dt,player,stream.weather,elapsed,covered)
 	audio.vehicle_mix(fleet.cars.get(driver_id))
@@ -587,6 +588,9 @@ func foundry_command(action:String,qty:int)->void:
 		ok=foundry.start(inventory,qty)
 	elif hud.selected_panel=="recycler" and action=="mold":
 		ok=foundry.mold(inventory,qty)
+		if ok and stream.regions.has(Vector2i.ZERO):
+			var origin:Node3D=stream.regions[Vector2i.ZERO]
+			if origin.machine_visuals.has("recycler"): origin.machine_visuals.recycler.pulse_legacy_mold(elapsed,qty)
 	else:
 		return
 	if ok:

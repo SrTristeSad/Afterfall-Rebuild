@@ -1,4 +1,8 @@
-# Testes — 0.10.7 (17/12/2026)
+# Testes — 0.10.8 (17/12/2026)
+
+Godot 4.8 stable, Linux headless: 1.189 verificações de regressão, 721 de veículos/objetos modulares e indústria visual, 169 de jornada e 78 de reintegração. **Total: 2.157 verificações sem falhas.** Os testes verificam os seis mecanismos, quatro estados, todas as 49 receitas com seus modelos, carga térmica, bandejas limitadas, progresso, parada, cancelamento, retomada, ausência de colisão/alteração dos estoques e modo rápido. A regressão verifica ligação ao HUD, construção e restauração após streaming. Importação, exportação PCK de 4.820.932 bytes e boot externo aprovados. Renderização/áudio e FPS em hardware ainda não avaliados.
+
+## Histórico 0.10.7
 
 Godot 4.8 stable, Linux headless: 1.179 verificações de regressão, 478 de veículos/objetos modulares, 169 de jornada e 78 de reintegração. **Total: 1.904 verificações sem falhas.** Regressão geral verifica mira, mochila cheia, três etapas da geladeira, visibilidade individual das portas, distribuição de materiais, save parcial, rejeição de etapa fora da ordem e remoção definitiva. Testes modulares instanciam seis modelos, verificam as malhas e 17 etapas, restauração dos estados parciais, rendimento finito, redução da altura do colisor da cadeira e ausência de recompensa após conclusão. Importação, exportação PCK de 4.810.088 bytes e boot externo aprovados. Aparência e desempenho em hardware não avaliados.
 

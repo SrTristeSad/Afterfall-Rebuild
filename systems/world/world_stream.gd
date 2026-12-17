@@ -132,6 +132,10 @@ func step_ecology(elapsed:float)->void:
 	for sector in regions.values():
 		sector.step_ecology(elapsed)
 
+func refresh_machine_visuals(elapsed:float,observer:Vector3,legacy:RefCounted)->void:
+	for sector in regions.values():
+		sector.refresh_machine_visuals(elapsed,observer,legacy)
+
 func capture(coord: Vector2i) -> void:
 	if not regions.has(coord):
 		return
