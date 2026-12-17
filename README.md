@@ -1,4 +1,4 @@
-# Afterfall: Rebuild — 0.9.5
+# Afterfall: Rebuild — 0.9.6
 
 Sobrevivência sandbox pós-apocalíptica 3D, single-player e offline. Projeto autoral de SrTristeSad, construído em Godot 4/GDScript. **Marco pré-alfa**: mundo regional explorável e cadeia inicial de reaproveitamento, não o Alfa 1.
 
@@ -36,12 +36,16 @@ Ao enviar o aplicativo para segundo plano, a partida é pausada e salva imediata
 | V | Alternar primeira/terceira pessoa |
 | Esc | Pausar, salvar e retornar ao menu |
 
+## Fabricação livre
+
+Na mochila (Tab), abra **Fabricação manual 2 × 2** para curativo, composto e semente de maçã. Na bancada, a grade 3 × 3 permite todas as sete receitas. Selecione um espaço da mochila e clique na grade, ou arraste o material para ela. Cada gesto adiciona uma unidade; o botão direito limpa um espaço. Não é preciso selecionar receita: o resultado aparece quando os materiais totalizam a combinação exata, independentemente da posição. Confirme em Fabricar para consumir material e receber o produto.
+
 ## O que experimentar
 
 - Explore a casa em frente ao local inicial. Abra a porta, recupere maçãs, conservas, água e madeira; use a cama.
 - Na estrada, recupere sucata do carro doador. Próximo dele, recupere bateria e galões. Siga para o norte até o sedã recuperável (aprox. x=3, z=−30); H gerencia peças e abastece, clique entra, H liga o motor. WASD dirige, Espaço freia, R liga faróis, V troca câmera; Tab acessa porta-malas quando parado. Veja [VEHICLES.md](VEHICLES.md).
-- Na oficina coberta, use a fornalha: até quatro sucatas de ferro + uma madeira por lote de 8 s.
-- Use a recicladora para moldar barras (uma unidade líquida = uma barra).
+- Na oficina coberta, abra a fornalha e escolha 1–4 sucatas de ferro + uma madeira por lote de 8 s. Feche o painel para o tempo avançar.
+- Abra a recicladora e escolha quantas barras moldar (uma unidade líquida = uma barra).
 - H nas máquinas fixas abre o painel universal (estoque separado do modo rápido F). Selecione uma receita, deposite matéria-prima, inicie o lote, saia do painel e aguarde; reabra para enviar saídas a estações próximas e retirar produtos sólidos.
 - Automatize uma cadeia de baú → esteira → fornalha → duto térmico → recicladora → esteira → baú. F configura os dispositivos; um cabo une fonte elétrica e consumidores. Escolha repetição no painel de cada máquina.
 - Colete chuva ou bombeie água perto de rios/lagos com eletricidade, transfira por tubulação para reservatórios e irrigadores. Use garrafas vazias para retirar água bruta. Consulte [AUTOMATION.md](AUTOMATION.md).

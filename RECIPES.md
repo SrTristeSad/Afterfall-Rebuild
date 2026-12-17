@@ -1,11 +1,11 @@
-# Receitas atuais — 0.8.0
+# Receitas atuais — 0.9.6
 
 | Estação | Entrada | Tempo | Saída |
 |---|---|---|---|
 | Fornalha | 1–4 sucata de ferro, 1 madeira | 8 segundos | 1–4 ferro fundido |
-| Recicladora | 1 ferro fundido | Imediato | 1 barra de ferro |
+| Recicladora | 1–12 ferro fundido (por escolha e estoque) | Imediato | 1–12 barras de ferro |
 | Bancada | 2 barras, 1 madeira | Imediato | 1 machado |
-| Bancada | 2 tecidos recuperados | Imediato | 1 curativo |
+| Mochila 2×2 ou bancada 3×3 | 2 tecidos recuperados | Imediato | 1 curativo |
 | Bancada | 4 tecidos, 2 barras | Imediato | 1 colete improvisado |
 | Reparo | Machado + 1 barra, 1 madeira | Imediato | Até +40 condição |
 | Reparo | Colete + 2 tecidos, 1 barra | Imediato | Até +40 condição |
@@ -15,6 +15,8 @@
 | Cozinha de campo | 1–2 águas brutas, 1 madeira | 12 segundos | 1–2 águas potáveis, prontas para retirar |
 | Consumir água | 1 água potável, espaço para recipiente | Imediato | +35 hidratação, 1 garrafa vazia |
 | Árvore | Machado equipado e utilizável | Interação | 4 madeiras, árvore removida; −8 condição |
+
+Na grade 2×2 também são permitidos composto e semente de maçã; todas as sete receitas manuais podem ser feitas na grade 3×3. O reconhecimento é pelo total exato de cada ingrediente, não por desenho espacial. Arrastar ou clicar adiciona uma unidade; clicar com o botão direito limpa o espaço. A grade é um rascunho, sem estoque próprio. Somente confirmar executa a transação.
 
 As receitas/serviços da bancada são definidos em `systems/crafting/workbench.gd`. Tecido finito em despensas e postos médicos; estoques alterados no save não são reabastecidos. Equipamento quebrado pode ser reparado; desmontagem é irreversível e recupera menos material do que a fabricação. Parâmetros iniciais de balanceamento, não definitivos.
 

@@ -19,6 +19,8 @@ signal build_manage_requested
 signal build_selected(kind:String)
 signal structure_action(action:String)
 signal audio_changed(key:String,value:float)
+signal craft_grid_requested(cells:Array,width:int)
+signal foundry_requested(action:String,qty:int)
 signal workbench_requested(action: String,id: String,index: int)
 signal selected_consumption(id: String)
 signal treatment_requested(id: String)
@@ -60,8 +62,6 @@ var quick_buttons: Array[Button]=[]
 var inventory_view: VBoxContainer
 var view_token: int=0
 var build_palette:Label
-var workbench_recipe:String=""
-var workbench_loaded:Dictionary={}
 const BUILD_GROUPS:={
 	"Estrutura":["floor","wall","door","window","roof","ramp","fence","gate"],
 	"Móveis":["chest","bed","bench"],
@@ -336,6 +336,8 @@ func show_inventory(title: String,inventory: RefCounted,other: RefCounted,equipm
 	list.add_child(inventory_view)
 	inventory_view.command.connect(func(action: String,args: Dictionary) -> void: inventory_command.emit(action,args))
 	inventory_view.setup(inventory,other,equipment,view_token,side,index)
+	if other==null:
+		action_button("Fabricação manual 2 × 2",func()->void:open_handcraft(inventory,equipment))
 	panel.show()
 
 func open_inventory(inventory: RefCounted,equipment: RefCounted=null) -> void:
@@ -433,65 +435,46 @@ func close() -> void:
 	back_button.show()
 
 
-# Material slots are staged, not removed from the player's bag until
-# fabrication succeeds atomically. Closing the panel returns the draft.
-func open_workbench(inventory:RefCounted,keep_draft:bool=false)->void:
-	if not keep_draft:
-		workbench_recipe=""
-		workbench_loaded.clear()
+func open_foundry(forge:RefCounted,inventory:RefCounted,mode:String)->void:
+	selected_panel=mode
+	heading.text="Fornalha de recuperação" if mode=="foundry" else "Recicladora · molde de ferro"
+	clear_list()
+	industry_line("Ferro fundido disponível %d / %d"%[forge.liquid,forge.CAPACITY])
+	if mode=="foundry":
+		industry_line("Sucata de ferro na mochila: %d  ·  Madeira combustível: %d"%[inventory.amount("scrap_iron"),inventory.amount("wood")])
+		if forge.charge>0:
+			industry_line("Fundindo %d unidades · %.1f s restantes. Volte ao jogo para avançar o processo."%[forge.charge,forge.remaining])
+		else:
+			for i in range(1,mini(4,mini(forge.CAPACITY-forge.liquid,inventory.amount("scrap_iron")))+1):
+				var start:=action_button("Fundir %d sucata + 1 madeira"%i,func()->void:foundry_requested.emit("start",i))
+				start.disabled=inventory.amount("wood")<1
+	else:
+		for i in range(1,forge.liquid+1):
+			var mold:=action_button("Moldar %d barra(s)"%i,func()->void:foundry_requested.emit("mold",i))
+			mold.disabled=not inventory.can_change({"iron_bar":i})
+	panel.show()
+
+var crafting_board:Control
+func make_craft_grid(inventory:RefCounted,width:int)->void:
+	view_token+=1
+	crafting_board=preload("res://interfaces/crafting_grid.gd").new()
+	list.add_child(crafting_board)
+	crafting_board.craft_requested.connect(func(cells:Array,side:int)->void:craft_grid_requested.emit(cells,side))
+	crafting_board.setup(inventory,width,view_token)
+
+func open_handcraft(inventory:RefCounted,equipment:RefCounted)->void:
+	selected_panel="handcraft"
+	heading.text="Fabricação manual"
+	clear_list()
+	action_button("Voltar à mochila",func()->void:open_inventory(inventory,equipment))
+	make_craft_grid(inventory,2)
+	panel.show()
+
+func open_workbench(inventory:RefCounted)->void:
 	selected_panel="workbench"
 	heading.text="Bancada de recuperação"
 	clear_list()
-	var grid:=GridContainer.new()
-	grid.columns=3
-	list.add_child(grid)
-	for id in Workbench.RECIPES:
-		var button:=Button.new()
-		button.text=Catalog.label(id)
-		button.icon=Catalog.icon(id)
-		button.expand_icon=true
-		button.add_theme_constant_override("icon_max_width",28)
-		button.custom_minimum_size=Vector2(260,52)
-		button.pressed.connect(func()->void:
-			workbench_recipe=id
-			workbench_loaded.clear()
-			open_workbench(inventory,true))
-		grid.add_child(button)
-	if workbench_recipe!="":
-		var title:=Label.new()
-		title.text="Materiais na bancada · "+Catalog.label(workbench_recipe)
-		list.add_child(title)
-		var complete:=true
-		for material in Workbench.RECIPES[workbench_recipe]:
-			var required:int=Workbench.RECIPES[workbench_recipe][material]
-			var loaded:int=workbench_loaded.get(material,0)
-			var row:=HBoxContainer.new()
-			list.add_child(row)
-			var label:=Label.new()
-			label.text="%s  %d/%d   · Mochila %d disponível"%[Catalog.label(material),loaded,required,inventory.amount(material)-loaded]
-			label.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-			row.add_child(label)
-			var add:=Button.new()
-			add.text="Colocar +1"
-			add.disabled=loaded>=required or loaded>=inventory.amount(material)
-			row.add_child(add)
-			add.pressed.connect(func()->void:
-				workbench_loaded[material]=int(workbench_loaded.get(material,0))+1
-				open_workbench(inventory,true))
-			var remove:=Button.new()
-			remove.text="Retirar −1"
-			remove.disabled=loaded<=0
-			row.add_child(remove)
-			remove.pressed.connect(func()->void:
-				workbench_loaded[material]=int(workbench_loaded.get(material,0))-1
-				open_workbench(inventory,true))
-			complete=complete and loaded==required
-		var craft:=action_button("Fabricar "+Catalog.label(workbench_recipe),func()->void: workbench_requested.emit("craft",workbench_recipe,-1))
-		craft.disabled=not complete or not Workbench.craft(inventory,workbench_recipe,false)
-	else:
-		var hint:=Label.new()
-		hint.text="Escolha o resultado, depois coloque os materiais nos espaços da bancada."
-		list.add_child(hint)
+	make_craft_grid(inventory,3)
 	var heading_service:=Label.new()
 	heading_service.text="Manutenção e reaproveitamento"
 	list.add_child(heading_service)

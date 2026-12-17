@@ -23,6 +23,7 @@ O planejamento e os trinta requisitos de Alfa permanecem integralmente em AGENTS
 | 0.9.3 Estabilização | Caminhada real à oficina com rampa, recuperação/fundição/molde/fabricação, coleta de madeira com animação, fundação e plantio persistentes na jornada; CI 0.9.2 confirmou builds nativas. |
 | 0.9.4 Revisão de jogabilidade | Entrada contextual no veículo, mouse, bancada com colocação de insumos, categorias e troca persistente de construção, água translúcida. Revisão de modelos, relevo, fauna, IA e decoração pendentes. |
 | 0.9.5 Reintegração do legado | 12 modelos de fauna, política de comportamento, água/chuva, HUD contextual e contato de rodas recuperados da base original. Rebanhos, infecção, pecuária, IA global e decoração ainda pendentes. |
+| 0.9.6 Fabricação e reciclagem | Grade livre 2×2 e 3×3, arraste, reconhecimento por composição exata, fundição e moldagem com quantidade explícita. Indústria universal e saves preservados. |
 | Alfa 1 | Não concluído. |
 
 Marcos representam sistemas conectados, e não mera quantidade de arquivos.

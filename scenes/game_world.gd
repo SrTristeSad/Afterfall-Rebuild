@@ -124,6 +124,8 @@ func setup(world_seed: int, snapshot: Dictionary) -> void:
 	hud.transfer_requested.connect(transfer_storage)
 	hud.inventory_command.connect(inventory_command)
 	hud.workbench_requested.connect(workbench_command)
+	hud.craft_grid_requested.connect(craft_grid_command)
+	hud.foundry_requested.connect(foundry_command)
 	hud.quick_requested.connect(use_quick)
 	hud.drop_requested.connect(drop_item)
 	hud.map_requested.connect(toggle_map)
@@ -479,26 +481,52 @@ func interact() -> void:
 				hud.notice("Carne no fogo." if kitchen.start_meat(inventory) else "Necessário: água bruta, peixe ou carne + madeira.")
 			sync_equipment()
 		"furnace":
-			hud.notice("Fundição iniciada. Aguarde o processamento." if foundry.start(inventory) else "Necessário: sucata de ferro, 1 madeira e capacidade livre.")
+			hud.open_foundry(foundry,inventory,"foundry")
+			set_active(false)
 		"recycler":
-			hud.notice("Barra de ferro moldada." if foundry.mold(inventory) else "Sem ferro fundido ou espaço na mochila.")
-			sync_equipment()
+			hud.open_foundry(foundry,inventory,"recycler")
+			set_active(false)
 		"bench":
 			hud.open_workbench(inventory)
 			set_active(false)
+
+func foundry_command(action:String,qty:int)->void:
+	if needs.hp<=0:
+		return
+	var ok:=false
+	if hud.selected_panel=="foundry" and action=="start":
+		ok=foundry.start(inventory,qty)
+	elif hud.selected_panel=="recycler" and action=="mold":
+		ok=foundry.mold(inventory,qty)
+	else:
+		return
+	if ok:
+		sync_equipment()
+		hud.close()
+		set_active(true)
+	hud.notice(("Fundição iniciada." if action=="start" else "Barras moldadas.") if ok else "Verifique material, capacidade e espaço na mochila.")
+
+func craft_grid_command(cells:Array,width:int)->void:
+	var expected:int=3 if hud.selected_panel=="workbench" else (2 if hud.selected_panel=="handcraft" else 0)
+	if width!=expected or needs.hp<=0:
+		return
+	var id:String=preload("res://systems/crafting/craft_grid.gd").fabricate(inventory,cells,width)
+	if id=="":
+		hud.notice("Combinação inválida, materiais insuficientes ou mochila cheia.")
+		return
+	if id=="axe":
+		if equipment.hand.is_empty(): equipment.equip(inventory,id)
+		if equipment.quick[0].is_empty(): equipment.bind(inventory,id,0)
+	sync_equipment()
+	if width==3: hud.open_workbench(inventory)
+	else: hud.open_handcraft(inventory,equipment)
+	hud.notice("Fabricado: "+Catalog.label(id))
 
 func workbench_command(action: String,id: String,index: int) -> void:
 	if hud.selected_panel!="workbench" or needs.hp<=0:
 		return
 	var ok:=false
-	if action=="craft":
-		ok=Workbench.craft(inventory,id)
-		if ok and id=="axe":
-			if equipment.hand.is_empty():
-				equipment.equip(inventory,id)
-			if equipment.quick[0].is_empty():
-				equipment.bind(inventory,id,0)
-	elif inventory.slot(index).get("id","")==id:
+	if inventory.slot(index).get("id","")==id:
 		ok=Workbench.service(inventory,index,action)
 	if ok:
 		sync_equipment()
@@ -747,6 +775,8 @@ func toggle_inventory() -> void:
 		vehicle_storage_id=""
 		hud.close()
 		set_active(true)
+	elif hud.selected_panel=="handcraft":
+		hud.open_inventory(inventory,equipment)
 	elif hud.selected_panel.is_empty():
 		if driver_id!="":
 			open_vehicle_cargo(driver_id)

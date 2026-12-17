@@ -1,10 +1,10 @@
-# Indústria universal — 0.6.0
+# Indústria universal — revisão 0.9.6
 
 A economia continua baseada exclusivamente em recuperação: nenhum metal sai do solo. Sucata e objetos abandonados são recursos finitos. Carros, depósitos, oficinas mecânicas, propriedades rurais, clínicas e mercearias oferecem itens recuperáveis distintos.
 
 ## Fluxo jogável
 
-- Oficina original: **F** mantém o processo rápido de ferro (1–4 sucatas, combustível, fundição e molde) e seu estoque antigo. **H** abre o painel universal independente da mesma estação física. Os dois estoques não se misturam, para preservar a continuidade de saves e o início do jogo.
+- Oficina original: **F** ou clique direito abre o painel do processo rápido de ferro: escolha 1–4 sucatas + 1 madeira, aguarde 8 s de jogo e escolha quantas barras moldar na recicladora. O estoque antigo permanece. **H** abre o painel universal independente da mesma estação física. Os dois estoques não se misturam, para preservar a continuidade de saves e o início do jogo.
 - Construa fundações e as seis estações no catálogo **B**, respeitando custos e encaixes. **F** abre o painel industrial das máquinas novas; **H** gerencia manutenção e reposicionamento.
 - Selecione receita, deposite matéria-prima da mochila, inicie um lote e feche o painel. Tempo de jogo, inclusive descanso, avança a produção; o menu aberto pausa. Reabra para retirar saídas ou enviá-las a outra máquina compatível no mesmo setor, a até 12 m.
 - Ferro, aço, alumínio, cobre, plástico aquecido e vidro fundido **não entram na mochila**. Somente a fornalha os produz; transfira diretamente para a recicladora, que somente molda. Os dutos térmicos construíveis da 0.7 também transportam essas unidades automaticamente.

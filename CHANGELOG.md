@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.6 — fabricação livre e reciclagem
+- Fabricação manual 2×2 na mochila e bancada 3×3 com espaços de ingredientes, arraste de pilhas e colocação de uma unidade por clique. Resultado reconhecido por combinação exata, sem escolher a receita antes.
+- Prévia e remoção de ingredientes não movimentam estoque; fabricação única e atômica, recusada se houver falta de insumos ou espaço. Guia de receitas continua consultável.
+- Fornalha original aceita quantidade escolhida de 1–4 sucatas com 1 madeira; recicladora original molda quantidades de barras escolhidas, sem descarregar metal fundido na mochila.
+- Manutenção, indústria universal e save v12 preservados.
+
 ## 0.9.5 — recuperação da base Dead Harvest
 - Reaproveitamento efetivo de todos os 12 modelos animados Quaternius do pacote autoral anterior; 11 GLBs adicionais com seis clips, sem substitutos. Distribuição determinística de espécies em mais setores, mantendo os seis territórios de cervo originais.
 - Política de fuga e defesa/predadores derivada de wildlife_policy.gd; ataques por contato confirmado, carcaças e persistência regional preservados. Ainda uma criatura por setor; reprodução, infecção, domesticação, leite e rebanhos pendentes.

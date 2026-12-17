@@ -90,23 +90,34 @@ func click_button(label:String, index:int=0)->bool:
 
 func craft_with_materials(id:String)->bool:
 	var before:int=world.inventory.amount(id)
-	if not await click_button(Catalog.label(id)):
+	var board:Control=world.hud.crafting_board
+	if not check(is_instance_valid(board) and board.craft.disabled,"empty workbench cannot craft"):
 		return false
-	# Materials must be loaded explicitly; craft starts disabled.
-	var craft:Button
-	for node in world.hud.list.find_children("*","Button",true,false):
-		if node.text=="Fabricar "+Catalog.label(id):
-			craft=node
-	if not check(is_instance_valid(craft) and craft.disabled,"empty workbench cannot craft"):
-		return false
-	var index:=0
+	var cell:=0
 	for material in Workbench.RECIPES[id]:
+		var source:=-1
+		for i in range(world.inventory.capacity):
+			if world.inventory.slot(i).get("id","")==material:
+				source=i
+				break
+		if not check(source>=0,"material present "+material): return false
+		var stock:int=world.inventory.amount(material)
+		board.sources[source].pressed.emit()
+		var payload:Dictionary=board.sources[source].drag_payload()
+		var stale:=payload.duplicate()
+		stale.generation=-1
+		if not check(not board.buttons[cell]._can_drop_data(Vector2.ZERO,stale),"reject stale drag"): return false
+		board.buttons[cell]._drop_data(Vector2.ZERO,payload)
+		if not check(board.cells[cell].get("qty",0)==1,"drag placed one ingredient"): return false
+		board.clear_cell(cell)
+		if not check(board.cells[cell].is_empty() and world.inventory.amount(material)==stock,"cancel draft without stock loss"): return false
 		for i in range(int(Workbench.RECIPES[id][material])):
-			if not await click_button("Colocar +1",index):
-				return false
-		index+=1
-	if not await click_button("Fabricar "+Catalog.label(id)):
-		return false
+			board.buttons[cell].pressed.emit()
+		if not check(world.inventory.amount(material)==stock,"draft does not consume "+material): return false
+		cell+=1
+	if not check(not board.craft.disabled,"exact combination recognized"): return false
+	board.craft.pressed.emit()
+	await frames(2)
 	return check(world.inventory.amount(id)==before+1,"staged materials produced "+id)
 
 func industry_route()->bool:
@@ -122,16 +133,15 @@ func industry_route()->bool:
 	for at in [Vector2(5.0,8.0),Vector2(8.5,3.6),Vector2(10.65,1.5)]:
 		if not await walk(at):
 			return false
-	if not await interact("furnace") or not check(world.foundry.charge==4 and world.inventory.amount("scrap_iron")==2 and world.inventory.amount("wood")==2,"furnace accepts actual scrap and fuel"):
+	if not await interact("furnace") or not await click_button("Fundir 4 sucata + 1 madeira") or not check(world.foundry.charge==4 and world.inventory.amount("scrap_iron")==2 and world.inventory.amount("wood")==2,"furnace accepts actual scrap and fuel"):
 		return false
 	await frames(510)
 	if not check(world.foundry.liquid==4 and world.foundry.charge==0,"furnace completes in ordinary game time"):
 		return false
 	if not await walk(Vector2(12.0,1.5)):
 		return false
-	for i in range(2):
-		if not await interact("recycler"):
-			return false
+	if not await interact("recycler") or not await click_button("Moldar 2 barra(s)"):
+		return false
 	if not check(world.inventory.amount("iron_bar")==2 and world.foundry.liquid==2,"two bars molded from recovered metal"):
 		return false
 	if not await interact("bench") or not check(world.hud.selected_panel=="workbench","workbench opened through physical ray"):
@@ -181,7 +191,7 @@ func industry_route()->bool:
 	for at in [Vector2(18,4.5),Vector2(12,3.6),Vector2(12,1.5)]:
 		if not await walk(at):
 			return false
-	if not await interact("recycler") or not await interact("bench"):
+	if not await interact("recycler") or not await click_button("Moldar 1 barra(s)") or not await interact("bench"):
 		return false
 	if not await craft_with_materials("hoe") or not await craft_with_materials("seed_apple"):
 		return false

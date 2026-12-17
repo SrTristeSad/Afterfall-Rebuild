@@ -1,4 +1,12 @@
-# Testes — 0.9.5 (16/12/2026)
+# Testes — 0.9.6 (16/12/2026)
+
+Godot 4.8 stable, Linux headless. Regressão: 1.015 verificações; jornada: 161; reintegração: 78. **Total: 1.254 verificações, zero falhas.**
+
+- Combinações exatas, falta de espaço e materiais, limite da grade manual, cobrança atômica, lote explícito e restauração da carga testados. A jornada usa callbacks de arraste (incluindo geração inválida), limpeza e clique; não é teste visual do mouse em hardware.
+- A caminhada real mantém a recuperação finita, fundição de 4 sucatas, moldagem de 2 + 1 barras, fabricação de machado/enxada/semente, coleta e construção.
+- Importação, boot, pacote PCK de 4.374.144 bytes e boot externo aprovados. Save v12 preservado. Windows e Android físicos não testados.
+
+## Histórico 0.9.5
 
 - Teste de reintegração: 78 verificações sem falhas, incluindo 12 modelos, cinco animações essenciais por modelo, política de comportamento, estado meteorológico da água, contato pelas quatro rodas e HUD. Não substitui inspeção visual, áudio ou FPS.
 - Regressão: 1.001 verificações, zero falhas; jornada integrada: 143 verificações, zero falhas na rodada final. Total: 1.222 verificações. Importação e PCK de 4.365.536 bytes com boot externo headless aprovados.

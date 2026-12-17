@@ -7,10 +7,14 @@ var liquid: int = 0
 var charge: int = 0
 var remaining: float = 0.0
 
-func start(inventory: RefCounted) -> bool:
+func start(inventory: RefCounted,requested:int=0) -> bool:
 	if charge > 0 or liquid >= CAPACITY:
 		return false
 	var amount: int = mini(CAPACITY - liquid, mini(inventory.amount("scrap_iron"), 4))
+	if requested!=0:
+		if requested<1 or requested>amount:
+			return false
+		amount=requested
 	if amount <= 0 or not inventory.change({"scrap_iron": -amount, "wood": -1}):
 		return false
 	charge = amount
@@ -25,10 +29,10 @@ func step(dt: float) -> void:
 		liquid += charge
 		charge = 0
 
-func mold(inventory: RefCounted) -> bool:
-	if liquid <= 0 or not inventory.change({"iron_bar": 1}):
+func mold(inventory: RefCounted,qty:int=1) -> bool:
+	if qty<=0 or liquid<qty or not inventory.change({"iron_bar": qty}):
 		return false
-	liquid -= 1
+	liquid -= qty
 	return true
 
 func snapshot() -> Dictionary:
