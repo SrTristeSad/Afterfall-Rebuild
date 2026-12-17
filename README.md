@@ -1,6 +1,12 @@
-# Afterfall: Rebuild — 0.10.9
+# Afterfall: Rebuild — 0.10.10
 
 Sobrevivência sandbox pós-apocalíptica 3D, single-player e offline. Projeto autoral de SrTristeSad, construído em Godot 4/GDScript. **Marco pré-alfa**: mundo regional explorável e cadeia inicial de reaproveitamento, não o Alfa 1.
+
+## HUD de sobrevivência e condução
+
+O HUD em partida recupera o estilo hardcore do Dead Harvest: bússola central, relógio à esquerda, clima e local à direita, mira contextual, quatro atalhos compactos, equipamento atual e anéis de necessidades/ferimentos. Avisos aparecem conforme o estado real do personagem.
+
+Ao dirigir, os três mostradores originais exibem combustível à esquerda, velocímetro e marcha no centro e RPM à direita. Faróis, condição do chassi, alertas mecânicos e câmera são informados discretamente. O retrovisor central tem moldura e só é renderizado na câmera interna. O inventário e as interfaces de trabalho continuam com o layout novo.
 
 ## Recuperação e manutenção de veículos
 

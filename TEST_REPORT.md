@@ -1,4 +1,8 @@
-# Testes — 0.10.9 (17/12/2026)
+# Testes — 0.10.10 (17/12/2026)
+
+Godot 4.8 stable, Linux headless: 1.198 verificações de regressão, 799 de módulos, 174 de jornada e 99 de reintegração. **Total: 2.270 verificações sem falhas.** Os 21 novos testes avaliam mira contextual, atalhos compactos, alertas e anéis, layout de toque, estado real dos três mostradores, reversão, câmera, avisos de motor/combustível, alternância HUD a pé/veículo/inventário e ausência de alterações no inventário. Importação, exportação de PCK de 4.854.388 bytes e boot externo aprovados. Sem validação visual renderizada: servidor de exibição virtual não conseguiu iniciar neste ambiente; Windows/Android e FPS reais continuam pendentes.
+
+## Histórico 0.10.9
 
 Godot 4.8 stable, Linux headless: 1.198 verificações de regressão, 799 de módulos/indústria/interface, 174 de jornada e 78 de reintegração. **Total: 2.249 verificações sem falhas.** A regressão valida drag-and-drop, combustível separado, início e processamento no painel aberto, retirada explícita da barra, persistência dos estoques e migração do modo rápido respeitando a reserva de saída de lotes ativos. Testes modulares verificam débito do slot exato, compartimentos das seis máquinas e largura das interfaces para as 49 receitas com mochila de 20 slots. A jornada utiliza coleta, depósito, fabricação e recolhimento para obter ferramentas, sem fixtures. Importação, exportação PCK de 4.846.336 bytes e boot externo aprovados. Aparência final renderizada, controles em hardware e FPS Windows/Android ainda pendentes.
 

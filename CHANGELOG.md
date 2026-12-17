@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.10 — recuperação do HUD em partida e condução
+- Reaproveitada a mira original do Dead Harvest (ponto contextual/crosshair), bússola, disposição de anéis, relógio, equipamento e barra de atalhos compacta. Alertas de vida, fome, sede, oxigênio, energia, sangramento e desgaste usam dados reais.
+- Painel automotivo original de três mostradores: combustível, velocidade/marcha e RPM, estado de faróis/chassi, avisos mecânicos e indicação da câmera. Retrovisor central com moldura responsiva, somente na primeira pessoa.
+- HUD a pé, HUD automotivo e janelas de trabalho alternam visibilidade; no carro somente condições críticas do motorista aparecem. Ajuste de posição dos anéis para toque.
+- Inventário, bancada, fornalha, recicladora, menus e sistemas de jogo da 0.10.9 preservados. Nenhum novo asset externo ou mudança de save.
+
 ## 0.10.9 — estações por espaços de entrada e saída
 - Nova interface industrial com mochila, arraste de pilhas, seleção por clique/toque, espaços de matéria-prima, combustível e produto, progresso ao vivo, retirada explícita e transferência térmica.
 - Oficina fixa abre o mesmo sistema universal por clique/F/H. Retirado o molde rápido que entregava barras diretamente; lotes e ferro fundido de saves antigos são preservados e migrados.

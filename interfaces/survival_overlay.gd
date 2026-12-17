@@ -6,6 +6,17 @@ const INK:=Color(0.055,0.075,0.065,0.72)
 const NORMAL:=Color("e3e7df")
 const LOW:=Color("d6ad70")
 const CRITICAL:=Color("e47b6a")
+const Wounds=preload("res://systems/survival/wounds.gd")
+const Catalog=preload("res://data/item_catalog.gd")
+var clock_text:String=""
+var equipment_text:String="Mãos livres"
+var equipment_detail:String=""
+var condition_warning:String=""
+var bag_full:bool=false
+var building:bool=false
+var touch_layout:bool=false
+var compass_visible:bool=true
+var active_warnings:Array[String]=[]
 var bearing:float=0.0
 var rings:Array[Dictionary]=[]
 var driving:bool=false
@@ -17,6 +28,10 @@ var mirror_elapsed:float=0.0
 
 # Adapted from the single central mirror in Dead Harvest. Render only while
 # in first-person driving; no side mirrors or extra audio/physics world.
+func mirror_rect()->Rect2:
+	var w:=minf(280.0,size.x*0.42)
+	return Rect2(Vector2((size.x-w)*0.5,12),Vector2(w,w*0.34))
+
 func update_rearview(car:Node3D,first_person:bool,dt:float)->void:
 	var active:bool=visible and is_instance_valid(car) and first_person and DisplayServer.get_name()!="headless"
 	if not active:
@@ -44,9 +59,11 @@ func update_rearview(car:Node3D,first_person:bool,dt:float)->void:
 		mirror_image.flip_h=true
 		add_child(mirror_image)
 		mirror_image.texture=mirror_viewport.get_texture()
-	mirror_viewport.world_3d=car.get_world_3d()
-	mirror_image.position=Vector2(size.x*0.5-128,12)
-	mirror_image.size=Vector2(256,88)
+	if mirror_viewport.world_3d!=car.get_world_3d():
+		mirror_viewport.world_3d=car.get_world_3d()
+	var rect:=mirror_rect()
+	mirror_image.position=rect.position
+	mirror_image.size=rect.size
 	if not mirror_image.visible:
 		mirror_image.show()
 		queue_redraw()
@@ -61,38 +78,76 @@ func update_rearview(car:Node3D,first_person:bool,dt:float)->void:
 func _ready()->void:
 	mouse_filter=Control.MOUSE_FILTER_IGNORE
 	resized.connect(queue_redraw)
+	touch_layout=DisplayServer.is_touchscreen_available()
 
 static func heading_delta(target:float,current:float)->float:
 	return fposmod(target-current+180.0,360.0)-180.0
 
 func update_equipment(inv:RefCounted,gear:RefCounted)->void:
-	# Restore the legacy HUD's condition indicators using Afterfall's slot state.
 	var next:Array[Dictionary]=[]
+	var detail:=""
+	var warnings:Array[String]=[]
 	for pair in [["tool",gear.hand],["armor",gear.torso]]:
 		var id:String=pair[1]
-		var maximum:int=preload("res://data/item_catalog.gd").max_condition(id)
+		var maximum:int=Catalog.max_condition(id)
 		if id.is_empty() or maximum<=0: continue
 		var condition:=0
 		for i in inv.capacity:
 			var item:Dictionary=inv.slot(i)
 			if item.get("id","")==id: condition=maxi(condition,int(item.get("condition",0)))
 		var pct:=roundf(100.0*condition/maximum)
-		next.append({"id":pair[0],"pct":pct,"tone":pct})
-	equipment_rings=next
+		# The base shows protection only when worn down; a held tool always appears.
+		if pair[0]=="tool" or pct<=20.0:
+			next.append({"id":pair[0],"pct":pct,"tone":pct})
+		if pair[0]=="tool": detail="Condição %d%%"%roundi(pct)
+		if pct<=20.0: warnings.append("Ferramenta gasta" if pair[0]=="tool" else "Colete gasto")
+	var full:bool=inv.slots_used()>=inv.capacity
+	if full: warnings.append("Sem espaços livres")
+	var title:String="Mãos livres" if gear.hand.is_empty() else Catalog.label(gear.hand)
+	var warning:=" · ".join(warnings)
+	if equipment_rings!=next or equipment_text!=title or equipment_detail!=detail or condition_warning!=warning or bag_full!=full:
+		equipment_rings=next
+		equipment_text=title
+		equipment_detail=detail
+		condition_warning=warning
+		bag_full=full
+		queue_redraw()
 
-func update_state(needs:RefCounted,yaw:float,in_car:bool)->void:
+func update_state(needs:RefCounted,yaw:float,in_car:bool,clock:String="",swimming:bool=false,is_building:bool=false)->void:
 	var next:Array[Dictionary]=[]
-	for row in [["health",needs.hp],["food",needs.food],["water",needs.water],["energy",needs.energy]]:
-		next.append({"id":row[0],"pct":roundf(row[1]),"tone":roundf(row[1])})
-	if needs.oxygen<99.0:
-		next.append({"id":"air","pct":roundf(needs.oxygen),"tone":roundf(needs.oxygen)})
+	for line in [["health",needs.hp],["food",needs.food],["water",needs.water],["energy",needs.energy]]:
+		var pct:=roundf(clampf(float(line[1]),0.0,100.0))
+		next.append({"id":line[0],"pct":pct,"tone":pct})
+	if swimming or needs.oxygen<99.0:
+		next.append({"id":"air","pct":roundf(needs.oxygen),"tone":0.0 if needs.oxygen<=10.0 else roundf(needs.oxygen)})
+	var wound:Dictionary=Wounds.state(needs.wound_state)
+	if not wound.is_empty():
+		var level:int=wound.severity
+		next.append({"id":"wound","pct":roundf(float(wound.remaining)*100.0/Wounds.DURATIONS[level]),"tone":0.0 if level>=2 else 20.0})
 	next.append_array(equipment_rings)
+	var warnings:Array[String]=[]
+	if needs.hp<=25.0: warnings.append("Vida baixa")
+	if needs.food<=25.0: warnings.append("Fome crítica" if needs.food<=10.0 else "Precisa comer")
+	if needs.water<=25.0: warnings.append("Sede crítica" if needs.water<=10.0 else "Precisa beber")
+	if needs.energy<=25.0: warnings.append("Energia baixa")
+	if needs.oxygen<=10.0: warnings.append("Oxigênio crítico · Suba à superfície")
+	if not wound.is_empty(): warnings.append("%s · %d s"%[Wounds.description(needs.wound_state),ceili(wound.remaining)])
 	var angle:=fposmod(snappedf(-rad_to_deg(yaw),0.5),360.0)
-	if next!=rings or angle!=bearing or driving!=in_car:
+	if next!=rings or angle!=bearing or driving!=in_car or clock_text!=clock or warnings!=active_warnings or building!=is_building:
 		rings=next
 		bearing=angle
 		driving=in_car
+		clock_text=clock
+		active_warnings=warnings
+		building=is_building
 		queue_redraw()
+
+func driver_rings()->Array[Dictionary]:
+	var result:Array[Dictionary]=[]
+	for ring in rings:
+		if ring.id in ["health","food","water","energy","air","wound"] and float(ring.tone)<=LOW_THRESHOLD:
+			result.append(ring)
+	return result
 
 func caption(at: Vector2,value: String,pixels: int=12,color: Color=NORMAL,width: float=-1.0,centered: bool=false) -> void:
 	var font: Font=ThemeDB.fallback_font
@@ -165,15 +220,40 @@ func draw_ring(item: Dictionary,at: Vector2) -> void:
 	draw_symbol(str(item.id),at,color)
 
 
+func ring_position(index:int)->Vector2:
+	var col:int=index%4
+	var row:int=floori(float(index)/4.0)
+	# Touch controls reserve the lower right; keep survival rings above them.
+	var y:float=size.y-24.0-row*42.0-18.0 if not touch_layout else 158.0+row*42.0
+	return Vector2(size.x-20.0-(3-col)*42.0-18.0,y)
+
 func _draw()->void:
-	if is_instance_valid(mirror_image) and mirror_image.visible:
-		draw_set_transform(Vector2(0,100))
-	draw_compass()
-	draw_set_transform(Vector2.ZERO)
-	for i in range(rings.size()):
-		var item:Dictionary=rings[i]
-		if driving:
-			if item.tone<=LOW_THRESHOLD:
-				draw_ring(item,Vector2(30,100+i*42))
-		else:
-			draw_ring(item,Vector2(size.x-30-(i%4)*42,size.y-67-floori(float(i)/4)*42))
+	var has_mirror:bool=driving and is_instance_valid(mirror_image) and mirror_image.visible
+	if has_mirror:
+		var rect:=mirror_rect()
+		draw_rect(rect.grow(5.0),Color("1b241e"))
+		draw_rect(rect.grow(5.0),Color("657567"),false,2.0)
+	if compass_visible:
+		if has_mirror: draw_set_transform(Vector2(0,mirror_rect().end.y+6.0))
+		draw_compass()
+		draw_set_transform(Vector2.ZERO)
+	if not clock_text.is_empty(): caption(Vector2(20,26),clock_text,14)
+	var y:=48.0
+	for message in active_warnings:
+		caption(Vector2(20,y),message,12,LOW)
+		y+=16.0
+	if driving:
+		var index:=0
+		for ring in driver_rings():
+			var at:=Vector2(30.0,maxf(94.0,y+16.0)+index*40.0)
+			if at.y>size.y-(250.0 if touch_layout else 175.0): break
+			draw_ring(ring,at)
+			index+=1
+		return
+	for i in rings.size(): draw_ring(rings[i],ring_position(i))
+	if not building:
+		var width:=minf(350.0,maxf(100.0,size.x*0.5-230.0))
+		var bottom:=size.y-43.0 if not touch_layout else size.y-258.0
+		caption(Vector2(20,bottom),equipment_text,15,NORMAL,width)
+		if not equipment_detail.is_empty(): caption(Vector2(20,bottom+20.0),equipment_detail,12,NORMAL,width)
+		if not condition_warning.is_empty(): caption(Vector2(20,y),condition_warning,12,LOW)

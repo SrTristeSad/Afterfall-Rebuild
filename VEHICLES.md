@@ -108,3 +108,7 @@ A câmera é temporária e retorna à preferência de primeira/terceira pessoa. 
 Motor, bateria, tanque, radiador e pneu usados e não instalados podem ser desmontados na bancada pelo espaço exato da mochila, preservando outras unidades. Peças novas e chassis excedentes são aceitos pela processadora. Consulte INDUSTRY.md para rendimentos.
 
 Após extinguir o incêndio, o painel de carcaça permite recuperar componentes internos que ainda têm condição positiva (na regra atual, a explosão destrói motor e tanque, portanto bateria e radiador são os sobreviventes possíveis). O serviço de 3,2 s conserva a condição e não pode ser repetido para o mesmo encaixe. Retirada interna é opcional antes do desmonte final; painéis, pneus e demais partes externas ainda seguem a regra anterior. Fogo ativo impede qualquer recuperação.
+
+## HUD de condução (0.10.10)
+
+Desenho original recuperado do Dead Harvest: combustível analógico à esquerda, velocímetro central com marcha e leitura digital, RPM analógico à direita. A linha de estado inclui condição do chassi e faróis reais; avisos de combustível e mecânica não são duplicados. V alterna câmera externa/interna; somente a câmera interna tem retrovisor central de baixa resolução (280 px de largura lógica máxima, render de 256 × 88 a até 15 Hz). Ao abrir inventário/porta-malas ou sair do veículo, o painel some. Apenas anéis críticos do motorista permanecem durante condução; não há indicador de carga ou retrovisores laterais. A interface de manutenção não foi modificada neste marco.

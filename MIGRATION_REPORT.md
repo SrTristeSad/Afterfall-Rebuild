@@ -73,3 +73,7 @@ A licença e a versão dos addons externos candidatos foram pesquisadas; nenhum 
 ## 0.10.9 — reaproveitamento visual da interface
 
 Tema `game/ui_identity.gd` e 11 ícones originais recuperados do Dead Harvest. HUD circular, bússola e retrovisor anteriormente adaptados permanecem; condição de ferramenta e proteção recuperada da lógica visual do legado com dados locais. Não foi transplantado o inventário inteiro do legado, pois depende de `rules`, `carry_slots`, `loot` e estado de partida incompatíveis. Recriada a interface industrial sobre os buffers persistentes e slots de mochila do Afterfall; as demais telas continuam necessitando revisão específica.
+
+## 0.10.10 — HUD em partida
+
+Reaproveitamento direto de `game/reticle.gd` e das rotinas gráficas de `game/survival_hud.gd` e `game/inventory_view.gd` (barra compacta), adaptadas ao estado local de sobrevivência, equipamento e veículo. O painel de inventário do legado não foi transplantado por decisão do autor. A interface de condução usa o desenho original de três mostradores, sem dependências do modelo de partida antigo, sem inventar indicadores para sistemas ausentes.

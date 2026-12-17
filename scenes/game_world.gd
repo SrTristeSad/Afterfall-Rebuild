@@ -309,8 +309,8 @@ func _physics_process(dt: float) -> void:
 	audio.paused=not player.active
 	audio.step(dt,player,stream.weather,elapsed,covered)
 	audio.vehicle_mix(fleet.cars.get(driver_id))
-	hud.render_vehicle(fleet.cars.get(driver_id))
-	hud.render(needs, elapsed, player.rotation.y, target_label(),stream.location(),stream.weather,covered,player.crouching)
+	hud.render_vehicle(fleet.cars.get(driver_id),player.vehicle_third)
+	hud.render(needs, elapsed, player.rotation.y, target_label(),stream.location(),stream.weather,covered,player.crouching,player.swimming,player.velocity.length()/5.0)
 	hud.survival_overlay.update_rearview(fleet.cars.get(driver_id),not player.vehicle_third,dt)
 
 func target_label() -> String:

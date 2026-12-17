@@ -59,15 +59,19 @@ var prompt: Label
 var feedback: Label
 var panel_feedback: Label
 var back_button: Button
-var reticle: Label
+var reticle: Control
 var panel: PanelContainer
 var heading: Label
 var list: VBoxContainer
-var bars: Dictionary = {}
 var selected_panel: String = ""
 var notice_timer: float = 0.0
 var quickbar: HBoxContainer
 var quick_buttons: Array[Button]=[]
+var quick_icons:Array[TextureRect]=[]
+var quick_values:Array[Label]=[]
+var compact_normal:StyleBoxFlat
+var compact_selected:StyleBoxFlat
+const Reticle=preload("res://interfaces/reticle.gd")
 var inventory_view: VBoxContainer
 var view_token: int=0
 var build_palette:Label
@@ -103,53 +107,26 @@ func _ready() -> void:
 	row.add_theme_constant_override("separation", 14)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stack.add_child(row)
-	for item in [["VIDA", Color("#c78978")], ["FOME", Color("#c0a36f")], ["SEDE", Color("#83aeb9")], ["ENERGIA", Color("#9fac89")]]:
-		var column := VBoxContainer.new()
-		column.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		row.add_child(column)
-		column.hide()
-		var label := Label.new()
-		label.text = item[0]
-		label.add_theme_font_size_override("font_size",12)
-		label.modulate = Color("#e6e1d6")
-		column.add_child(label)
-		var bar := ProgressBar.new()
-		bar.custom_minimum_size = Vector2(96, 8)
-		bar.show_percentage = false
-		var bg := StyleBoxFlat.new()
-		bg.bg_color = Color(0.08, 0.1, 0.09, 0.84)
-		var fill := StyleBoxFlat.new()
-		fill.bg_color = item[1]
-		bar.add_theme_stylebox_override("background", bg)
-		bar.add_theme_stylebox_override("fill", fill)
-		column.add_child(bar)
-		bars[item[0]] = bar
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(spacer)
 	status = Label.new()
 	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	status.add_theme_font_size_override("font_size", 17)
+	status.add_theme_font_size_override("font_size", 14)
 	status.add_theme_color_override("font_outline_color", Color("#202923"))
 	status.add_theme_constant_override("outline_size", 5)
 	row.add_child(status)
-	reticle = Label.new()
-	reticle.text = "·"
-	reticle.add_theme_font_size_override("font_size", 38)
-	reticle.add_theme_constant_override("outline_size", 4)
-	reticle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	reticle.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	reticle.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	reticle.offset_left = -18
-	reticle.offset_right = 18
-	reticle.offset_top = -24
-	reticle.offset_bottom = 24
+	reticle=Reticle.new()
+	reticle.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	root.add_child(reticle)
+	reticle.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	reticle.resized.connect(reticle.queue_redraw)
 	prompt = Label.new()
 	prompt.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	prompt.offset_left = -360
 	prompt.offset_right = 360
-	prompt.offset_top = 32
+	prompt.offset_top = 26
+	prompt.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	prompt.add_theme_constant_override("outline_size", 6)
 	root.add_child(prompt)
@@ -168,38 +145,69 @@ func _ready() -> void:
 	controls.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	controls.offset_left = -420
 	controls.offset_right = 420
-	controls.offset_top = -34
+	controls.offset_top = -20
+	controls.offset_bottom=-2
+	controls.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	controls.add_theme_font_size_override("font_size", 16)
+	controls.add_theme_font_size_override("font_size", 10)
 	controls.add_theme_constant_override("outline_size", 4)
 	root.add_child(controls)
 	quickbar=HBoxContainer.new()
 	quickbar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	quickbar.offset_left=-186
-	quickbar.offset_right=186
-	quickbar.offset_top=-112
-	quickbar.offset_bottom=-45
+	quickbar.offset_left=-136
+	quickbar.offset_right=136
+	quickbar.offset_top=-78
+	quickbar.offset_bottom=-23
+	quickbar.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	quickbar.add_theme_constant_override("separation",5)
 	quickbar.alignment=BoxContainer.ALIGNMENT_CENTER
 	root.add_child(quickbar)
 	dashboard=Dashboard.new()
 	root.add_child(dashboard)
 	dashboard.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	dashboard.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	dashboard.offset_left=-177
-	dashboard.offset_right=177
-	dashboard.offset_top=-190
-	dashboard.offset_bottom=-35
+	dashboard.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dashboard.hide()
+	# The compact survival hotbar from the legacy HUD, with Afterfall's own
+	# four bindings instead of the incompatible old inventory.
+	compact_normal=UI.panel_style(Color(0.05,0.07,0.06,0.66),Color(0.65,0.70,0.65,0.48),3.0,3)
+	compact_selected=UI.panel_style(Color(0.05,0.07,0.06,0.66),Color("d8ddd4"),3.0,3,2)
 	for i in range(4):
 		var button:=Button.new()
-		button.custom_minimum_size=Vector2(86,60)
+		button.custom_minimum_size=Vector2(52,48)
 		button.focus_mode=Control.FOCUS_NONE
-		button.expand_icon=true
-		button.add_theme_constant_override("icon_max_width",28)
+		button.add_theme_stylebox_override("normal",compact_normal)
+		button.add_theme_stylebox_override("disabled",compact_normal)
+		button.add_theme_stylebox_override("hover",compact_selected)
+		button.add_theme_stylebox_override("pressed",compact_selected)
 		button.pressed.connect(func() -> void: quick_requested.emit(i))
 		quickbar.add_child(button)
 		quick_buttons.append(button)
+		var content:=VBoxContainer.new()
+		content.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		button.add_child(content)
+		content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT,Control.PRESET_MODE_MINSIZE,4)
+		content.add_theme_constant_override("separation",1)
+		var top:=HBoxContainer.new()
+		top.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		content.add_child(top)
+		var key:=Label.new()
+		key.text=str(i+1)
+		key.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		key.add_theme_font_size_override("font_size",11)
+		top.add_child(key)
+		var image:=TextureRect.new()
+		image.custom_minimum_size=Vector2(24,24)
+		image.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+		image.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		image.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		top.add_child(image)
+		quick_icons.append(image)
+		var qty:=Label.new()
+		qty.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+		qty.add_theme_font_size_override("font_size",10)
+		qty.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		content.add_child(qty)
+		quick_values.append(qty)
 	build_palette=Label.new()
 	build_palette.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	build_palette.offset_left=-450
@@ -254,22 +262,15 @@ func _ready() -> void:
 	panel.hide()
 
 const Workbench=preload("res://systems/crafting/workbench.gd")
-const Wounds=preload("res://systems/survival/wounds.gd")
 
-func render(needs: RefCounted, elapsed: float, yaw: float, target_label: String, location: String = "",weather:Dictionary={},covered:bool=false,crouched:bool=false) -> void:
+func render(needs: RefCounted, elapsed: float, yaw: float, target_label: String, location: String = "",weather:Dictionary={},covered:bool=false,crouched:bool=false,swimming:bool=false,movement:float=0.0) -> void:
 	survival_overlay.visible=selected_panel.is_empty()
 	status.visible=selected_panel.is_empty()
-	controls.visible=selected_panel.is_empty()
-	survival_overlay.update_state(needs,yaw,driving)
-	bars.VIDA.value = needs.hp
-	bars.FOME.value = needs.food
-	bars.SEDE.value = needs.water
-	bars.ENERGIA.value = needs.energy
-	var directions := ["N", "NE", "L", "SE", "S", "SO", "O", "NO"]
-	var index := posmod(roundi(-rad_to_deg(yaw) / 45.0), 8)
-	status.text = "%s   |   %s%s" % [directions[index], Clock.clock_text(elapsed), "\n"+location if not location.is_empty() else ""]
+	controls.visible=selected_panel.is_empty() and not driving and not DisplayServer.is_touchscreen_available()
+	survival_overlay.update_state(needs,yaw,driving,Clock.clock_text(elapsed),swimming,build_palette.visible)
+	status.text=location
 	if not weather.is_empty():
-		status.text+="\nDia %d • %s | %s • %.0f°C" % [weather.day,weather.season,weather.label,weather.temperature]
+		status.text+=("\n" if not status.text.is_empty() else "")+"Dia %d • %s | %s • %.0f°C" % [weather.day,weather.season,weather.label,weather.temperature]
 	var conditions:PackedStringArray=[]
 	if covered:
 		conditions.append("Abrigo")
@@ -285,15 +286,13 @@ func render(needs: RefCounted, elapsed: float, yaw: float, target_label: String,
 		conditions.append("Sonolência")
 	if not conditions.is_empty():
 		status.text+="\n"+" · ".join(conditions)
-	var wound:=Wounds.description(needs.wound_state)
-	if not wound.is_empty():
-		status.text+="\n"+wound
 	prompt.text = target_label
-	prompt.visible = selected_panel.is_empty()
+	prompt.visible = selected_panel.is_empty() and not driving
 	reticle.visible = selected_panel.is_empty() and not driving
+	reticle.update_state(0.0,not target_label.is_empty(),driving,clampf(movement,0.0,1.0))
 	quickbar.visible=selected_panel.is_empty() and not driving and not build_palette.visible
 	dashboard.visible=selected_panel.is_empty() and driving
-	controls.text="W/S  Acelerar/ré     A/D  Direção     Espaço  Frear     H  Motor     V  Câmera     Clique dir.  Sair" if driving else "WASD  Mover     Mouse  Interagir     TAB  Mochila     V  Câmera     M  Mapa     ESC  Pausa"
+	controls.text="TAB  Mochila   ·   B  Construir   ·   V  Câmera   ·   M  Mapa   ·   ESC  Pausa"
 	feedback.offset_top=-244 if driving else -169
 	feedback.offset_bottom=-201 if driving else -126
 
@@ -327,10 +326,10 @@ func render_quick(inventory: RefCounted,equipment: RefCounted) -> void:
 	for i in range(quick_buttons.size()):
 		var key: String=equipment.quick[i]
 		var b:=quick_buttons[i]
-		b.text="%d  %s" % [i+1,str(inventory.amount(key)) if key!="" else "·"]
-		b.icon=Catalog.icon(key) if key!="" else null
+		quick_icons[i].texture=Catalog.icon(key) if key!="" else null
+		quick_values[i].text=str(inventory.amount(key)) if key!="" else "·"
 		b.tooltip_text=Catalog.label(key) if key!="" else "Atribua na mochila"
-		b.modulate=Color("#f3d397") if key!="" and equipment.hand==key else Color.WHITE
+		b.add_theme_stylebox_override("normal",compact_selected if key!="" and equipment.hand==key else compact_normal)
 		b.disabled=key=="" or inventory.amount(key)<=0
 
 func show_inventory(title: String,inventory: RefCounted,other: RefCounted,equipment: RefCounted) -> void:
@@ -677,10 +676,12 @@ func show_service_progress(title:String,progress:float)->void:
 func hide_service_progress()->void:
 	if is_instance_valid(service_box): service_box.hide()
 
-func render_vehicle(car:Node3D)->void:
+func render_vehicle(car:Node3D,third_person:bool=true)->void:
 	driving=is_instance_valid(car)
 	if driving:
-		dashboard.update_car(car)
+		dashboard.update_car(car,third_person)
+	else:
+		dashboard.clear()
 
 func vehicle_button(row:Dictionary,cargo:RefCounted,bag:RefCounted,action:String,key:String,title:String)->void:
 	var button:=action_button(title,func()->void:vehicle_action.emit(action,key))
