@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.7 — desmontagem visual progressiva de objetos
+- Seis tipos de objeto com 17 etapas distintas: geladeira (2 portas e gabinete), cadeira (encosto e base), estante (prateleiras e estrutura), caminhão (4 rodas e carroceria), televisão (tela e gabinete) e computador (tampa, placa-mãe e gabinete).
+- Malhas originais de portas e rodas se desprendem como visual físico temporário; cadeira e estante usam partição de triângulos do modelo licenciado. Novos modelos low-poly próprios para eletrônicos. Colisor é ajustado ao conjunto restante; o último clique remove o objeto.
+- Cada etapa tem rendimento explícito, transação atômica, marcador persistente e reconstrução visual. Saves v12 permanecem compatíveis, inclusive objetos já coletados. A validação rejeita marcadores fora da ordem.
+- Materiais finitos por objeto, sem respawn: portas da geladeira e rodas do caminhão geram sucata adicional, cadeira gera duas madeiras ao total; estante mantém duas madeiras. Eletrônicos entram na processadora existente.
+
 ## 0.10.6 — reciclagem de equipamentos e objetos do cenário
 - Dez receitas adicionais da processadora: cinco peças automotivas, três equipamentos industriais e duas embalagens; total 49 receitas. Sucata segue para a fornalha e moldes para a recicladora.
 - Cinco componentes usados podem ser desmontados por slot na bancada, conservando as demais unidades e bloqueando transação quando falta espaço.

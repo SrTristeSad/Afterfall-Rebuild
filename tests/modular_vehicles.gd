@@ -328,7 +328,55 @@ func test_part_transfer_and_build()->void:
 	verify(not Data.service(donor,cargo,full,"recover_part","tire_fr") and donor.components.tire_fr>0.0,"full bag preserves donor component")
 	await process_frame
 
+func test_prop_salvage()->void:
+	var rules=preload("res://systems/recycling/prop_salvage.gd")
+	var prop_class=preload("res://actors/props/salvage_prop.gd")
+	var models:Dictionary={
+		"casa_tv":["res://assets/industry/television_salvage.tscn",0.6,false,{"salvaged_electronics":1}],
+		"deposito_computador":["res://assets/industry/computer_salvage.tscn",0.6,false,{"scrap_steel":1}],
+		"casa_geladeira":["res://assets/furniture/kitchenFridge.glb",1.85,false,{"salvaged_appliance":1}],
+		"casa_cadeira":["res://assets/furniture/chair.glb",0.95,false,{"wood":1}],
+		"deposito_estante_vazia":["res://assets/furniture/bookcaseOpen.glb",1.85,false,{"wood":2}],
+		"oficina_caminhao":["res://assets/car/truck.glb",5.8,true,{"scrap_iron":12}]
+	}
+	for id in models:
+		var config:Array=models[id]
+		var prop:Node3D=prop_class.new()
+		root.add_child(prop)
+		prop.setup(id,config[0],config[1],config[2],id,config[3],0)
+		var collected:Array=[]
+		var initial_height:float=prop.collision.shape.size.y
+		var bag:=Inventory.new()
+		for index in rules.PROFILES[id].size():
+			var nodes:Array=prop.stage_nodes(index)
+			if index<rules.PROFILES[id].size()-1:
+				verify(not nodes.is_empty() and nodes.size()==rules.PROFILES[id][index].nodes.size(),id+" real stage meshes "+str(index))
+				for part in nodes: verify(part.visible,id+" part visible before removal")
+			var reward:Dictionary=prop.next_reward()
+			verify(not reward.is_empty() and bag.change(reward),id+" finite stage reward "+str(index))
+			prop.detach_current()
+			if id=="casa_cadeira" and index==0:
+				verify(prop.collision.shape.size.y<initial_height*0.7,"chair collision lowered after back removal")
+			for part in nodes: verify(not part.visible,id+" detached original hidden")
+			if index<rules.PROFILES[id].size()-1:
+				collected.append(rules.marker(id,index))
+				verify(rules.count(id,collected)==index+1 and rules.valid_markers(collected),id+" sequential markers")
+				var reload:Node3D=prop_class.new()
+				root.add_child(reload)
+				reload.setup(id,config[0],config[1],config[2],id,config[3],rules.count(id,collected))
+				for prior in index+1:
+					for part in reload.stage_nodes(prior): verify(not part.visible,id+" partial reload hides removed mesh")
+				reload.queue_free()
+			else:
+				collected.append(id)
+		verify(rules.count(id,collected)==rules.PROFILES[id].size() and prop.next_reward().is_empty(),id+" complete no further materials")
+		verify(prop.collision.shape!=null,id+" has solid collision during stripping")
+		prop.queue_free()
+		await process_frame
+	verify(not rules.valid_markers(["casa_geladeira:salvage_1"]) and not rules.valid_markers(["casa_cadeira:salvage_8"]),"invalid prop progress rejected")
+
 func run()->void:
+	await test_prop_salvage()
 	await test_part_transfer_and_build()
 	await test_inspection()
 	await test_repair_performance()

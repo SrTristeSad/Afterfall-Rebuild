@@ -1,4 +1,4 @@
-# Afterfall: Rebuild — 0.10.6
+# Afterfall: Rebuild — 0.10.7
 
 Sobrevivência sandbox pós-apocalíptica 3D, single-player e offline. Projeto autoral de SrTristeSad, construído em Godot 4/GDScript. **Marco pré-alfa**: mundo regional explorável e cadeia inicial de reaproveitamento, não o Alfa 1.
 
@@ -18,7 +18,7 @@ Na montadora, fabrique um chassi com 8 barras de aço, 4 chapas de ferro, 4 para
 
 ## Reciclagem de objetos e peças
 
-Mire em geladeiras danificadas e cadeiras das casas, estantes vazias dos depósitos ou caminhões abandonados das oficinas: o HUD mostra o material recuperável. Clique para desmontar. O objeto e sua colisão desaparecem definitivamente; mochila cheia preserva o objeto.
+Mire em geladeiras, cadeiras e televisões danificadas das casas, estantes vazias e computadores dos depósitos ou caminhões abandonados das oficinas. O HUD mostra a próxima peça, o progresso e o material recuperável. Clique para retirar cada etapa; a peça se desprende visualmente, e o objeto restante mantém colisão e estado. A remoção final elimina a geometria; mochila cheia preserva a etapa. A desmontagem parcial e final persiste no save.
 
 Peças automotivas novas, chassi excedente, motores industriais, circuitos, kits e embalagens vazias podem ser separados na **Processadora**. Peças usadas com desgaste individual são desmontadas pelo espaço exato da mochila na **Bancada de recuperação**, inclusive se quebradas. Em carcaças incendiadas, aguarde o fogo apagar ou use o extintor e recupere bateria e radiador sobreviventes pelo painel H (o fogo destrói motor e tanque na regra atual) antes do desmonte final.
 

@@ -11,7 +11,7 @@ Um JSON por semente em `user://worlds`. Dados globais: semente, posição em coo
 - Drops em `drops` conservam item, quantidade e posição local e, para objeto durável, condição; recuperação remove o registro.
 
 ## Reciclagem de objetos
-- Os IDs locais `casa_cadeira`, `casa_geladeira`, `deposito_estante_vazia` e `oficina_caminhao` usam a lista `collected` existente; a região não instancia a geometria retirada. Nenhum campo ou migração adicional.
+- IDs locais `casa_cadeira`, `casa_geladeira`, `deposito_estante_vazia`, `oficina_caminhao`, `casa_tv` e `deposito_computador` usam a lista `collected` existente. Marcadores `<id>:salvage_<etapa>` numerados a partir de zero guardam remoções parciais, sem lacunas; o ID base marca conclusão. Objetos completamente recuperados em versões antigas continuam ausentes. Nenhum campo ou migração adicional.
 
 ## Construção
 - Cada região pode guardar até 160 registros em `buildings`. IDs derivam dos encaixes; dados incluem tipo, célula, rotação, altura, integridade e passagem aberta/fechada.

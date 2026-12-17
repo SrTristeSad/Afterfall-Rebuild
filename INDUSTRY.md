@@ -1,4 +1,4 @@
-# Indústria universal — revisão 0.10.6
+# Indústria universal — revisão 0.10.7
 
 A economia continua baseada exclusivamente em recuperação: nenhum metal sai do solo. Sucata e objetos abandonados são recursos finitos. Carros, depósitos, oficinas mecânicas, propriedades rurais, clínicas e mercearias oferecem itens recuperáveis distintos.
 
@@ -30,7 +30,7 @@ Cinco receitas da montadora para veículos: motor automotivo, bateria, tanque e 
 
 ## Reciclagem de objetos e equipamentos (0.10.6)
 
-Geladeiras sem armazenamento nas casas, cadeiras, estantes vazias nos depósitos e caminhões abandonados nas oficinas são objetos sólidos recuperáveis. A mira mostra o resultado, a coleta é atômica e remove geometria/colisão; o ID em `collected` evita reaparecimento. Geladeira de mercearia e demais recipientes de armazenamento continuam disponíveis para evitar destruição de conteúdo. Não há desmontagem por submalhas para os móveis neste marco.
+Geladeiras sem armazenamento nas casas, cadeiras, estantes vazias nos depósitos e caminhões abandonados nas oficinas são objetos sólidos recuperáveis. A mira mostra o resultado, a coleta é atômica e remove geometria/colisão; o ID em `collected` evita reaparecimento. Geladeira de mercearia e demais recipientes de armazenamento continuam disponíveis para evitar destruição de conteúdo. Na 0.10.6 a desmontagem era instantânea; substituída pelo fluxo progressivo abaixo na 0.10.7.
 
 | Entrada na processadora | Saída | Tempo |
 |---|---|---:|
@@ -48,3 +48,16 @@ Geladeiras sem armazenamento nas casas, cadeiras, estantes vazias nos depósitos
 Na bancada, as unidades usadas com desgaste não entram nos buffers agregados da indústria. Selecione diretamente o slot pelo percentual de condição e confirme a desmontagem: motor, bateria, tanque e pneu retornam os mesmos materiais acima; radiador retorna 1 sucata de ferro. Unidades quebradas também são recicláveis. Não se perde nem se altera outra unidade; se os produtos não couberem, a ação é recusada. As quantidades são parâmetros de jogo, não um procedimento físico/químico real.
 
 Como correção de economia, a receita de pneu danificado retorna 1 borracha e 1 aço, não 3/2. O ciclo fabricar → instalar → retirar → triturar consome mais borracha do que retorna; o aço exige nova fundição/moldagem. As receitas novas reutilizam as máquinas existentes, buffers e rede; não é necessária uma máquina exclusiva por peça. Saves v12 anteriores mantêm os materiais já produzidos; lotes ainda ativos usam a receita corrigida ao terminar.
+
+## Desmontagem visual progressiva (0.10.7)
+
+| Objeto | Etapas | Total recuperável |
+|---|---|---|
+| Geladeira doméstica | Porta congelador, porta principal, gabinete e mecanismo | 2 sucatas de ferro + 1 eletrodoméstico |
+| Cadeira | Encosto, assento e pés | 2 madeiras |
+| Estante vazia | Prateleiras, estrutura lateral | 2 madeiras |
+| Caminhão | Quatro rodas separadas, carroceria/chassi | 4 pneus danificados + ferro já definido por semente (10–14) |
+| Televisão | Tela, eletrônica/gabinete | 1 vidro quebrado + 1 eletrônico |
+| Computador | Tampa, placa-mãe, gabinete | 2 sucatas de aço + 1 eletrônico |
+
+Mire e clique no objeto do mundo: o HUD indica a próxima etapa e rendimento. O objeto só avança quando o inventário recebe os recursos. Malhas removidas se desprendem como efeito físico temporário (não são um segundo item coletável). A colisão simplificada acompanha o conjunto restante; a última etapa retira o objeto. A cadeira e a estante usam divisão geométrica por altura, não reconstrução de juntas de marcenaria. A peça solta dura 3 s; o progresso é persistente, o efeito transitório não. As máquinas e receitas existentes não foram alteradas. Volumes são balanceamento técnico inicial.

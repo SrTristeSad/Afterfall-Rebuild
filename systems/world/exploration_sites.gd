@@ -105,6 +105,7 @@ static func build(region: Node3D, plan: Dictionary) -> void:
 			stash(region,site,"deposito_caixa",Vector3(-3.4,0.12,1.5),{"scrap_iron":5+posmod(region.seed_value,5),"wood":4,"clean_water":2})
 			stash(region,site,"deposito_estoque",Vector3(3.4,0.12,2.3),{"scrap_iron":4,"canned_food":3})
 			region.salvage_prop(site,"deposito_estante_vazia","res://assets/furniture/bookcaseOpen.glb",Vector3(3.6,0.12,0),1.85,"Estante vazia",{"wood":2})
+			region.salvage_prop(site,"deposito_computador","res://assets/industry/computer_salvage.tscn",Vector3(-3.7,0.12,-2.8),0.60,"Computador abandonado",{"scrap_steel":1},false,PI/2)
 			region.pickup("deposito_entulho","recovered_rubble",4,Vector3(-1.6,0.12,2.8),0.46,site)
 			region.pickup("deposito_aparelho","salvaged_appliance",1,Vector3(0.2,0.12,2.8),0.55,site)
 			region.pickup("deposito_placa","scrap_iron",3,Vector3(-3.2,0.12,-1.6),0.55,site)

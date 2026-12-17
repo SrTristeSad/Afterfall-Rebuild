@@ -1,4 +1,8 @@
-# Testes — 0.10.6 (17/12/2026)
+# Testes — 0.10.7 (17/12/2026)
+
+Godot 4.8 stable, Linux headless: 1.179 verificações de regressão, 478 de veículos/objetos modulares, 169 de jornada e 78 de reintegração. **Total: 1.904 verificações sem falhas.** Regressão geral verifica mira, mochila cheia, três etapas da geladeira, visibilidade individual das portas, distribuição de materiais, save parcial, rejeição de etapa fora da ordem e remoção definitiva. Testes modulares instanciam seis modelos, verificam as malhas e 17 etapas, restauração dos estados parciais, rendimento finito, redução da altura do colisor da cadeira e ausência de recompensa após conclusão. Importação, exportação PCK de 4.810.088 bytes e boot externo aprovados. Aparência e desempenho em hardware não avaliados.
+
+## Histórico 0.10.6
 
 Godot 4.8 stable, Linux headless: 1.174 verificações de regressão, 384 de veículos modulares, 169 de jornada e 78 de reintegração. **Total: 1.805 verificações sem falhas.** A regressão executa todas as 49 receitas e o ciclo fabricação/instalação/retirada/processamento do pneu sem ganho de material. Valida desmontagem de slot específico com condição individual, proteção contra falta de espaço, mira e remoção da geladeira física, persistência no save e recuperação de peças pelo HUD real em bancada e carcaça após extinguir o fogo. Importação, exportação PCK de 4.787.436 bytes e boot externo aprovados. Renderização, áudio e desempenho em hardware ainda pendentes.
 

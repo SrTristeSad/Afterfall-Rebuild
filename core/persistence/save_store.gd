@@ -53,6 +53,7 @@ static func valid_region_state(value: Variant,elapsed:float=0.0,sector:String="0
 		if not id is String or id.is_empty() or id.length()>80 or seen.has(id):
 			return false
 		seen[id]=true
+	if not preload("res://systems/recycling/prop_salvage.gd").valid_markers(collected): return false
 	if value.has("threat"):
 		var threat: Variant=value.threat
 		if not threat is Dictionary or seen.has("zombie_0"):

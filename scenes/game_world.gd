@@ -340,7 +340,7 @@ Clique posicionar · R girar · Esc cancelar"
 			title += " • atacar (clique esq.)"
 		"bench":
 			title += " • fabricar, reparar, desmontar"
-		"salvage":
+		"salvage","prop_salvage":
 			title += " → "+Workbench.describe(current_target.get_meta("payload",{}))
 		"recycler":
 			title += " • %d ferro fundido | 1 barra por molde" % foundry.liquid
@@ -487,6 +487,17 @@ func interact() -> void:
 			sync_equipment()
 			var item:String=reward.keys()[0]
 			hud.notice("Recuperado: %s ×%d"%[Catalog.label(item),reward[item]])
+			if not owner.targets.has(id): current_target=null
+		"prop_salvage":
+			var reward:Dictionary=owner.strip_prop(id,inventory)
+			if reward.is_empty():
+				hud.notice("Mochila cheia. A peça permanece no objeto.")
+				return
+			player.animate_attack(false)
+			audio.effect("impact")
+			noise_timer=0.8
+			sync_equipment()
+			hud.notice("Recuperado: "+Workbench.describe(reward))
 			if not owner.targets.has(id): current_target=null
 		"pickup", "salvage", "harvest_tree", "drop_pickup":
 			if owner.collected.has(id):

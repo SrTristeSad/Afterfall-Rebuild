@@ -6,6 +6,8 @@ const Paths = preload("res://systems/world/rural_paths.gd")
 const Layout = preload("res://systems/world/world_layout.gd")
 const Donor=preload("res://actors/vehicles/abandoned_car.gd")
 const Salvage=preload("res://systems/vehicles/donor_salvage.gd")
+const PropSalvage=preload("res://systems/recycling/prop_salvage.gd")
+const SalvageProp=preload("res://actors/props/salvage_prop.gd")
 const Model = preload("res://components/model_fit.gd")
 const Catalog = preload("res://data/item_catalog.gd")
 const Storage = preload("res://systems/inventory/regional_storage.gd")
@@ -267,10 +269,26 @@ func add_prop(parent: Node3D, path: String, at: Vector3, size: float, solid: boo
 # rendering and collision on later visits, without changing older loot IDs.
 func salvage_prop(parent:Node3D,id:String,path:String,at:Vector3,size:float,title:String,reward:Dictionary,by_width:bool=false,yaw:float=0.0)->Node3D:
 	if collected.has(id): return null
-	var prop:=add_prop(parent,path,at,size,true,by_width)
+	var prop:=SalvageProp.new()
+	parent.add_child(prop)
+	prop.position=at
 	prop.rotation.y=yaw
-	register_target(prop,id,title+" • desmontar", "salvage",reward)
+	prop.setup(id,path,size,by_width,title,reward,PropSalvage.count(id,collected))
+	register_target(prop,id,str(prop.get_meta("title")),"prop_salvage",prop.next_reward())
 	return prop
+
+func strip_prop(id:String,inventory:RefCounted)->Dictionary:
+	if not PropSalvage.PROFILES.has(id) or not targets.has(id) or collected.has(id): return {}
+	var prop:Node3D=targets[id]
+	var index:int=prop.progress
+	var reward:Dictionary=prop.next_reward()
+	if reward.is_empty() or not inventory.change(reward): return {}
+	prop.detach_current()
+	if prop.progress>=PropSalvage.PROFILES[id].size():
+		mark_collected(id)
+	else:
+		collected.append(PropSalvage.marker(id,index))
+	return reward
 
 func register_target(node: Node3D, id: String, title: String, action: String, payload: Dictionary = {}) -> void:
 	node.set_meta("target_id", id)
@@ -355,6 +373,7 @@ func make_house(at: Vector2 = Vector2(0,-1.0)) -> void:
 	table.name = "Mesa"
 	salvage_prop(house,"casa_cadeira","res://assets/furniture/chair.glb",Vector3(-2.25,0.18,1.10),0.95,"Cadeira abandonada",{"wood":1})
 	salvage_prop(house,"casa_geladeira","res://assets/furniture/kitchenFridge.glb",Vector3(-3.18,0.18,-2.22),1.85,"Geladeira danificada",{"salvaged_appliance":1})
+	salvage_prop(house,"casa_tv","res://assets/industry/television_salvage.tscn",Vector3(3.22,0.18,-0.05),0.60,"Televisão danificada",{"salvaged_electronics":1},false,-PI/2)
 	var cabinet := add_prop(house, "res://assets/furniture/kitchenCabinet.glb", Vector3(-1.5, 0.18, -2.22), 0.93)
 	register_storage("casa_armario",cabinet,"Armário da cozinha",{})
 	var bed := add_prop(house, "res://assets/furniture/bedSingle.glb", Vector3(2.55, 0.18, -1.70), 0.66)
@@ -666,7 +685,7 @@ func mark_collected(id: String) -> void:
 		multi.set_instance_transform(data[1], Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.001), Vector3(0,-100,0)))
 		tree_instances.erase(id)
 		node.queue_free()
-	elif id in ["carro_sucata","posto_carro"] or node.get_meta("action","")=="salvage":
+	elif id in ["carro_sucata","posto_carro"] or node.get_meta("action","") in ["salvage","prop_salvage"]:
 		node.collision_layer=0
 		node.hide()
 		node.queue_free()
