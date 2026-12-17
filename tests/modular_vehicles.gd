@@ -392,6 +392,12 @@ func run()->void:
 		car.refresh_fire()
 		verify(not Fire.burning(row) and not is_instance_valid(car.fire_art),"fire stops and wreck released")
 		verify(not Data.service(row,cargo,bag,"repair","chassis"),"destroyed chassis irreparable")
+		var radiator:float=row.components.radiator
+		if radiator>0.0:
+			verify(Data.service(row,cargo,bag,"recover_part","radiator") and row.components.radiator==0.0,"cooled wreck yields surviving radiator")
+			verify(bag.slot(bag.best_usable_slot("used_vehicle_radiator")).condition==roundi(radiator*100),"wreck part keeps wear")
+			verify(not Data.service(row,cargo,bag,"recover_part","radiator"),"wreck part cannot be recovered twice")
+
 		verify(not Data.service(row,cargo,bag,"scrap"),"wreck shell blocked until remaining parts removed")
 		for key in Data.STRIP_OUTPUT.keys()+Data.PANEL_PARTS.keys():
 			if Data.strip_reward(row,key)!="":

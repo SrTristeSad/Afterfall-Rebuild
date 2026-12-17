@@ -340,6 +340,8 @@ Clique posicionar · R girar · Esc cancelar"
 			title += " • atacar (clique esq.)"
 		"bench":
 			title += " • fabricar, reparar, desmontar"
+		"salvage":
+			title += " → "+Workbench.describe(current_target.get_meta("payload",{}))
 		"recycler":
 			title += " • %d ferro fundido | 1 barra por molde" % foundry.liquid
 	return "Clique  ·  " + title
@@ -504,6 +506,10 @@ func interact() -> void:
 				var parts: Array[String] = []
 				for key in delta:
 					parts.append("%s ×%d" % [Catalog.label(key), delta[key]])
+				if action=="salvage":
+					player.animate_attack(false)
+					audio.effect("impact")
+					noise_timer=0.8
 				if action == "drop_pickup":
 					owner.remove_drop(id)
 				else:
@@ -1602,7 +1608,10 @@ func step_vehicle_work(dt:float)->void:
 	if service_job.is_empty(): return
 	var id:String=service_job.id
 	var car:Node3D=fleet.cars.get(id)
-	if not is_instance_valid(car) or needs.hp<service_job.hp or player.position.distance_to(car.position)>5.5 or car.record.components.chassis<=0.0:
+	if not is_instance_valid(car) or needs.hp<service_job.hp or player.position.distance_to(car.position)>5.5:
+		cancel_vehicle_work(false)
+		return
+	if VehicleData.Fire.burning(car.record) or (car.record.components.chassis<=0.0 and service_job.action!="recover_part"):
 		cancel_vehicle_work(false)
 		return
 	service_job.time+=dt

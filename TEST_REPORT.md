@@ -1,4 +1,8 @@
-# Testes — 0.10.5 (17/12/2026)
+# Testes — 0.10.6 (17/12/2026)
+
+Godot 4.8 stable, Linux headless: 1.174 verificações de regressão, 384 de veículos modulares, 169 de jornada e 78 de reintegração. **Total: 1.805 verificações sem falhas.** A regressão executa todas as 49 receitas e o ciclo fabricação/instalação/retirada/processamento do pneu sem ganho de material. Valida desmontagem de slot específico com condição individual, proteção contra falta de espaço, mira e remoção da geladeira física, persistência no save e recuperação de peças pelo HUD real em bancada e carcaça após extinguir o fogo. Importação, exportação PCK de 4.787.436 bytes e boot externo aprovados. Renderização, áudio e desempenho em hardware ainda pendentes.
+
+## Histórico 0.10.5
 
 Godot 4.8 stable, Linux headless: 1.079 verificações de regressão, 375 de veículos modulares, 169 de jornada e 78 de reintegração. **Total: 1.701 verificações sem falhas.** A regressão inclui a fabricação na montadora, retirada do chassi, prévia pelo inventário, confirmação física e validação do save. Testes modulares transferem motor, bateria, tanque, radiador e pneu preservando condição individual (inclusive 43,27%), bloqueiam duplicação e mochila cheia, completam o chassi e verificam partida/aceleração. Importação, exportação PCK de 4.785.724 bytes e boot externo aprovados. Renderização, contato da ferramenta e FPS em hardware ainda não avaliados.
 

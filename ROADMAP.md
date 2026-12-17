@@ -33,6 +33,7 @@ O planejamento e os trinta requisitos de Alfa permanecem integralmente em AGENTS
 | 0.10.3 Serviço visual | Trabalho no mundo com câmera, personagem, ferramenta, progresso, consumo atômico e cancelamento. |
 | 0.10.4 Inspeção física | Mira por peça, painel contextual, indicadores visuais de ausência/desgaste e vazamentos; recuperação elimina sinais. |
 | 0.10.5 Transplante e montagem | Peças usadas individuais e instalação em outros carros; fabricação, posicionamento de chassi e montagem funcional com peças novas/usadas. |
+| 0.10.6 Reciclagem circular | Processadora com dez receitas adicionais, bancada para cinco peças usadas, móveis e equipamentos reais recuperáveis, componentes de carcaça e eliminação de ciclo de pneus. |
 | Alfa 1 | Não concluído. |
 
 Marcos representam sistemas conectados, e não mera quantidade de arquivos.

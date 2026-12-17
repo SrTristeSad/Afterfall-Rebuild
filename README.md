@@ -1,4 +1,4 @@
-# Afterfall: Rebuild — 0.10.5
+# Afterfall: Rebuild — 0.10.6
 
 Sobrevivência sandbox pós-apocalíptica 3D, single-player e offline. Projeto autoral de SrTristeSad, construído em Godot 4/GDScript. **Marco pré-alfa**: mundo regional explorável e cadeia inicial de reaproveitamento, não o Alfa 1.
 
@@ -15,6 +15,14 @@ Mire em um veículo recuperável parado e pressione H. O diagnóstico indica por
 Mire em um motor, bateria, radiador, tanque ou pneu instalado e escolha **Retirar componente utilizável para mochila**. A peça usada ocupa um espaço individual da mochila e conserva sua condição. Em outro carro com o encaixe vazio, escolha a peça pelo slot e condição no painel. Peças novas continuam disponíveis na indústria; remover tanque descarta o combustível.
 
 Na montadora, fabrique um chassi com 8 barras de aço, 4 chapas de ferro, 4 parafusos e 2 componentes mecânicos (24 s). Retire o produto e, no Tab, selecione **Montar chassi**. Mire no solo seco e plano; R gira e clique confirma a prévia verde. Instale motor, bateria, tanque, radiador, rodagem e demais componentes pelos serviços existentes. Abasteça para dirigir. O chassi usa a carroceria do compacto já existente; não é um modelo de quadro estrutural separado.
+
+## Reciclagem de objetos e peças
+
+Mire em geladeiras danificadas e cadeiras das casas, estantes vazias dos depósitos ou caminhões abandonados das oficinas: o HUD mostra o material recuperável. Clique para desmontar. O objeto e sua colisão desaparecem definitivamente; mochila cheia preserva o objeto.
+
+Peças automotivas novas, chassi excedente, motores industriais, circuitos, kits e embalagens vazias podem ser separados na **Processadora**. Peças usadas com desgaste individual são desmontadas pelo espaço exato da mochila na **Bancada de recuperação**, inclusive se quebradas. Em carcaças incendiadas, aguarde o fogo apagar ou use o extintor e recupere bateria e radiador sobreviventes pelo painel H (o fogo destrói motor e tanque na regra atual) antes do desmonte final.
+
+O fluxo não cria metais: processadora separa materiais, fornalha recebe sucata, recicladora molda os produtos fundidos. Reaproveitar uma peça inteira conserva mais recursos do que destruí-la. Consulte [INDUSTRY.md](INDUSTRY.md).
 
 ## Configurações e Android
 

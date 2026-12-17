@@ -21,7 +21,14 @@ const DISMANTLE := {
 	"axe":{"scrap_iron":1},
 	"vest":{"scrap_iron":1,"cloth":1},
 	"hoe":{"scrap_iron":1},
-	"rod":{"wood":1}
+	"rod":{"wood":1},
+	# Condition-bearing parts stay in physical slots until irreversibly separated.
+	# Yields never exceed the corresponding manufactured part.
+	"used_vehicle_engine":{"scrap_steel":2,"scrap_copper":1,"mechanical_parts":1},
+	"used_vehicle_battery":{"scrap_copper":1,"scrap_plastic":1,"electronic_parts":1},
+	"used_vehicle_tank":{"scrap_iron":2,"scrap_plastic":1},
+	"used_vehicle_radiator":{"scrap_iron":1},
+	"used_vehicle_tire":{"rubber":1,"scrap_steel":1}
 }
 const REPAIR_AMOUNT:=40
 

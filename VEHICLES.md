@@ -102,3 +102,9 @@ A câmera é temporária e retorna à preferência de primeira/terceira pessoa. 
 - Montadora: 8 barras de aço, 4 chapas de ferro, 4 parafusos e 2 componentes mecânicos, 24 s. Na mochila selecione o chassi e **Montar chassi**; R gira, clique confirma, Esc cancela. O solo deve estar seco, aproximadamente plano, dentro do setor carregado e sem interseção de objetos.
 - Chassi novo usa a carroceria compacta existente, sem modelo de quadro estrutural separado. Todos os demais componentes, capô, tampa e combustível começam ausentes; montagem visível ocorre com serviços, peças novas/usadas e materiais já existentes. Rodas, pneus e suspensão são necessários para rodagem, motor/bateria/tanque/combustível para partida. Vidro ausente fica invisível. Não há exigência de acabamento cosmético para dirigir.
 - Até 32 chassis fabricados por mundo, IDs estáveis, inclusive os já desmontados; save v12 preserva peças, condições, posição, cargo e demais dados. Nenhuma alteração retroativa na bateria de mundos existentes.
+
+## Reciclagem de peças (0.10.6)
+
+Motor, bateria, tanque, radiador e pneu usados e não instalados podem ser desmontados na bancada pelo espaço exato da mochila, preservando outras unidades. Peças novas e chassis excedentes são aceitos pela processadora. Consulte INDUSTRY.md para rendimentos.
+
+Após extinguir o incêndio, o painel de carcaça permite recuperar componentes internos que ainda têm condição positiva (na regra atual, a explosão destrói motor e tanque, portanto bateria e radiador são os sobreviventes possíveis). O serviço de 3,2 s conserva a condição e não pode ser repetido para o mesmo encaixe. Retirada interna é opcional antes do desmonte final; painéis, pneus e demais partes externas ainda seguem a regra anterior. Fogo ativo impede qualquer recuperação.

@@ -1,4 +1,4 @@
-# Indústria universal — revisão 0.9.6
+# Indústria universal — revisão 0.10.6
 
 A economia continua baseada exclusivamente em recuperação: nenhum metal sai do solo. Sucata e objetos abandonados são recursos finitos. Carros, depósitos, oficinas mecânicas, propriedades rurais, clínicas e mercearias oferecem itens recuperáveis distintos.
 
@@ -16,14 +16,35 @@ A economia continua baseada exclusivamente em recuperação: nenhum metal sai do
 |---|---:|---|
 | Fornalha | 6 | Fundir ferro, aço, alumínio, cobre, vidro e aquecer plástico; consome madeira. |
 | Recicladora | 14 | Moldar barras, chapas, tubos, parafusos, engrenagens, fios, recipientes, painéis e garrafas. |
-| Processadora | 5 | Separar eletrodomésticos, eletrônicos, pneus, motores, entulho; fornece sucata e componentes. |
+| Processadora | 15 | Separar objetos danificados, peças novas, motores, circuitos, kits e embalagens; fornece sucata e componentes. |
 | Serraria | 2 | Tábuas, vigas e serragem de madeira. |
 | Misturadora | 3 | Composto, ração vegetal, concreto reciclado; devolve a garrafa. |
-| Montadora | 4 | Motor industrial, circuito, machado e kit de peças. |
+| Montadora | 9 | Motor industrial, circuito, machado, kit de peças e cinco componentes automotivos. |
 
-**39 receitas industriais** em `systems/industry/recipes.gd`, com duração de 4–24 segundos. Vários componentes já são recursos de construção e produção; outros serão utilizados no marco de automação e veículos. Custos, capacidades, duração e alcance são parâmetros técnicos provisórios.
+**49 receitas industriais** em `systems/industry/recipes.gd`, com duração de 4–24 segundos. Vários componentes já são recursos de construção e produção; outros serão utilizados no marco de automação e veículos. Custos, capacidades, duração e alcance são parâmetros técnicos provisórios.
 
 A partir de 0.7, existem energia, esteiras, tubos térmicos e repetição opcional por lote. Veja [AUTOMATION.md](AUTOMATION.md). Pendente: braços, sensores, tanques térmicos, calor e perdas térmicas, modelagem/validação estética mais detalhada e automação opcional. Processamento manual continua possível.
 
 ## Peças automotivas (0.8.0)
 Cinco receitas da montadora para veículos: motor automotivo, bateria, tanque e pneu (12 s), além do chassi (24 s); consulte RECIPES.md e VEHICLES.md. O combustível automotivo é recuperado, não fabricado.
+
+## Reciclagem de objetos e equipamentos (0.10.6)
+
+Geladeiras sem armazenamento nas casas, cadeiras, estantes vazias nos depósitos e caminhões abandonados nas oficinas são objetos sólidos recuperáveis. A mira mostra o resultado, a coleta é atômica e remove geometria/colisão; o ID em `collected` evita reaparecimento. Geladeira de mercearia e demais recipientes de armazenamento continuam disponíveis para evitar destruição de conteúdo. Não há desmontagem por submalhas para os móveis neste marco.
+
+| Entrada na processadora | Saída | Tempo |
+|---|---|---:|
+| Motor automotivo | 2 sucatas de aço + 1 cobre + 1 componente mecânico | 10 s |
+| Bateria automotiva | 1 sucata de cobre + 1 plástico + 1 componente eletrônico | 8 s |
+| Tanque automotivo vazio | 2 sucatas de ferro + 1 plástico | 7 s |
+| Pneu utilizável ou danificado | 1 borracha + 1 sucata de aço | 6 s |
+| Chassi não instalado | 3 sucatas de aço + 5 de ferro | 12 s |
+| Motor industrial | 2 sucatas de aço + 1 cobre + 1 componente mecânico | 9 s |
+| Circuito | 1 componente eletrônico + 1 plástico | 6 s |
+| Kit de peças | 1 sucata de ferro + 1 componente mecânico | 6 s |
+| 2 garrafas vazias | 1 vidro quebrado | 5 s |
+| Galão vazio | 1 plástico | 5 s |
+
+Na bancada, as unidades usadas com desgaste não entram nos buffers agregados da indústria. Selecione diretamente o slot pelo percentual de condição e confirme a desmontagem: motor, bateria, tanque e pneu retornam os mesmos materiais acima; radiador retorna 1 sucata de ferro. Unidades quebradas também são recicláveis. Não se perde nem se altera outra unidade; se os produtos não couberem, a ação é recusada. As quantidades são parâmetros de jogo, não um procedimento físico/químico real.
+
+Como correção de economia, a receita de pneu danificado retorna 1 borracha e 1 aço, não 3/2. O ciclo fabricar → instalar → retirar → triturar consome mais borracha do que retorna; o aço exige nova fundição/moldagem. As receitas novas reutilizam as máquinas existentes, buffers e rede; não é necessária uma máquina exclusiva por peça. Saves v12 anteriores mantêm os materiais já produzidos; lotes ainda ativos usam a receita corrigida ao terminar.

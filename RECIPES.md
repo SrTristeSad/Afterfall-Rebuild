@@ -20,7 +20,7 @@ Na grade 2×2 também são permitidos composto e semente de maçã; todas as set
 
 As receitas/serviços da bancada são definidos em `systems/crafting/workbench.gd`. Tecido finito em despensas e postos médicos; estoques alterados no save não são reabastecidos. Equipamento quebrado pode ser reparado; desmontagem é irreversível e recupera menos material do que a fabricação. Parâmetros iniciais de balanceamento, não definitivos.
 
-Não gerar metal de terra, árvores ou eventos repetidos. Estoque cheio rejeita sem perda. Aço, cobre, alumínio, vidro e plástico têm processamento no painel universal. As 39 receitas industriais e seus limites estão em [INDUSTRY.md](INDUSTRY.md); as duas primeiras linhas desta tabela mantêm o modo rápido da oficina original.
+Não gerar metal de terra, árvores ou eventos repetidos. Estoque cheio rejeita sem perda. Aço, cobre, alumínio, vidro e plástico têm processamento no painel universal. As 49 receitas industriais e seus limites estão em [INDUSTRY.md](INDUSTRY.md); as duas primeiras linhas desta tabela mantêm o modo rápido da oficina original.
 
 O tratamento de água é uma abstração de jogo. A água bruta não é consumível. A cozinha usa recipientes existentes e guarda até 6 produtos/em processamento. A água não cria recipientes nem metais.
 

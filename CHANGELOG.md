@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.6 — reciclagem de equipamentos e objetos do cenário
+- Dez receitas adicionais da processadora: cinco peças automotivas, três equipamentos industriais e duas embalagens; total 49 receitas. Sucata segue para a fornalha e moldes para a recicladora.
+- Cinco componentes usados podem ser desmontados por slot na bancada, conservando as demais unidades e bloqueando transação quando falta espaço.
+- Cadeiras, geladeiras e estantes vazias reais tornam-se recuperáveis; caminhões coletados deixam de permanecer como geometria sem interação. IDs de coleta persistem; recipientes de armazenamento permanecem intactos.
+- Recuperação opcional de componentes internos sobreviventes em carcaças após extinção do fogo, com serviço temporizado.
+- Corrigido ciclo de criação de recursos por fabricação, retirada e trituração de pneus: agora recupera 1 borracha e 1 sucata de aço, inclusive em lotes ativos ao migrar. Save v12 mantido.
+
 ## 0.10.5 — transplante de peças e construção de veículos
 - Motor, bateria, radiador, tanque e pneus podem ser retirados como unidades usadas e instalados em encaixes vazios de outro veículo, preservando condição individual. Serviço temporizado e atômico; tanque retirado perde o combustível.
 - Montadora fabrica chassi, mochila inicia posicionamento com modelo translúcido, rotação e colisão. Carro construído começa sem componentes e combustível, aceita peças novas/usadas e salva posição, carga e condição.

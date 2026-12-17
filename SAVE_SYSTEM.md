@@ -10,6 +10,9 @@ Um JSON por semente em `user://worlds`. Dados globais: semente, posição em coo
 - Recipientes regionais conservam totais em `containers` e a disposição exata em `container_slots`. Um recipiente esvaziado continua explicitamente vazio; reorganizações sem alteração de quantidade também são salvas.
 - Drops em `drops` conservam item, quantidade e posição local e, para objeto durável, condição; recuperação remove o registro.
 
+## Reciclagem de objetos
+- Os IDs locais `casa_cadeira`, `casa_geladeira`, `deposito_estante_vazia` e `oficina_caminhao` usam a lista `collected` existente; a região não instancia a geometria retirada. Nenhum campo ou migração adicional.
+
 ## Construção
 - Cada região pode guardar até 160 registros em `buildings`. IDs derivam dos encaixes; dados incluem tipo, célula, rotação, altura, integridade e passagem aberta/fechada.
 - Baús construídos usam os próprios IDs nos registros de recipientes; referências órfãs e estruturas sem apoio são rejeitadas.

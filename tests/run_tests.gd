@@ -997,6 +997,7 @@ func run() -> void:
 	await test_construction(world,origin_region)
 	await test_farming(world,world.stream.regions[Vector2i.ZERO])
 	await test_wildlife(world,world.stream.regions[Vector2i.ZERO])
+	await test_recycling(world,world.stream.regions[Vector2i.ZERO])
 	await test_industry(world,world.stream.regions[Vector2i.ZERO])
 	test_network_data()
 	await test_network_world(world,world.stream.regions[Vector2i.ZERO])
@@ -1353,6 +1354,64 @@ func test_wildlife(world:Node3D,region:Node3D)->void:
 		verify(is_instance_valid(region.deer),"deer population returns after game-clock cooldown")
 		verify(region.fish_cells.is_empty(),"fish pressure expires after game-clock cooldown")
 		verify(Save.validate(world.snapshot(),world.seed_value),"recovered environment save consistent")
+
+func test_recycling(world:Node3D,region:Node3D)->void:
+	# Recycle exact worn units, not the best or last slot of the same ID.
+	var parts:=Inventory.new()
+	verify(parts.add_record("used_vehicle_engine",1,4327) and parts.add_record("used_vehicle_engine",1,8612),"two differently worn motors in bag")
+	var before:Array=parts.slots_snapshot()
+	verify(Workbench.service(parts,0,"dismantle",false) and parts.slots_snapshot()==before,"recycling preview does not consume")
+	verify(Workbench.service(parts,0,"dismantle") and parts.amount("used_vehicle_engine")==1 and parts.slot(1).condition==8612,"recycle exact recovered motor")
+	verify(parts.amount("scrap_steel")==2 and parts.amount("scrap_copper")==1 and parts.amount("mechanical_parts")==1,"motor recovered material yield")
+	var limited:=Inventory.new()
+	limited.capacity=1
+	limited.add_record("used_vehicle_battery",1,1200)
+	verify(not Workbench.service(limited,0,"dismantle") and limited.slot(0).condition==1200,"full inventory preserves recovered unit")
+	for item in ["used_vehicle_battery","used_vehicle_tank","used_vehicle_radiator","used_vehicle_tire"]:
+		var single:=Inventory.new()
+		single.add_record(item,1,0)
+		verify(Workbench.service(single,0,"dismantle") and single.amount(item)==0,"broken part recyclable "+item)
+	# Fabricate a tire, install it, strip it and process it. No material gain.
+	var bag:=Inventory.new()
+	bag.change({"rubber":2,"steel_bar":1})
+	var assembler:=Machine.make("assembler")
+	Machine.select(assembler,"vehicle_tire")
+	verify(Machine.deposit(assembler,bag,"rubber",2) and Machine.deposit(assembler,bag,"steel_bar",1),"tire manufacturing inputs")
+	verify(Machine.start(assembler,0.0) and Machine.step(assembler,12.0) and Machine.withdraw(assembler,bag,"output","vehicle_tire",1),"manufactured new tire")
+	var car:=VehicleData.create("sedan_0",Vector3.ZERO)
+	car.components.tire_fl=0.0
+	verify(VehicleData.service(car,Inventory.new(),bag,"replace","tire_fl") and VehicleData.service(car,Inventory.new(),bag,"strip","tire_fl"),"install and strip new tire")
+	var processor:=Machine.make("processor")
+	Machine.select(processor,"tire")
+	verify(Machine.deposit(processor,bag,"salvaged_tire",1) and Machine.start(processor,0.0) and Machine.step(processor,6.0),"process installed tire")
+	verify(processor.output=={"rubber":1,"scrap_steel":1},"tire loop strictly loses rubber and cannot create steel")
+	# Real modeled refrigerator, storage-independent, persists after collection.
+	world.inventory=Inventory.new()
+	world.equipment=Gear.new()
+	var fridge:Node3D=region.targets["casa_geladeira"]
+	var stand:Vector3=region.house.global_position+Vector3(-2.85,0.23,-1.1)
+	await aim(world,"casa_geladeira",stand)
+	verify(world.current_target==fridge,"fridge has actual ray target")
+	world.inventory.change({"apple":96})
+	world.interact()
+	verify(region.targets.has("casa_geladeira") and not region.collected.has("casa_geladeira"),"full bag prevents removing fridge")
+	world.inventory=Inventory.new()
+	world.interact()
+	await settle()
+	verify(not region.targets.has("casa_geladeira") and region.collected.has("casa_geladeira") and not is_instance_valid(fridge),"fridge geometry and collision removed")
+	verify(world.inventory.amount("salvaged_appliance")==1,"fridge yields recoverable appliance")
+	var saved:Dictionary=world.snapshot()
+	verify(Save.validate(saved,world.seed_value) and saved.regions["0,0"].collected.has("casa_geladeira"),"collected furniture persisted")
+	# Actual HUD exact-slot dismantling while at bench.
+	var bench:Node3D=region.targets["bench"]
+	world.inventory.add_record("used_vehicle_battery",1,2950)
+	await aim(world,"bench",bench.global_position+Vector3(0,0.12,1.5))
+	world.interact()
+	verify(world.hud.selected_panel=="workbench","real bench opens with recovered component")
+	var index:int=world.inventory.best_usable_slot("used_vehicle_battery")
+	world.hud.workbench_requested.emit("dismantle","used_vehicle_battery",index)
+	verify(world.inventory.amount("used_vehicle_battery")==0 and world.inventory.amount("scrap_copper")==1,"HUD dismantles battery into material")
+	world.toggle_pause()
 
 func test_industry(world:Node3D,region:Node3D)->void:
 	# Every recipe is executable and all intermediate IDs are known.
@@ -1970,6 +2029,7 @@ func test_vehicle_world(main:Node,world:Node3D)->void:
 	await settle(9)
 	var restored:Node3D=main.game
 	verify(restored.driver_id=="sedan_0" and restored.player.driving,"reload resumes driver seat")
+	verify(restored.stream.state_by_key["0,0"].collected.has("casa_geladeira"),"furniture recovery survives real reload")
 	var loaded:Node3D=restored.fleet.cars["sedan_0"]
 	verify(not loaded.running and loaded.position.distance_to(Vector3(saved.vehicles.sedan_0.position[0],saved.vehicles.sedan_0.position[1],saved.vehicles.sedan_0.position[2]))<0.25,"reload parked safely with engine off")
 	verify(restored.fleet.cargo.sedan_0.amount("apple")==3 and restored.fleet.cargo.sedan_0.slot(axe_slot).condition==83,"trunk slots and durability restored")
@@ -2020,6 +2080,14 @@ func test_vehicle_world(main:Node,world:Node3D)->void:
 		restored.open_vehicle_service(pickup.id)
 		restored.hud.vehicle_action.emit("extinguish","")
 		verify(not VehicleData.Fire.burning(pickup.record) and restored.inventory.amount("fire_extinguisher")==0,"actual extinguisher HUD action works")
+		var remaining_radiator:float=pickup.record.components.radiator
+		if remaining_radiator>0.0:
+			restored.open_vehicle_service(pickup.id)
+			restored.hud.vehicle_action.emit("recover_part","radiator")
+			verify(not restored.service_job.is_empty(),"cooled wreck starts component recovery")
+			await wait_vehicle_work(restored)
+			verify(pickup.record.components.radiator==0.0 and restored.inventory.amount("used_vehicle_radiator")==1,"cooled wreck recovery finishes in world")
+
 
 	# Manufacture and position a chassis using the real inventory placement flow.
 	restored.inventory=Inventory.new()

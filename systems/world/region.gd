@@ -263,6 +263,15 @@ func add_prop(parent: Node3D, path: String, at: Vector3, size: float, solid: boo
 		collider(root, Vector3(0, bounds.y / 2, 0), bounds)
 	return root
 
+# Salvage props are actual world geometry; collected IDs suppress both
+# rendering and collision on later visits, without changing older loot IDs.
+func salvage_prop(parent:Node3D,id:String,path:String,at:Vector3,size:float,title:String,reward:Dictionary,by_width:bool=false,yaw:float=0.0)->Node3D:
+	if collected.has(id): return null
+	var prop:=add_prop(parent,path,at,size,true,by_width)
+	prop.rotation.y=yaw
+	register_target(prop,id,title+" • desmontar", "salvage",reward)
+	return prop
+
 func register_target(node: Node3D, id: String, title: String, action: String, payload: Dictionary = {}) -> void:
 	node.set_meta("target_id", id)
 	node.set_meta("region_coord",coord)
@@ -344,8 +353,8 @@ func make_house(at: Vector2 = Vector2(0,-1.0)) -> void:
 	# Real licensed props. Their interaction and collision are separate.
 	var table := add_prop(house, "res://assets/furniture/table.glb", Vector3(-2.25, 0.18, -0.35), 0.92)
 	table.name = "Mesa"
-	add_prop(house, "res://assets/furniture/chair.glb", Vector3(-2.25, 0.18, 1.10), 0.95)
-	add_prop(house, "res://assets/furniture/kitchenFridge.glb", Vector3(-3.18, 0.18, -2.22), 1.85)
+	salvage_prop(house,"casa_cadeira","res://assets/furniture/chair.glb",Vector3(-2.25,0.18,1.10),0.95,"Cadeira abandonada",{"wood":1})
+	salvage_prop(house,"casa_geladeira","res://assets/furniture/kitchenFridge.glb",Vector3(-3.18,0.18,-2.22),1.85,"Geladeira danificada",{"salvaged_appliance":1})
 	var cabinet := add_prop(house, "res://assets/furniture/kitchenCabinet.glb", Vector3(-1.5, 0.18, -2.22), 0.93)
 	register_storage("casa_armario",cabinet,"Armário da cozinha",{})
 	var bed := add_prop(house, "res://assets/furniture/bedSingle.glb", Vector3(2.55, 0.18, -1.70), 0.66)
@@ -657,7 +666,7 @@ func mark_collected(id: String) -> void:
 		multi.set_instance_transform(data[1], Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.001), Vector3(0,-100,0)))
 		tree_instances.erase(id)
 		node.queue_free()
-	elif id in ["carro_sucata","posto_carro"]:
+	elif id in ["carro_sucata","posto_carro"] or node.get_meta("action","")=="salvage":
 		node.collision_layer=0
 		node.hide()
 		node.queue_free()

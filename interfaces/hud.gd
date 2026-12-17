@@ -488,13 +488,14 @@ func open_workbench(inventory:RefCounted)->void:
 	for i in range(inventory.capacity):
 		var item:Dictionary=inventory.slot(i)
 		var id:String=item.get("id","")
-		if not Workbench.REPAIRS.has(id):
+		if not Workbench.REPAIRS.has(id) and not Workbench.DISMANTLE.has(id):
 			continue
 		var line:=Label.new()
-		line.text="%s · espaço %d · condição %d/%d"%[Catalog.label(id),i+1,item.condition,Catalog.max_condition(id)]
+		line.text="%s · espaço %d · condição %.2f%%"%[Catalog.label(id),i+1,100.0*float(item.condition)/Catalog.max_condition(id)]
 		list.add_child(line)
-		var repair:=action_button("Reparar +%d — %s"%[Workbench.REPAIR_AMOUNT,Workbench.describe(Workbench.REPAIRS[id])],func()->void:workbench_requested.emit("repair",id,i))
-		repair.disabled=not Workbench.service(inventory,i,"repair",false)
+		if Workbench.REPAIRS.has(id):
+			var repair:=action_button("Reparar +%d — %s"%[Workbench.REPAIR_AMOUNT,Workbench.describe(Workbench.REPAIRS[id])],func()->void:workbench_requested.emit("repair",id,i))
+			repair.disabled=not Workbench.service(inventory,i,"repair",false)
 		var dismantle:=action_button("Desmontar → "+Workbench.describe(Workbench.DISMANTLE[id]),func()->void:workbench_requested.emit("dismantle",id,i))
 		dismantle.disabled=not Workbench.service(inventory,i,"dismantle",false)
 	panel.show()
@@ -930,6 +931,12 @@ func open_vehicle_wreck(row:Dictionary,cargo:RefCounted,bag:RefCounted)->void:
 		var title:String="Capô" if key=="hood" else ("Tampa traseira" if key=="tailgate" else VehicleMechanics.COMPONENT_NAMES[VehicleMechanics.COMPONENT_KEYS.find(key)])
 		var strip:=action_button(title+" · "+("retirada concluída" if item=="" else Catalog.label(item)),func()->void:vehicle_action.emit("strip_ground",key))
 		strip.disabled=item==""
+	vehicle_label("Componentes internos sobreviventes · recuperação opcional")
+	for key in ["engine","battery","tank","radiator"]:
+		var condition:float=row.components[key]
+		if condition<=0.0: continue
+		var title:String="Recuperar %s · %.2f%%"%[VehicleData.component_name(key),condition]
+		vehicle_button(row,cargo,bag,"recover_part",key,title)
 	add_vehicle_scrap_button(row,cargo,bag)
 	panel.show()
 

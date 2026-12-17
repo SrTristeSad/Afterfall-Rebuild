@@ -104,14 +104,12 @@ static func build(region: Node3D, plan: Dictionary) -> void:
 			# Shelving, cartons and a loading-side salvage object.
 			stash(region,site,"deposito_caixa",Vector3(-3.4,0.12,1.5),{"scrap_iron":5+posmod(region.seed_value,5),"wood":4,"clean_water":2})
 			stash(region,site,"deposito_estoque",Vector3(3.4,0.12,2.3),{"scrap_iron":4,"canned_food":3})
-			region.add_prop(site,"res://assets/furniture/bookcaseOpen.glb",Vector3(3.6,0.12,0),1.85)
+			region.salvage_prop(site,"deposito_estante_vazia","res://assets/furniture/bookcaseOpen.glb",Vector3(3.6,0.12,0),1.85,"Estante vazia",{"wood":2})
 			region.pickup("deposito_entulho","recovered_rubble",4,Vector3(-1.6,0.12,2.8),0.46,site)
 			region.pickup("deposito_aparelho","salvaged_appliance",1,Vector3(0.2,0.12,2.8),0.55,site)
 			region.pickup("deposito_placa","scrap_iron",3,Vector3(-3.2,0.12,-1.6),0.55,site)
 		"garage":
-			var truck: Node3D=region.add_prop(site,"res://assets/car/truck.glb",Vector3(1.9,0.12,0.6),5.8,true,true)
-			truck.rotation.y=PI/2
-			salvage(region,truck,"oficina_caminhao","Caminhão abandonado",{"scrap_iron":10+posmod(region.seed_value,5)})
+			region.salvage_prop(site,"oficina_caminhao","res://assets/car/truck.glb",Vector3(1.9,0.12,0.6),5.8,"Caminhão abandonado",{"scrap_iron":10+posmod(region.seed_value,5)},true,PI/2)
 			var bench := StaticBody3D.new()
 			site.add_child(bench)
 			bench.position=Vector3(-3.4,0.12,2.3)
@@ -153,7 +151,3 @@ static func build(region: Node3D, plan: Dictionary) -> void:
 static func stash(region: Node3D, parent: Node3D, id: String, at: Vector3, items: Dictionary) -> void:
 	var crate: Node3D=region.add_prop(parent,"res://assets/furniture/cardboardBoxClosed.glb",at,0.73)
 	region.register_storage(id,crate,"Caixa de armazenamento",items)
-
-static func salvage(region: Node3D,node: Node3D,id: String,title: String,items: Dictionary) -> void:
-	if not region.collected.has(id):
-		region.register_target(node,id,title+" • recuperar sucata","salvage",items)
