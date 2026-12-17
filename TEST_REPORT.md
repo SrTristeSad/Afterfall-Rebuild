@@ -1,4 +1,16 @@
-# Testes — 0.9.0 (16/12/2026)
+# Testes — 0.9.1 (16/12/2026)
+
+Godot 4.8 stable, Linux headless. **986 verificações, zero falhas** na segunda execução após correção do cache. A primeira execução detectou duas falhas de reuso; o cache agora conserva o conjunto do setor ao descarregá-lo. Registros de jogo continuam no formato v12.
+
+- Menu real: configurações, rejeição de semente inválida, criação de mundo pelo menu.
+- Preferências: quatro presets, personalizado com limites e persistência, aplicação em mundo ativo e retorno à pausa.
+- Toque: duas ações simultâneas, dois dedos sobre uma ação, liberação independente, arraste de câmera concomitante e liberação geral ao desativar o controle. Entradas e callbacks headless não substituem interação física.
+- Streaming: telemetria e cache limitado, malha de colisão/terreno reaproveitada, continuidade da regressão de cinco dias (100 HP, 7 madeiras restantes).
+- Benchmark independente: 20 cargas, média 87,95 ms, cinco hits, frio 114,20 ms, quente 9,22 ms, pico 129,07 ms. Não é FPS.
+- Build nativa Windows/Android: pipeline CI configurado; verificar execução/artefatos. Nenhuma instalação ou avaliação em hardware foi feita localmente.
+
+## Histórico 0.9.0
+
 
 Godot 4.8 stable, Linux headless; lógica, física, cenas e callbacks reais dos controles. Não equivale a avaliação visual, auditiva ou de desempenho em dispositivo.
 

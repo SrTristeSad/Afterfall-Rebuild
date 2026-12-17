@@ -29,6 +29,8 @@ const Recipes=preload("res://systems/industry/recipes.gd")
 var machines:Dictionary={}
 
 var terrain := Terrain.new()
+var shrub_meshes:Array[MultiMesh]=[]
+var ground_bundle:Dictionary={}
 var vegetation := Vegetation.new()
 var coord := Vector2i.ZERO
 var description: Dictionary = {}
@@ -97,7 +99,7 @@ func setup(world_seed: int, region_coord: Vector2i, profile: RefCounted, state: 
 	coord = region_coord
 	seed_value = Layout.region_seed(world_seed,coord)
 	description = profile.descriptions[coord]
-	terrain = profile.build(coord)
+	terrain = profile.build(coord) if ground_bundle.is_empty() else ground_bundle.terrain
 	collected.assign(state.get("collected",[]))
 	storage.setup(state)
 	machines=state.get("machines",{}).duplicate(true)
@@ -182,40 +184,45 @@ func make_ground(profile: RefCounted) -> void:
 	ground.name = "Terrain"
 	add_child(ground)
 	var mesh := MeshInstance3D.new()
-	mesh.mesh = terrain.make_mesh(profile,Layout.origin(coord))
-	var shader := ShaderMaterial.new()
-	shader.shader = preload("res://shaders/terrain.gdshader")
-	shader.set_shader_parameter("surface_grain", Terrain.ground_grain())
-	# Road edges meet the same coordinates in adjacent regions. Spurs connect sites.
-	var mask := Image.create(480,480,false,Image.FORMAT_R8)
-	mask.fill(Color.BLACK)
-	for z in range(-122,123):
-		stamp_road(mask,Vector2(road_x(z),z))
-	for x in range(-122,123):
-		stamp_road(mask,Vector2(x,16))
-	if coord == Vector2i.ZERO:
-		for z in range(2,17):
-			stamp_road(mask,Vector2(12,z))
-		for x in range(-9,1):
-			stamp_road(mask,Vector2(x,5))
-	elif description.kind != "forest":
-		var site: Vector2 = description.at
-		for x in range(floori(minf(0,site.x)),ceili(maxf(0,site.x))+1):
-			stamp_road(mask,Vector2(x,site.y+5))
-	if not extra_site.is_empty():
-		var at: Vector2=extra_site.at
-		for z in range(16,ceili(at.y-4)+1):
-			stamp_road(mask,Vector2(at.x,z))
-	shader.set_shader_parameter("roads_enabled",true)
-	shader.set_shader_parameter("region_origin",Layout.origin(coord))
-	shader.set_shader_parameter("road_mask",ImageTexture.create_from_image(mask))
-	mesh.material_override = shader
+	if ground_bundle.is_empty():
+		ground_bundle={"terrain":terrain,"mesh":terrain.make_mesh(profile,Layout.origin(coord))}
+		var shader := ShaderMaterial.new()
+		shader.shader = preload("res://shaders/terrain.gdshader")
+		shader.set_shader_parameter("surface_grain", Terrain.ground_grain())
+		# Road edges meet the same coordinates in adjacent regions. Spurs connect sites.
+		var mask := Image.create(480,480,false,Image.FORMAT_R8)
+		mask.fill(Color.BLACK)
+		for z in range(-122,123):
+			stamp_road(mask,Vector2(road_x(z),z))
+		for x in range(-122,123):
+			stamp_road(mask,Vector2(x,16))
+		if coord == Vector2i.ZERO:
+			for z in range(2,17):
+				stamp_road(mask,Vector2(12,z))
+			for x in range(-9,1):
+				stamp_road(mask,Vector2(x,5))
+		elif description.kind != "forest":
+			var site: Vector2 = description.at
+			for x in range(floori(minf(0,site.x)),ceili(maxf(0,site.x))+1):
+				stamp_road(mask,Vector2(x,site.y+5))
+		if not extra_site.is_empty():
+			var at: Vector2=extra_site.at
+			for z in range(16,ceili(at.y-4)+1):
+				stamp_road(mask,Vector2(at.x,z))
+		shader.set_shader_parameter("roads_enabled",true)
+		shader.set_shader_parameter("region_origin",Layout.origin(coord))
+		shader.set_shader_parameter("road_mask",ImageTexture.create_from_image(mask))
+		ground_bundle.shader=shader
+		ground_bundle.shape=ground_bundle.mesh.create_trimesh_shape()
+		ground_bundle.water=terrain.make_water_mesh()
+	mesh.mesh=ground_bundle.mesh
+	mesh.material_override=ground_bundle.shader
 	ground.add_child(mesh)
 	var col := CollisionShape3D.new()
-	col.shape = mesh.mesh.create_trimesh_shape()
+	col.shape = ground_bundle.shape
 	ground.add_child(col)
 	var water_mesh := MeshInstance3D.new()
-	water_mesh.mesh = terrain.make_water_mesh()
+	water_mesh.mesh = ground_bundle.water
 	if water_mesh.mesh.get_surface_count() == 0:
 		water_mesh.free()
 		return
@@ -539,6 +546,11 @@ func make_shrubs() -> void:
 		mesh.multimesh = multi
 		mesh.material_override = vegetation.wind_material()
 		add_child(mesh)
+		shrub_meshes.append(multi)
+
+func set_shrub_density(percent:int)->void:
+	for multi in shrub_meshes:
+		multi.visible_instance_count=roundi(multi.instance_count*percent/100.0)
 
 func register_storage(id: String,node: Node3D,title: String,initial: Dictionary) -> void:
 	storage.register(id,initial)

@@ -139,11 +139,13 @@ func animate_attack(axe: bool) -> void:
 	attack_animation_timer=0.55
 	play_animation("Slash" if axe else "Punch")
 
+var look_sensitivity:float=1.0
+
 func look(relative: Vector2) -> void:
 	if driving:
 		return
-	rotate_y(-relative.x * 0.0027)
-	pitch = clampf(pitch-relative.y * 0.0027, -1.35, 1.35)
+	rotate_y(-relative.x * 0.0027 * look_sensitivity)
+	pitch = clampf(pitch-relative.y * 0.0027 * look_sensitivity, -1.35, 1.35)
 	view.rotation.x = pitch
 
 func set_driving(car:Node3D,enabled:bool)->void:

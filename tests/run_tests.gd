@@ -27,6 +27,8 @@ const Machine=preload("res://systems/industry/machine.gd")
 const Woodland=preload("res://systems/ecosystem/woodland.gd")
 const VehicleData=preload("res://systems/vehicles/vehicle_data.gd")
 const VehicleMechanics=preload("res://systems/vehicles/mechanics.gd")
+const Prefs=preload("res://core/settings/preferences.gd")
+const Touch=preload("res://interfaces/touch_controls.gd")
 var failures := 0
 var checks := 0
 
@@ -65,6 +67,11 @@ func run() -> void:
 	# Never touch a real player save, including on Windows.
 	Save.directory = "user://afterfall_test_%d_%d" % [OS.get_process_id(),Time.get_ticks_usec()]
 	Audio.prefs_path="user://afterfall_test_audio_%d.cfg" % OS.get_process_id()
+	Prefs.path="user://afterfall_test_graphics_%d.cfg" % OS.get_process_id()
+	for id in Prefs.IDS.slice(0,4):
+		verify(Prefs.save(Prefs.preset(id)) and Prefs.read().profile==id,"graphics profile persisted: "+id)
+	verify(Prefs.save({"profile":"custom","rain":999,"distance":-1,"shrubs":-25,"sensitivity":9.0}) and Prefs.read().rain==360 and Prefs.values().distance==20 and Prefs.values().shrubs==0 and Prefs.values().sensitivity==2.5,"custom settings clamped and loaded")
+	Prefs.save(Prefs.preset("medium"))
 	var wet_weather:Dictionary={}
 	var rain_at:float=0.0
 	for cycle in range(1,35,2):
@@ -269,9 +276,58 @@ func run() -> void:
 	root.add_child(main)
 	await settle()
 	verify(is_instance_valid(main.menu),"main menu boots")
-	main.enter_world(638412,{})
+	main.show_settings()
+	await settle()
+	verify(is_instance_valid(main.settings_page) and not main.menu.visible,"main menu graphics settings accessible")
+	main.settings_page.queue_free()
+	main.settings_page=null
+	main.menu.show()
+	main.seed_input.text="invalid"
+	main.new_world()
+	verify(main.game==null and not main.message.text.is_empty(),"invalid seed rejected in actual menu")
+	main.seed_input.text="638412"
+	main.new_world()
 	await settle(8)
 	var world: Node3D = main.game
+	world.toggle_pause()
+	world.hud.settings_requested.emit()
+	verify(world.hud.selected_panel=="settings" and not world.player.active,"graphics settings accessible while game paused")
+	Prefs.save(Prefs.preset("very_low"))
+	world.hud.graphics_changed.emit()
+	verify(not world.stream.sun.shadow_enabled and world.stream.rain.amount==60,"low graphics applied to live world")
+	for multi in world.region.shrub_meshes:
+		verify(multi.visible_instance_count==roundi(multi.instance_count*0.25),"decorative shrub budget applied")
+	Prefs.save(Prefs.preset("medium"))
+	world.apply_settings()
+	world.toggle_pause()
+	verify(world.hud.selected_panel=="pause" and not world.player.active,"back from settings preserves pause")
+	world.toggle_pause()
+	var touch:=Touch.new()
+	world.add_child(touch)
+	touch.setup(world.player,world.hud)
+	await settle()
+	var forward:Vector2=touch.controls[0].get_global_rect().get_center()
+	var jump:Vector2=touch.jump_button.get_global_rect().get_center()
+	touch.press_finger(1,forward)
+	touch.press_finger(2,forward)
+	touch.press_finger(3,jump)
+	verify(Input.is_action_pressed("move_forward") and Input.is_action_pressed("jump"),"multitouch simultaneous movement and jump")
+	touch.release_finger(1)
+	verify(Input.is_action_pressed("move_forward"),"same action retained until last finger lifts")
+	var yaw:float=world.player.rotation.y
+	var look_at:=Vector2(root.get_visible_rect().size.x*0.65,80)
+	touch.press_finger(4,look_at)
+	var touch_drag:=InputEventScreenDrag.new()
+	touch_drag.index=4
+	touch_drag.position=look_at
+	touch_drag.relative=Vector2(30,0)
+	root.push_input(touch_drag)
+	verify(not is_equal_approx(world.player.rotation.y,yaw) and Input.is_action_pressed("move_forward"),"native camera drag while another finger moves")
+	world.player.rotation.y=yaw
+	touch.set_enabled(false)
+	verify(not Input.is_action_pressed("move_forward") and not Input.is_action_pressed("jump") and touch.fingers.is_empty(),"modal release clears all touch inputs")
+	touch.queue_free()
+	await settle()
 	verify(world.audio.loops.size()==3 and world.audio.enemy.stream==null,"bounded audio controller with 3 ambience tracks")
 	world.audio.set_level("effects",0.0)
 	verify(world.audio.levels.effects==0 and world.audio.levels.ambience>0,"separate volume controls")
@@ -879,6 +935,7 @@ func run() -> void:
 			DirAccess.remove_absolute(Save.directory.path_join(file))
 		DirAccess.remove_absolute(Save.directory)
 	DirAccess.remove_absolute(Audio.prefs_path)
+	DirAccess.remove_absolute(Prefs.path)
 	print("Afterfall: %d verificações, %d falhas." % [checks,failures])
 	call_deferred("quit",1 if failures else 0)
 
@@ -1920,6 +1977,14 @@ func test_long_survival(world:Node3D)->void:
 	verify(saved.regions["0,0"].buildings.size()>0 and saved.regions["0,0"].plots.size()>0 and saved.regions["0,0"].network.devices.size()>0 and Inventory.totals(saved.vehicles.sedan_0.cargo).get("apple",0)==3,"five-day world retains construction farming automation and car cargo")
 	verify(Save.write(world.seed_value,saved) and Save.validate(Save.read(world.seed_value),world.seed_value),"long world writes and reads safely")
 	var metrics:Dictionary=world.stream.generation_metrics()
+	verify(metrics.cache_size<=world.stream.CACHE_LIMIT,"terrain cache bounded")
+	var ground:Dictionary=world.stream.regions[Vector2i.ZERO].ground_bundle
+	var previous_hits:int=world.stream.cache_hits
+	world.stream.unload_region(Vector2i.ZERO)
+	world.stream.load_region(Vector2i.ZERO)
+	verify(world.stream.cache_hits==previous_hits+1 and world.stream.regions[Vector2i.ZERO].ground_bundle.mesh==ground.mesh,"reload reuses immutable ground mesh")
+	var cache_metrics:Dictionary=world.stream.generation_metrics()
+	print("Afterfall ground cache: %d hits, %d retained; cold %.2f ms, warm %.2f ms."%[cache_metrics.cache_hits,cache_metrics.cache_size,cache_metrics.cold_mean_ms,cache_metrics.warm_mean_ms])
 	verify(int(metrics.count)>=9 and int(metrics.loaded)<=9 and float(metrics.peak_ms)>=float(metrics.mean_ms),"stream metrics and bounded active sectors")
 	print("Afterfall generation telemetry: %d regions, mean %.2f ms, peak %.2f ms; %d active."%[metrics.count,metrics.mean_ms,metrics.peak_ms,metrics.loaded])
 	print("Afterfall five-day survival: drinks=%d fish=%d rests=%d HP=%.1f wood=%d"%[drinks,fish_count,rests,world.needs.hp,world.inventory.amount("wood")])

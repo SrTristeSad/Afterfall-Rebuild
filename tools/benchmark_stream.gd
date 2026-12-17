@@ -12,7 +12,7 @@ func run()->void:
 		for i in range(15):
 			await process_frame
 	var stats:=world.generation_metrics()
-	print("Stream regions=%d mean_ms=%.2f peak_ms=%.2f active=%d"%[stats.count,stats.mean_ms,stats.peak_ms,stats.loaded])
+	print("Stream regions=%d mean_ms=%.2f peak_ms=%.2f active=%d cache_hits=%d cache_size=%d cold_ms=%.2f warm_ms=%.2f"%[stats.count,stats.mean_ms,stats.peak_ms,stats.loaded,stats.cache_hits,stats.cache_size,stats.cold_mean_ms,stats.warm_mean_ms])
 	world.queue_free()
 	for i in range(5): await process_frame
 	quit(0 if stats.loaded<=9 and stats.count>9 else 1)

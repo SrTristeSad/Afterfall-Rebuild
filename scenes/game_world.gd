@@ -35,6 +35,8 @@ var fleet:Node3D
 var driver_id:String=""
 var vehicle_storage_id:String=""
 var vehicle_service_id:String=""
+const Prefs=preload("res://core/settings/preferences.gd")
+var touch: CanvasLayer
 var region: Node3D
 var stream: Node3D
 var player: CharacterBody3D
@@ -128,20 +130,24 @@ func setup(world_seed: int, snapshot: Dictionary) -> void:
 	hud.save_requested.connect(save_world)
 	hud.menu_requested.connect(return_to_menu)
 	hud.interact_requested.connect(interact)
+	hud.attack_requested.connect(attack_target)
+	hud.settings_requested.connect(hud.open_settings)
+	hud.graphics_changed.connect(apply_settings)
 	hud.camera_requested.connect(player.toggle_camera)
 	hud.inventory_requested.connect(toggle_inventory)
 	if DisplayServer.is_touchscreen_available() or OS.has_feature("mobile"):
-		var touch := Touch.new()
+		touch = Touch.new()
 		add_child(touch)
 		touch.setup(player,hud)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if not DisplayServer.is_touchscreen_available() else Input.MOUSE_MODE_VISIBLE
+	apply_settings()
 	hud.notice("Explore a casa à sua frente. Recupere comida, água e sucata." if snapshot.is_empty() else "Mundo restaurado. " + stream.location())
 	stream.update_light(elapsed)
 	sync_equipment()
 	if snapshot.get("driven_vehicle","")!="" and needs.hp>0:
 		enter_vehicle(snapshot.driven_vehicle)
 	if needs.hp <= 0:
-		player.active = false
+		set_active(false)
 		hud.open_pause(true)
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
@@ -237,7 +243,7 @@ func _physics_process(dt: float) -> void:
 			player.velocity = Vector3.ZERO
 		if needs.hp <= 0:
 			cancel_fishing()
-			player.active = false
+			set_active(false)
 			cancel_build()
 			hud.open_pause(true)
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -657,9 +663,19 @@ func set_active(value: bool) -> void:
 	if not value:
 		cancel_fishing()
 	player.active = value
+	if is_instance_valid(touch):
+		touch.set_enabled(value)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if value and not DisplayServer.is_touchscreen_available() else Input.MOUSE_MODE_VISIBLE
 	for action in ["move_left","move_right","move_forward","move_back","jump","sprint","crouch"]:
 		Input.action_release(action)
+
+func apply_settings() -> void:
+	var prefs:=Prefs.values()
+	stream.apply_graphics(prefs)
+	get_viewport().msaa_3d=Viewport.MSAA_2X if prefs.msaa==2 else Viewport.MSAA_DISABLED
+	player.look_sensitivity=prefs.sensitivity
+	if DisplayServer.get_name()!="headless":
+		Engine.max_fps=prefs.fps
 
 func toggle_inventory() -> void:
 	if not build_kind.is_empty():
@@ -699,6 +715,9 @@ func toggle_pause() -> void:
 		cancel_build()
 		return
 	if needs.hp <= 0:
+		return
+	if hud.selected_panel=="settings":
+		hud.open_pause(false,audio.levels)
 		return
 	if not hud.selected_panel.is_empty():
 		storage_owner=null

@@ -1,6 +1,6 @@
-# Estado atual — 0.9.0
+# Estado atual — 0.9.1
 
-**Última implementação:** sucessão florestal, cicatrizes visuais, teste de cinco dias, telemetria/otimização de streaming e save v12. Anterior: veículos recuperáveis, direção, transporte, manutenção, módulos, câmeras e save v11. Anterior: automação industrial, redes elétricas e hidráulicas, 12 dispositivos construíveis, integração com estoques/receitas/cultivo e save v10. Anterior: indústria universal com seis máquinas construíveis, 34 receitas, materiais recuperados finitos, estoques individuais, transferências e save v9. Anterior: agricultura, primeira fauna terrestre, pesca e recuperação simplificada do ambiente; alimentos ligados à bancada, sobrevivência e cozinha. Mantidos todos os sistemas de mundo e armazenamento. O documento AGENTS.md contém o prompt autoral original integralmente. Esta é a pré-alfa 0.9, não o Alfa 1.
+**Última implementação:** cinco perfis gráficos, preferências persistentes, toque nativo multi-dedos, cache regional limitado, testes e pipeline de builds nativas. Anterior: sucessão florestal, cicatrizes visuais, teste de cinco dias, telemetria/otimização de streaming e save v12. Anterior: veículos recuperáveis, direção, transporte, manutenção, módulos, câmeras e save v11. Anterior: automação industrial, redes elétricas e hidráulicas, 12 dispositivos construíveis, integração com estoques/receitas/cultivo e save v10. Anterior: indústria universal com seis máquinas construíveis, 34 receitas, materiais recuperados finitos, estoques individuais, transferências e save v9. Anterior: agricultura, primeira fauna terrestre, pesca e recuperação simplificada do ambiente; alimentos ligados à bancada, sobrevivência e cozinha. Mantidos todos os sistemas de mundo e armazenamento. O documento AGENTS.md contém o prompt autoral original integralmente. Esta é a pré-alfa 0.9, não o Alfa 1.
 
 ## Funcional
 - Menu, nova semente, continuar e mundos separados.
@@ -35,7 +35,7 @@
 - Testes reais de execução headless e workflow CI configurado.
 
 ## Parcial
-- Controles digitais de toque (não testados no aparelho).
+- Controles nativos por dedo e perfis gráficos testados por callbacks/eventos headless, ainda não testados no aparelho. Exportação Windows/Android automatizada em CI, com validação do binário/assinatura; verificar conclusão e artefatos na execução do commit.
 - Inventário por slots com durabilidade em duas classes; faltam validade, catálogo extenso, reparos e proteção mais abrangentes. Modelos de equipamentos ainda precisam de avaliação visual.
 - Combate e ferimentos integrados em escopo inicial: IA com evasão local mas sem navegação global, infectados de um tipo em locais selecionados; faltam outras ameaças, armas e variedade.
 - Oficina original com modo rápido de ferro e painel universal independente; máquinas construíveis e cozinha fixa. Produção manual e automática; redes locais simplificadas, componentes industriais usados nos custos dos dispositivos. Sensores, divisão dedicada, válvulas, iluminação e outros usos pendentes. Fraturas, infecções, alimentos perecíveis, culinária de refeições e proteção térmica diversificada ainda pendentes.

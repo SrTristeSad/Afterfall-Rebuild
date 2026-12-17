@@ -1,7 +1,10 @@
 extends Node
 const Game = preload("res://scenes/game_world.gd")
 const Save = preload("res://core/persistence/save_store.gd")
+const Prefs = preload("res://core/settings/preferences.gd")
+const Settings = preload("res://interfaces/settings_panel.gd")
 var menu: Control
+var settings_page: PanelContainer
 var seed_input: LineEdit
 var message: Label
 var worlds: OptionButton
@@ -9,6 +12,7 @@ var game: Node3D
 
 func _ready() -> void:
 	setup_input()
+	Prefs.read()
 	show_menu()
 
 func setup_input() -> void:
@@ -91,10 +95,47 @@ func show_menu() -> void:
 	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	message.modulate = Color("#e3bf95")
 	box.add_child(message)
+	var settings := Button.new()
+	settings.text = "Configurações"
+	settings.custom_minimum_size.y = 40
+	settings.pressed.connect(show_settings)
+	box.add_child(settings)
 	var quit := Button.new()
 	quit.text = "Sair"
 	quit.pressed.connect(func() -> void: get_tree().quit())
 	box.add_child(quit)
+
+func show_settings() -> void:
+	if is_instance_valid(settings_page):
+		return
+	menu.hide()
+	settings_page=PanelContainer.new()
+	add_child(settings_page)
+	settings_page.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	settings_page.offset_left=-320
+	settings_page.offset_right=320
+	settings_page.offset_top=-315
+	settings_page.offset_bottom=315
+	var box:=VBoxContainer.new()
+	settings_page.add_child(box)
+	var title:=Label.new()
+	title.text="Configurações gráficas e câmera"
+	box.add_child(title)
+	var scroll:=ScrollContainer.new()
+	scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	box.add_child(scroll)
+	var settings:=Settings.new()
+	settings.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	scroll.add_child(settings)
+	settings.setup()
+	var back:=Button.new()
+	back.text="Voltar"
+	box.add_child(back)
+	back.pressed.connect(func()->void:
+		settings_page.queue_free()
+		settings_page=null
+		menu.show())
 
 func new_world() -> void:
 	var raw := seed_input.text.strip_edges()

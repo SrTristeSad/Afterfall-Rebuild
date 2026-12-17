@@ -28,6 +28,9 @@ signal inventory_command(action: String,args: Dictionary)
 signal quick_requested(index: int)
 signal map_requested
 signal close_requested
+signal settings_requested
+signal graphics_changed
+signal attack_requested
 signal save_requested
 signal menu_requested
 signal interact_requested
@@ -368,6 +371,7 @@ func open_pause(dead: bool = false,levels:Dictionary={}) -> void:
 	clear_list()
 	if not dead:
 		action_button("Salvar partida", func() -> void: save_requested.emit())
+		action_button("Configurações gráficas", func() -> void: settings_requested.emit())
 		for key in levels:
 			var label:=Label.new()
 			label.text="Volume ambiente" if key=="ambience" else "Volume efeitos"
@@ -383,6 +387,16 @@ func open_pause(dead: bool = false,levels:Dictionary={}) -> void:
 	action_button("Voltar ao menu", func() -> void: menu_requested.emit())
 	panel.show()
 	back_button.visible = not dead
+
+func open_settings() -> void:
+	selected_panel="settings"
+	heading.text="Configurações gráficas e câmera"
+	clear_list()
+	var settings:=preload("res://interfaces/settings_panel.gd").new()
+	list.add_child(settings)
+	settings.setup()
+	settings.changed.connect(func()->void:graphics_changed.emit())
+	panel.show()
 
 func close() -> void:
 	selected_panel = ""

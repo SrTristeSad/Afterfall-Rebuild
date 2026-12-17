@@ -1,6 +1,14 @@
-# Afterfall: Rebuild — 0.9.0
+# Afterfall: Rebuild — 0.9.1
 
 Sobrevivência sandbox pós-apocalíptica 3D, single-player e offline. Projeto autoral de SrTristeSad, construído em Godot 4/GDScript. **Marco pré-alfa**: mundo regional explorável e cadeia inicial de reaproveitamento, não o Alfa 1.
+
+## Configurações e Android
+
+Os cinco perfis gráficos (Muito baixo, Baixo, Médio, Alto e Personalizado) estão no menu e na pausa. Ajustam sombras, chuva visual, vegetação decorativa, MSAA e limite de FPS; não mudam coleta, colisões ou simulação. Sensibilidade de câmera e preferências são salvas separadamente dos mundos.
+
+No Android, segure movimento e corrida/pulo com dedos independentes; arraste uma área livre à direita para olhar; toque em Usar, Atacar, Mochila, Construir, Gerir, Mapa ou Pausa. Soltar um dedo não interrompe os demais. Abrir uma interface libera as ações mantidas.
+
+O workflow [Godot validation](../../actions/workflows/validation.yml) tenta gerar EXE x86_64 e APK de teste ARMv7/ARM64 depois da regressão. Consulte os artefatos da execução aprovada. O APK usa assinatura de teste, não uma chave de loja; sem uma chave de teste estável configurada na CI, atualizar o APK pode exigir desinstalação (preserve os saves antes).
 
 ## Jogar no Windows
 

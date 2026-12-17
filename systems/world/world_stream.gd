@@ -28,6 +28,13 @@ var sun: DirectionalLight3D
 var environment: Environment
 var weather:Dictionary={}
 var rain:MultiMeshInstance3D
+var graphics:Dictionary={}
+const CACHE_LIMIT=12
+var terrain_cache:Dictionary={}
+var cache_order:Array[Vector2i]=[]
+var cache_hits:int=0
+var warm_load_usec:int=0
+var cold_load_usec:int=0
 
 func setup(seed_value: int, states: Dictionary, spawn: Vector3, discovery: Dictionary = {},elapsed:float=0.0) -> void:
 	ecology_time=elapsed
@@ -75,19 +82,46 @@ func load_region(coord: Vector2i) -> void:
 	var started:=Time.get_ticks_usec()
 	var region := Region.new()
 	region.vegetation=vegetation
+	var warm:=terrain_cache.has(coord)
+	if warm:
+		region.ground_bundle=terrain_cache[coord]
+		cache_hits+=1
+		cache_order.erase(coord)
 	region.name="Region_%d_%d" % [coord.x,coord.y]
 	var offset := Layout.origin(coord)
 	add_child(region)
 	region.position=Vector3(offset.x,0,offset.y)
 	region.setup(world_seed,coord,profile,state_by_key.get(Layout.key(coord),{}))
 	regions[coord]=region
+	remember_ground(coord,region.ground_bundle)
+	if not graphics.is_empty():
+		region.set_shrub_density(graphics.shrubs)
 	var duration:=Time.get_ticks_usec()-started
+	if warm:
+		warm_load_usec+=duration
+	else:
+		cold_load_usec+=duration
 	region_load_count+=1
 	region_load_total_usec+=duration
 	region_load_peak_usec=maxi(region_load_peak_usec,duration)
 
 func generation_metrics()->Dictionary:
-	return {"count":region_load_count,"mean_ms":float(region_load_total_usec)/1000.0/maxi(1,region_load_count),"peak_ms":float(region_load_peak_usec)/1000.0,"loaded":regions.size()}
+	return {"count":region_load_count,"mean_ms":float(region_load_total_usec)/1000.0/maxi(1,region_load_count),"peak_ms":float(region_load_peak_usec)/1000.0,"loaded":regions.size(),"cache_hits":cache_hits,"cache_size":terrain_cache.size(),"warm_mean_ms":float(warm_load_usec)/1000.0/maxi(1,cache_hits),"cold_mean_ms":float(cold_load_usec)/1000.0/maxi(1,region_load_count-cache_hits)}
+
+func remember_ground(coord:Vector2i,bundle:Dictionary)->void:
+	cache_order.erase(coord)
+	terrain_cache[coord]=bundle
+	cache_order.append(coord)
+	if cache_order.size()>CACHE_LIMIT:
+		terrain_cache.erase(cache_order.pop_front())
+
+func apply_graphics(prefs:Dictionary)->void:
+	graphics=prefs.duplicate()
+	sun.shadow_enabled=prefs.shadows
+	sun.directional_shadow_max_distance=float(prefs.distance)
+	rain.set_budget(prefs.rain)
+	for sector in regions.values():
+		sector.set_shrub_density(prefs.shrubs)
 
 func step_ecology(elapsed:float)->void:
 	ecology_time=elapsed
@@ -110,6 +144,7 @@ func unload_region(coord: Vector2i) -> void:
 		return
 	capture(coord)
 	var region: Node3D=regions[coord]
+	remember_ground(coord,region.ground_bundle)
 	regions.erase(coord)
 	remove_child(region)
 	region.queue_free()

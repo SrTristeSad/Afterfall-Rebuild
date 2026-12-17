@@ -66,3 +66,120 @@ jobs:
             ${{ runner.temp }}/boot.log
             ${{ runner.temp }}/tests.log
             ${{ runner.temp }}/pack.log
+
+  native-builds:
+    # Only main/manual builds distribute installable files; PRs still run validation.
+    if: github.event_name != 'pull_request'
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      GODOT_VERSION: 4.8-stable
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Godot
+        shell: bash
+        run: |
+          set -euo pipefail
+          file="Godot_v${GODOT_VERSION}_linux.x86_64"
+          curl --fail --location --retry 3 "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}/${file}.zip" -o "$RUNNER_TEMP/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          chmod +x "$RUNNER_TEMP/$file"
+          ln -s "$RUNNER_TEMP/$file" "$RUNNER_TEMP/godot"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Cache official export templates
+        id: templates
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/godot/export_templates/4.8.stable
+          key: godot-4.8-stable-windows-android-templates-v1
+      - name: Install official templates
+        if: steps.templates.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          dest="$HOME/.local/share/godot/export_templates/4.8.stable"
+          mkdir -p "$dest"
+          curl --fail --location --retry 3 "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz" -o "$RUNNER_TEMP/templates.tpz"
+          unzip -j "$RUNNER_TEMP/templates.tpz" templates/windows_release_x86_64.exe templates/windows_debug_x86_64.exe templates/android_debug.apk templates/android_release.apk templates/version.txt -d "$dest"
+          rm "$RUNNER_TEMP/templates.tpz"
+      - name: Import project
+        run: |
+          set -euo pipefail
+          godot --headless --editor --path . --import 2>&1 | tee "$RUNNER_TEMP/native-import.log"
+          if grep -Eq 'SCRIPT ERROR|Parse Error|Compile Error|^ERROR:' "$RUNNER_TEMP/native-import.log"; then exit 1; fi
+      - name: Export Windows x86_64
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          godot --headless --path . --export-release "Windows Desktop" build/Afterfall-Rebuild.exe 2>&1 | tee "$RUNNER_TEMP/windows.log"
+          if grep -Eq 'SCRIPT ERROR|^ERROR:' "$RUNNER_TEMP/windows.log"; then exit 1; fi
+          test -s build/Afterfall-Rebuild.exe
+          file build/Afterfall-Rebuild.exe | grep -E 'PE32\+.*x86-64'
+          sha256sum build/Afterfall-Rebuild.exe > build/windows.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: afterfall-windows-x86_64
+          path: |
+            build/Afterfall-Rebuild.exe
+            build/windows.sha256
+          if-no-files-found: error
+      - name: Configure Android test export
+        shell: bash
+        env:
+          DEBUG_KEYSTORE: ${{ secrets.ANDROID_DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          sdkmanager --install "platform-tools" "platforms;android-36" "build-tools;36.1.0"
+          mkdir -p "$HOME/.android" "$HOME/.config/godot"
+          key="$HOME/.android/debug.keystore"
+          if [ -n "$DEBUG_KEYSTORE" ]; then
+            printf '%s' "$DEBUG_KEYSTORE" | base64 --decode > "$key"
+          else
+            rm -f "$key"
+            keytool -genkeypair -keystore "$key" -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Afterfall Test,O=Android,C=US"
+            echo "::warning::Temporary test signature; updating a prior APK may require uninstalling it. Preserve saves first."
+          fi
+          cat > "$HOME/.config/godot/editor_settings-4.8.tres" <<SETTINGS
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          SETTINGS
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$key" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android" >> "$GITHUB_ENV"
+      - name: Export and verify Android APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path . --export-debug "Android" build/Afterfall-Rebuild.apk 2>&1 | tee "$RUNNER_TEMP/android.log"
+          if grep -Eq 'SCRIPT ERROR|^ERROR:' "$RUNNER_TEMP/android.log"; then exit 1; fi
+          test -s build/Afterfall-Rebuild.apk
+          unzip -tq build/Afterfall-Rebuild.apk
+          unzip -Z1 build/Afterfall-Rebuild.apk > "$RUNNER_TEMP/apk-files.txt"
+          grep -q '^lib/armeabi-v7a/.*\.so$' "$RUNNER_TEMP/apk-files.txt"
+          grep -q '^lib/arm64-v8a/.*\.so$' "$RUNNER_TEMP/apk-files.txt"
+          "$ANDROID_HOME/build-tools/36.1.0/apksigner" verify --verbose build/Afterfall-Rebuild.apk
+          sha256sum build/Afterfall-Rebuild.apk > build/android.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: afterfall-android-test-apk
+          path: |
+            build/Afterfall-Rebuild.apk
+            build/android.sha256
+          if-no-files-found: error
+      - name: Export logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-build-logs
+          path: |
+            ${{ runner.temp }}/native-import.log
+            ${{ runner.temp }}/windows.log
+            ${{ runner.temp }}/android.log

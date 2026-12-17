@@ -1,6 +1,6 @@
-# Auditoria dos critérios de Alfa — marco 0.9.0
+# Auditoria dos critérios de Alfa — marco 0.9.1
 
-Fonte: AGENTS.md, seção 36. Esta tabela não altera o planejamento autoral. Trata-se de evidência por sistema, **não** de uma certificação de Alfa nem substitui uma partida completa. A versão 0.8 foi aprovada no GitHub; 0.9 teve 966 verificações locais sem falhas. Ver TEST_REPORT.md.
+Fonte: AGENTS.md, seção 36. Esta tabela não altera o planejamento autoral. Trata-se de evidência por sistema, **não** de uma certificação de Alfa nem substitui uma partida completa. A versão 0.8 foi aprovada no GitHub; 0.9 teve 966 e 0.9.1 teve 986 verificações locais sem falhas. Ver TEST_REPORT.md.
 
 | # | Critério | Situação / evidência |
 |---|---|---|
@@ -22,5 +22,5 @@ Fonte: AGENTS.md, seção 36. Esta tabela não altera o planejamento autoral. Tr
 ## Portões restantes para Alfa
 - Executar partida real de vários dias a partir do menu, com recursos finitos, construção, cultivo, indústria, automação, veículo e reload; testar situação de escassez.
 - Telemetria CPU headless incorporada; reduzir picos de geração e medir quadro/memória/FPS em hardware, streaming e saves grandes.
-- Validar controles e legibilidade, câmeras, animações, sons e desempenho no hardware-alvo (Windows/Android); preparar exportações instaláveis.
+- Perfis gráficos e entradas multi-toque implementados; cache de terreno e pipeline nativo adicionados. Validar controles e legibilidade, câmeras, animações, sons e desempenho no hardware-alvo (Windows/Android); confirmar artefatos de cada execução e instalação real.
 - Corrigir regressões e reavaliar cada critério. Não declarar Alfa apenas por existência dos subsistemas.

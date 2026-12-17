@@ -17,3 +17,11 @@ Cultivo e pesca usam dados regionais limitados (96 canteiros, 128 células de pe
 - 0.9: amostragem direta da grade para vértices/normais, índices de terreno pré-alocados e influência do rio calculada por linha. Mantém triangulação, alturas e normais de borda compartilhadas. Telemetria: `godot --headless --path . -s tools/benchmark_stream.gd` mede quantidade, média/pico do tempo de criação e setores ativos. A sucessão só é processada em mudança de dia, com até 32 árvores/setor e 6 dias de catchup; cicatrizes não adicionam colisores.
 
 A suíte integrada do 0.9 mediu 18 cargas: média 120,55 ms, pico 146,66 ms (9 ativas). Benchmark independente: 20 cargas, média 130,79 ms, pico 174,24 ms (9 ativas). A rodada anterior às otimizações da malha, no mesmo ambiente mas sem controle rigoroso de carga, registrou média 141,64 ms e pico 160,87 ms. São tempos de construção CPU em headless, não medições de FPS; picos ainda exigem redução.
+
+## 0.9.1 — Configuração e cache de terreno
+
+- Os perfis reduzem apenas os elementos visuais: sombras, distância de sombra, chuva de 0 a 360 gotas, instâncias de arbustos decorativos, MSAA desligado/2× e limite de 30/60 FPS. A configuração padrão é Médio no PC, Baixo no móvel. Não é promessa de FPS.
+- O stream retém até 12 conjuntos de recursos estáticos (malha, forma de colisão, máscara/material de estradas, terreno e malha de água) por mundo. Não mantém nós nem alterações de gameplay no cache; a janela continua limitada a nove regiões. Cada região salva seu estado antes de ser desmontada.
+- Telemetria distingue criação fria e reuso; a primeira visita ainda é síncrona. Custo em memória e FPS precisam de medição em dispositivo.
+
+Benchmark independente 0.9.1 (semente 638412, 20 cargas): 87,95 ms de média geral, pico 129,07 ms, nove regiões ativas, cinco hits, 12 conjuntos no cache, 114,20 ms na primeira criação e 9,22 ms no reuso. Não inclui renderização nem frame time completo.

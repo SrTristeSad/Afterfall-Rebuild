@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.1 — 16/12/2026
+- Cinco perfis gráficos persistentes, ajuste personalizado e sensibilidade, menu principal e pausa; redução de vegetação somente decorativa.
+- Controle nativo de múltiplos dedos, ações independentes, ataque explícito, atalhos da mochila, arraste de câmera e limpeza de ações em pausa/perda de foco.
+- Cache limitado a 12 conjuntos de terreno/colisão/máscara/água, com telemetria de hits e tempos frios/quentes; a simulação regional permanece independente.
+- Testes de criação por menu, configurações, toque, cache e integração. Save continua v12.
+- Pipeline de exportação Windows x86_64 e APK ARMv7/ARM64 de teste, verificação de formato/assinatura e checksums após regressão.
+
 ## 0.9.0 — 16/12/2026
 - Sucessão florestal: dispersão diária determinística por árvores adultas, quatro estágios de crescimento, limite por setor, bloqueio de ocupação e pressão de desmatamento.
 - Tocos e manchas de solo exposto persistentes dos cortes, recuperação da fertilidade e remoção visual das cicatrizes pelo relógio.
