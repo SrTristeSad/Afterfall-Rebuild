@@ -51,6 +51,40 @@ func reconcile(driver:String="")->void:
 			remove_child(car)
 			car.queue_free()
 
+func placement_reason(at:Vector3,yaw:float)->String:
+	if Data.next_built_id(records)=="": return "Limite de chassis construídos atingido."
+	if not at.is_finite() or absf(at.x)>Layout.EDGE-4.0 or absf(at.z)>Layout.EDGE-4.0: return "Fora do mundo."
+	var basis:=Basis(Vector3.UP,yaw)
+	var low:=INF
+	var high:=-INF
+	for local in [Vector3.ZERO,Vector3(-1.1,0,-2.2),Vector3(1.1,0,-2.2),Vector3(-1.1,0,2.2),Vector3(1.1,0,2.2)]:
+		var point:Vector3=at+basis*local
+		var h:float=stream.profile.height_at(point.x,point.z)
+		low=minf(low,h)
+		high=maxf(high,h)
+	if low<0.20 or high-low>0.45: return "Escolha terreno seco e aproximadamente plano."
+	if absf(at.y-stream.profile.height_at(at.x,at.z))>0.35: return "Posicione diretamente sobre o solo."
+	var shape:=BoxShape3D.new()
+	shape.size=Vector3(2.16,1.5,4.35)
+	var query:=PhysicsShapeQueryParameters3D.new()
+	query.shape=shape
+	query.transform=Transform3D(basis,at+Vector3.UP*1.02)
+	query.collision_mask=1|4
+	if not get_world_3d().direct_space_state.intersect_shape(query,1).is_empty(): return "Espaço ocupado."
+	if not stream.regions.has(Layout.coord_for(at.x,at.z)): return "Setor não carregado."
+	return ""
+
+func place_chassis(at:Vector3,yaw:float,bag:RefCounted)->String:
+	if placement_reason(at,yaw)!="" or not bag.change({"vehicle_chassis":-1},false): return ""
+	var id:=Data.next_built_id(records)
+	if not bag.change({"vehicle_chassis":-1}): return ""
+	records[id]=Data.create_chassis(id,at+Vector3.UP*0.04,yaw)
+	var inv:=Inventory.new()
+	inv.capacity=Data.capacity(records[id])
+	cargo[id]=inv
+	reconcile()
+	return id
+
 func snapshot()->Dictionary:
 	for id in cars:
 		cars[id].capture()

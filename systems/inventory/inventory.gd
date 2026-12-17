@@ -277,13 +277,13 @@ func wear(index: int,amount: int) -> bool:
 	_slots[index].condition=maxi(0,int(item.condition)-amount)
 	return true
 
-func add_record(id: String,qty: int,condition: int=-1) -> bool:
+func add_record(id: String,qty: int,condition: int=-1,commit:bool=true) -> bool:
 	if not Catalog.has(id) or qty<=0 or qty>10000:
 		return false
 	var trial:=slots_snapshot()
 	if not put(trial,id,qty,condition):
 		return false
-	_slots=trial
+	if commit: _slots=trial
 	return true
 
 func service_slot(index: int,inputs: Dictionary,outputs: Dictionary,repair: int=0,commit: bool=true) -> bool:

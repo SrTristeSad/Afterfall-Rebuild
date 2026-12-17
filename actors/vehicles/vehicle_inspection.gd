@@ -157,7 +157,7 @@ func refresh()->void:
 		var original:Vector3=wheel_scales[key]
 		var factor:float=0.76 if c[key]>0.0 and c[key]<25.0 else 1.0
 		wheel.scale=Vector3(original.x,original.y*factor,original.z)
-	crack_art.visible=live and c.windshield<60.0
+	crack_art.visible=live and c.windshield>0.0 and c.windshield<60.0
 	smoke.emitting=live and car.running and c.engine>0.0 and c.engine<30.0
 	radiator_leak.emitting=live and c.radiator>0.0 and c.radiator<35.0 and (car.running or car.details.bay.visible)
 	tank_leak.emitting=live and c.tank>0.0 and c.tank<35.0 and car.record.fuel>0.0

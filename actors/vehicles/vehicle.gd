@@ -35,6 +35,8 @@ var lights_on:bool=false
 var opened:Dictionary={}
 var wreck_visual:bool=false
 var original_body:Mesh
+var missing_glass:bool=false
+var glass_hidden_material:StandardMaterial3D
 var previous_dents:Array=[]
 const OPEN_ANGLES={"Door_L":Vector3(0,-65,0),"Door_R":Vector3(0,65,0),"Hood":Vector3(-55,0,0),"Tailgate":Vector3(75,0,0)}
 
@@ -103,6 +105,19 @@ func refresh_parts()->void:
 	if not wreck_visual and record.components.chassis>0.0 and current_finish!=finish:
 		FinishVisual.apply(art,id,finish)
 		current_finish=finish
+	if record.components.chassis>0.0:
+		var missing:bool=record.components.windshield<=0.0
+		if missing!=missing_glass:
+			missing_glass=missing
+			var body:=art.find_child("Body",true,false) as MeshInstance3D
+			if body and body.mesh.get_surface_count()>1:
+				if missing:
+					if glass_hidden_material==null:
+						glass_hidden_material=StandardMaterial3D.new()
+						glass_hidden_material.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+						glass_hidden_material.albedo_color=Color(1,1,1,0)
+					body.set_surface_override_material(1,glass_hidden_material)
+				else: body.set_surface_override_material(1,null)
 	if is_instance_valid(details): details.refresh(self)
 	if is_instance_valid(inspection): inspection.refresh()
 	if record.components.chassis<=0.0 and not wreck_visual:
@@ -312,7 +327,7 @@ func warning()->String:
 	if record.fuel<=0.01: return "SEM COMBUSTÍVEL"
 	if record.components.engine<10: return "MOTOR DANIFICADO"
 	if not running and record.components.battery<5: return "BATERIA DESCARREGADA"
-	if Data.missing_wheels(record): return "RODA AUSENTE"
+	if Data.missing_wheels(record): return "RODAGEM INCOMPLETA"
 	if record.components.chassis<15: return "CHASSI CRÍTICO"
 	if record.components.radiator<25: return "RADIADOR DANIFICADO"
 	if record.components.tank<35: return "TANQUE DANIFICADO"

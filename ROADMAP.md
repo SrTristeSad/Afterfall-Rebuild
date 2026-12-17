@@ -32,6 +32,7 @@ O planejamento e os trinta requisitos de Alfa permanecem integralmente em AGENTS
 | 0.10.2 Oficina visual | Paleta de revestimentos persistentes, motor/bateria/radiador visíveis, quatro melhorias representadas, encaixe animado e visualização de serviço. Validação artística em hardware pendente. |
 | 0.10.3 Serviço visual | Trabalho no mundo com câmera, personagem, ferramenta, progresso, consumo atômico e cancelamento. |
 | 0.10.4 Inspeção física | Mira por peça, painel contextual, indicadores visuais de ausência/desgaste e vazamentos; recuperação elimina sinais. |
+| 0.10.5 Transplante e montagem | Peças usadas individuais e instalação em outros carros; fabricação, posicionamento de chassi e montagem funcional com peças novas/usadas. |
 | Alfa 1 | Não concluído. |
 
 Marcos representam sistemas conectados, e não mera quantidade de arquivos.

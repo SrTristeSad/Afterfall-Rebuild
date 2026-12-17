@@ -4,6 +4,7 @@ Um JSON por semente em `user://worlds`. Dados globais: semente, posição em coo
 
 ## Inventário e equipamentos
 - `inventory_slots` é a lista de espaços físicos (12 padrão ou 20 com a mochila equipada); cada entrada é nula ou contém id e quantidade de uma pilha; ferramentas e coletes têm condição inteira 0–100, individual por slot.
+- Peças automotivas usadas têm IDs próprios, pilha 1 e condição inteira de 1 a 10.000 (centésimos de percentual), inclusive em carga e drops; peças novas mantêm os IDs anteriores.
 - `inventory` continua como vista agregada de compatibilidade, validada contra a soma dos espaços. Quantidades ou equipamentos sem correspondência são rejeitados.
 - `equipment` contém referência da mão, torso, mochila equipada e quatro atalhos. Nenhum equipamento duplica o item. A mochila em uso não pode ser removida sem desequipar e garantir capacidade suficiente.
 - Recipientes regionais conservam totais em `containers` e a disposição exata em `container_slots`. Um recipiente esvaziado continua explicitamente vazio; reorganizações sem alteração de quantidade também são salvas.
@@ -33,7 +34,7 @@ Um JSON por semente em `user://worlds`. Dados globais: semente, posição em coo
 - `woodland`: último dia processado, até 32 árvores silvestres com posição, dia de nascimento, espécie e variante. Estágio derivado pelo relógio, coordenadas/ID validados, corte não restaura árvore colhida. Cicatriz visual é reconstruída a partir de `regrowth`. V11 migra preservando frota e sistemas anteriores, com sucessão inicial vazia.
 
 ## Veículos
-- `vehicles` contém três IDs estáveis; posição global, yaw, combustível 0–100, 14 condições, módulo, desmontagem e slots físicos (16/24/32). Desmontados ficam registrados sem combustível/carga e nunca reaparecem.
+- `vehicles` contém três IDs originais estáveis e até 32 IDs de chassis construídos (`built_01` a `built_32`); posição global, yaw, combustível 0–100, 14 condições, módulo, desmontagem e slots físicos (16/24/32). Desmontados ficam registrados sem combustível/carga e nunca reaparecem.
 - `finish` opcional dentro do veículo: ID de revestimento conhecido (original, olive, red, blue, sand, graphite, white). Registros antigos usam original; IDs desconhecidos são rejeitados. Animações de serviço não são persistidas; só o estado concluído.
 - `upgrades` opcional dentro de cada veículo: mapa de IDs conhecidos com valor booleano verdadeiro. Veículos antigos recebem mapa vazio; rejeita IDs desconhecidos e tipos indevidos. Desmonte definitivo limpa as melhorias.
 - `driven_vehicle` vazio ou ID existente e vivo, com posição do personagem próxima ao veículo. Motor e velocidade não persistem: ao carregar, veículo parado e motor desligado.

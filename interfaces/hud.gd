@@ -502,7 +502,9 @@ func open_workbench(inventory:RefCounted)->void:
 func show_build_palette(kind:String)->void:
 	build_palette.visible=kind!=""
 	quickbar.visible=kind==""
-	if kind!="":
+	if kind=="vehicle_chassis":
+		build_palette.text="CHASSI AUTOMOTIVO · clique posicionar · R girar · Esc cancelar"
+	elif kind!="":
 		build_palette.text="CONSTRUÇÃO  /  "+Building.ITEMS[kind].title+"\nRoda do mouse: trocar peça  ·  B: categorias  ·  Esc: sair"
 
 func open_build_catalog(inventory:RefCounted)->void:
@@ -763,7 +765,17 @@ func vehicle_component(row:Dictionary,cargo:RefCounted,bag:RefCounted,key:String
 	bar.custom_minimum_size.y=9
 	list.add_child(bar)
 	vehicle_button(row,cargo,bag,"repair",key,"Reparar +25 · "+Recipes.describe(VehicleData.COSTS[key]))
-	vehicle_button(row,cargo,bag,"replace",key,"Substituir · "+Catalog.label(VehicleData.PARTS[key]))
+	vehicle_button(row,cargo,bag,"replace",key,"Instalar nova · "+Catalog.label(VehicleData.PARTS[key]))
+	if VehicleData.RECOVERABLE.has(key):
+		if condition>0.0:
+			var message:String="Retirar componente utilizável para mochila"
+			if key=="tank" and row.fuel>0.0: message+=" (descarta combustível)"
+			vehicle_button(row,cargo,bag,"recover_part",key,message)
+		else:
+			for i in bag.capacity:
+				var unit:Dictionary=bag.slot(i)
+				if unit.get("id","")==VehicleData.RECOVERABLE[key]:
+					vehicle_button(row,cargo,bag,"install_used",key+":"+str(i),"Instalar %s · %.2f%% · espaço %d"%[Catalog.label(unit.id),float(unit.condition)/100.0,i+1])
 	if VehicleData.STRIP_OUTPUT.has(key):
 		var strip:=action_button("Retirar peça para o chão",func()->void:vehicle_action.emit("strip_ground",key))
 		strip.disabled=VehicleData.strip_reward(row,key)==""

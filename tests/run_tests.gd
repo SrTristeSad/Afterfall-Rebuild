@@ -2021,6 +2021,46 @@ func test_vehicle_world(main:Node,world:Node3D)->void:
 		restored.hud.vehicle_action.emit("extinguish","")
 		verify(not VehicleData.Fire.burning(pickup.record) and restored.inventory.amount("fire_extinguisher")==0,"actual extinguisher HUD action works")
 
+	# Manufacture and position a chassis using the real inventory placement flow.
+	restored.inventory=Inventory.new()
+	restored.equipment=Gear.new()
+	var assembler:=Machine.make("assembler")
+	Machine.select(assembler,"vehicle_chassis")
+	assembler.input={"steel_bar":8,"iron_plate":4,"screws":4,"mechanical_parts":2}
+	verify(Machine.start(assembler,restored.elapsed) and Machine.step(assembler,restored.elapsed+24.0),"assembler manufactures chassis from real recipe")
+	verify(Machine.withdraw(assembler,restored.inventory,"output","vehicle_chassis",1),"manufactured chassis enters inventory")
+	var place:=Vector3.INF
+	for dz in range(12,42,3):
+		var candidate:Vector3=restored.stream.ground_at(0.0,274.0+dz)
+		if restored.fleet.placement_reason(candidate,0.0)=="":
+			place=candidate
+			break
+	verify(place.is_finite(),"find clear flat chassis foundation")
+	if place.is_finite():
+		var chassis_stand:Vector3=restored.stream.ground_at(place.x,place.z+5.0)
+		restored.player.position=chassis_stand+Vector3.UP*0.06
+		restored.player.velocity=Vector3.ZERO
+		restored.player.rotation.y=0
+		var chassis_gaze:Vector3=place-restored.player.view.global_position
+		restored.player.pitch=atan2(chassis_gaze.y,Vector2(chassis_gaze.x,chassis_gaze.z).length())
+		restored.player.view.rotation.x=restored.player.pitch
+		await settle(4)
+		restored.hud.open_inventory(restored.inventory,restored.equipment)
+		restored.set_active(false)
+		var index:int=-1
+		for j in restored.inventory.capacity:
+			if restored.inventory.slot(j).get("id","")=="vehicle_chassis": index=j
+		restored.hud.inventory_command.emit("place_chassis",{"side":"bag","id":"vehicle_chassis","index":index})
+		verify(restored.build_kind=="vehicle_chassis","inventory starts real chassis preview")
+		restored.refresh_build_preview()
+		verify(is_instance_valid(restored.chassis_preview),"physical placement ghost")
+		verify(restored.confirm_build(),"place chassis by actual construction confirmation")
+		var new_id:String="built_01"
+		verify(restored.fleet.records.has(new_id) and restored.inventory.amount("vehicle_chassis")==0,"placed chassis consumes fabricated item")
+		verify(restored.fleet.cars.has(new_id) and restored.fleet.cars[new_id].record.components.engine==0.0,"constructed model physical")
+		var rebuilt_save:Dictionary=restored.snapshot()
+		verify(Save.validate(rebuilt_save,restored.seed_value),"world save permits constructed vehicle")
+
 
 func test_woodland(world:Node3D)->void:
 	var region:Node3D=world.stream.regions[Vector2i.ZERO]

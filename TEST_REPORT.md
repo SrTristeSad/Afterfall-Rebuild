@@ -1,4 +1,8 @@
-# Testes — 0.10.4 (17/12/2026)
+# Testes — 0.10.5 (17/12/2026)
+
+Godot 4.8 stable, Linux headless: 1.079 verificações de regressão, 375 de veículos modulares, 169 de jornada e 78 de reintegração. **Total: 1.701 verificações sem falhas.** A regressão inclui a fabricação na montadora, retirada do chassi, prévia pelo inventário, confirmação física e validação do save. Testes modulares transferem motor, bateria, tanque, radiador e pneu preservando condição individual (inclusive 43,27%), bloqueiam duplicação e mochila cheia, completam o chassi e verificam partida/aceleração. Importação, exportação PCK de 4.785.724 bytes e boot externo aprovados. Renderização, contato da ferramenta e FPS em hardware ainda não avaliados.
+
+## Histórico 0.10.4
 
 Godot 4.8 stable, Linux headless: 1.049 verificações de regressão, 319 de veículos modulares, 169 de jornada e 78 de reintegração. **Total: 1.615 verificações sem falhas.** Regressão inclui clique no capô fechado, inspeção direta da bateria ausente, painel específico e retorno ao painel após a substituição. Testes modulares nos três modelos verificam volumes, cabos, motor ausente, fumaça e vazamentos, trincas, pneus, bocal do tanque e recuperação dos sinais. Importação, exportação PCK de 4.778.732 bytes e boot externo aprovados. Aparência final e FPS não verificados em hardware.
 

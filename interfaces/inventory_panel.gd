@@ -119,7 +119,7 @@ func show_details() -> void:
 	var definition:=Catalog.definition(id)
 	heading.text="%s ×%d  ·  %s  ·  %.2f kg/un" % [definition.name,item.qty,definition.category,float(definition.weight)]
 	if item.has("condition"):
-		heading.text+="  ·  Condição %d/%d" % [item.condition,Catalog.max_condition(id)]
+		heading.text+="  ·  Condição %.2f%%" % (float(item.condition)/100.0) if id.begins_with("used_vehicle_") else "  ·  Condição %d/%d" % [item.condition,Catalog.max_condition(id)]
 	heading.add_theme_font_size_override("font_size",18)
 	details.add_child(heading)
 	var description:=Label.new()
@@ -157,6 +157,8 @@ func show_details() -> void:
 			var args:=context.duplicate()
 			args.qty=int(qty.value)
 			command.emit("drop",args))
+		if id=="vehicle_chassis":
+			make_action(actions,"Montar chassi",func()->void:command.emit("place_chassis",context))
 		if Catalog.edible(id) or Catalog.medicine(id):
 			make_action(actions,"Usar",func() -> void: command.emit("use",context))
 	if selected_side=="bag" and equipment!=null and definition.has("equip"):

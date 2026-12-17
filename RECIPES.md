@@ -20,7 +20,7 @@ Na grade 2×2 também são permitidos composto e semente de maçã; todas as set
 
 As receitas/serviços da bancada são definidos em `systems/crafting/workbench.gd`. Tecido finito em despensas e postos médicos; estoques alterados no save não são reabastecidos. Equipamento quebrado pode ser reparado; desmontagem é irreversível e recupera menos material do que a fabricação. Parâmetros iniciais de balanceamento, não definitivos.
 
-Não gerar metal de terra, árvores ou eventos repetidos. Estoque cheio rejeita sem perda. Aço, cobre, alumínio, vidro e plástico têm processamento no painel universal. As 38 receitas industriais e seus limites estão em [INDUSTRY.md](INDUSTRY.md); as duas primeiras linhas desta tabela mantêm o modo rápido da oficina original.
+Não gerar metal de terra, árvores ou eventos repetidos. Estoque cheio rejeita sem perda. Aço, cobre, alumínio, vidro e plástico têm processamento no painel universal. As 39 receitas industriais e seus limites estão em [INDUSTRY.md](INDUSTRY.md); as duas primeiras linhas desta tabela mantêm o modo rápido da oficina original.
 
 O tratamento de água é uma abstração de jogo. A água bruta não é consumível. A cozinha usa recipientes existentes e guarda até 6 produtos/em processamento. A água não cria recipientes nem metais.
 
@@ -31,7 +31,8 @@ As 29 peças e seus custos de construção, reparo e desmontagem estão em [CONS
 - 2 alfaces → 1 composto orgânico. 1 maçã → 1 semente de macieira.
 - Na cozinha: 1 peixe cru ou 1 carne crua + 1 madeira, 12 s → 1 preparado. Saída aguardando coleta sem perda.
 
-## Veículos (montadora, 12 s cada)
+## Veículos (montadora, 12 s cada, exceto chassi)
+- Chassi automotivo: 8 barras de aço + 4 chapas de ferro + 4 parafusos + 2 componentes mecânicos, 24 s na montadora. Posicionar pela mochila e instalar componentes.
 - Motor automotivo: 1 motor industrial + 2 barras de aço + 2 componentes mecânicos.
 - Bateria automotiva: 2 barras de cobre + 1 recipiente plástico + 2 componentes eletrônicos.
 - Tanque automotivo: 2 chapas de ferro + 1 recipiente plástico.

@@ -43,6 +43,7 @@ const RECIPES:={
 	"vehicle_engine":{"kind":"assembler","title":"Montar motor automotivo","in":{"industrial_motor":1,"steel_bar":2,"mechanical_parts":2},"out":{"vehicle_engine":1},"time":12.0},
 	"vehicle_battery":{"kind":"assembler","title":"Montar bateria automotiva","in":{"copper_bar":2,"plastic_container":1,"electronic_parts":2},"out":{"vehicle_battery":1},"time":12.0},
 	"vehicle_tank":{"kind":"assembler","title":"Montar tanque automotivo","in":{"iron_plate":2,"plastic_container":1},"out":{"vehicle_tank":1},"time":12.0},
+	"vehicle_chassis":{"kind":"assembler","title":"Montar chassi automotivo","in":{"steel_bar":8,"iron_plate":4,"screws":4,"mechanical_parts":2},"out":{"vehicle_chassis":1},"time":24.0},
 	"vehicle_tire":{"kind":"assembler","title":"Montar pneu utilizável","in":{"rubber":2,"steel_bar":1},"out":{"vehicle_tire":1},"time":12.0}
 }
 static func label(id:String)->String:

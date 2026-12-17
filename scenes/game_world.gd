@@ -63,6 +63,8 @@ var shelter_timer:float=0.0
 var audio:Node
 var noise_timer:float=0.0
 var build_kind:String=""
+var chassis_preview:Node3D
+const ChassisModel=preload("res://components/model_fit.gd")
 var build_turn:int=0
 var build_owner:Node3D
 var build_candidate:Dictionary={}
@@ -172,7 +174,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not service_job.is_empty():
 		if event.is_action_pressed("pause"): cancel_vehicle_work()
 		return
-	if player.active and not build_kind.is_empty() and move_id.is_empty() and event is InputEventMouseButton and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
+	if player.active and not build_kind.is_empty() and build_kind!="vehicle_chassis" and move_id.is_empty() and event is InputEventMouseButton and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
 		var pieces:Array=Building.ITEMS.keys()
 		var offset:int=1 if event.button_index==MOUSE_BUTTON_WHEEL_DOWN else -1
 		build_kind=pieces[posmod(pieces.find(build_kind)+offset,pieces.size())]
@@ -306,6 +308,9 @@ func target_label() -> String:
 	if not service_job.is_empty(): return ""
 	if driver_id!="":
 		return "H motor · Clique dir. sair · V câmera · Espaço frear · R faróis · Tab porta-malas · B módulo"
+	if build_kind=="vehicle_chassis":
+		return "Chassi · "+str(build_candidate.get("reason","Mire no solo"))+"
+Clique posicionar · R girar · Esc cancelar"
 	if not build_kind.is_empty():
 		var title:String=Building.ITEMS[build_kind].title
 		var message:String=build_candidate.get("reason","Mire em uma superfície.")
@@ -734,6 +739,15 @@ func inventory_command(action: String,args: Dictionary) -> void:
 	var qty: int=int(args.get("qty",1))
 	var ok:=false
 	match action:
+		"place_chassis":
+			if source==inventory and hud.selected_panel=="inventory" and id=="vehicle_chassis":
+				cancel_build()
+				build_kind="vehicle_chassis"
+				build_turn=0
+				hud.show_build_palette(build_kind)
+				hud.close()
+				set_active(true)
+			return
 		"move":
 			var target:=active_inventory(args.get("target_side",""))
 			if target!=null and (source!=inventory or target==inventory or equipment.can_remove(inventory,id,qty)):
@@ -1054,6 +1068,8 @@ func rotate_build()->void:
 		refresh_build_preview()
 
 func cancel_build()->void:
+	if is_instance_valid(chassis_preview): chassis_preview.queue_free()
+	chassis_preview=null
 	build_kind=""
 	if is_instance_valid(hud):
 		hud.show_build_palette("")
@@ -1067,6 +1083,9 @@ func cancel_build()->void:
 	build_preview=null
 
 func refresh_build_preview()->void:
+	if build_kind=="vehicle_chassis":
+		refresh_chassis_preview()
+		return
 	build_candidate={"reason":"Mire em uma superfície dentro do alcance."}
 	build_owner=null
 	var origin:Vector3=player.view.global_position
@@ -1113,9 +1132,50 @@ func refresh_build_preview()->void:
 	build_preview.show_valid(build_candidate.reason.is_empty())
 	build_preview.show()
 
+func refresh_chassis_preview()->void:
+	build_candidate={"reason":"Mire em solo livre."}
+	var origin:Vector3=player.view.global_position
+	var ray:=PhysicsRayQueryParameters3D.create(origin,origin-player.view.global_transform.basis.z*Building.REACH,1,[player.get_rid()])
+	var hit:=get_world_3d().direct_space_state.intersect_ray(ray)
+	if hit.is_empty():
+		if is_instance_valid(chassis_preview): chassis_preview.hide()
+		return
+	var at:Vector3=hit.position
+	var yaw:float=build_turn*PI*0.5
+	var reason:String=fleet.placement_reason(at,yaw)
+	if inventory.amount("vehicle_chassis")==0: reason="Chassi ausente na mochila."
+	build_candidate={"reason":reason,"at":at,"yaw":yaw}
+	if not is_instance_valid(chassis_preview):
+		chassis_preview=Node3D.new()
+		add_child(chassis_preview)
+		var model:=ChassisModel.attach(chassis_preview,VehicleData.model_path("sedan_0"),Vector3.ZERO,4.2,true)
+		model.rotation.y=PI
+		for mesh:MeshInstance3D in model.find_children("*","MeshInstance3D",true,false):
+			mesh.visible=mesh.name=="Body"
+			var mat:=StandardMaterial3D.new()
+			mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+			mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+			mesh.material_override=mat
+	chassis_preview.position=at
+	chassis_preview.rotation.y=yaw
+	for mesh:MeshInstance3D in chassis_preview.find_children("*","MeshInstance3D",true,false):
+		mesh.material_override.albedo_color=Color(0.4,0.9,0.55,0.55) if reason=="" else Color(0.9,0.3,0.25,0.55)
+	chassis_preview.show()
+
 func confirm_build()->bool:
 	if build_kind.is_empty() or not player.active:
 		return false
+	if build_kind=="vehicle_chassis":
+		refresh_chassis_preview()
+		if build_candidate.reason!="":
+			hud.notice(build_candidate.reason)
+			return false
+		var id:String=fleet.place_chassis(build_candidate.at,build_candidate.yaw,inventory)
+		if id=="": return false
+		cancel_build()
+		sync_equipment()
+		hud.notice("Chassi construído. Instale componentes pelo menu ou pela mira.")
+		return true
 	refresh_build_preview()
 	if not is_instance_valid(build_owner) or not build_candidate.get("reason","").is_empty():
 		hud.notice(build_candidate.get("reason","Posição inválida."))
@@ -1496,7 +1556,7 @@ func vehicle_action(action:String,key:String)->void:
 		else:
 			hud.notice("Sem espaço seguro no chão ou peça já retirada.")
 		return
-	if action in ["repair","replace","replace_panel","upgrade","finish"]:
+	if action in ["repair","replace","replace_panel","upgrade","finish","recover_part","install_used"]:
 		begin_vehicle_work(car,action,key)
 		return
 	var row:Dictionary=fleet.records[id]
@@ -1519,20 +1579,21 @@ func begin_vehicle_work(car:Node3D,action:String,key:String)->void:
 	if not VehicleData.service(car.record,fleet.cargo[car.id],inventory,action,key,false):
 		hud.notice("Confira peças, espaço e estado.")
 		return
+	var part:String=VehicleData.part_key(key)
 	var duration:float=2.4 if action=="repair" else 3.2
-	var title:String="Reparando" if action=="repair" else ("Aplicando revestimento" if action=="finish" else "Instalando")
-	if VehicleData.Mechanics.COMPONENT_KEYS.has(key):
-		title+=" "+VehicleData.Mechanics.COMPONENT_NAMES[VehicleData.Mechanics.COMPONENT_KEYS.find(key)].to_lower()
+	var title:String="Reparando" if action=="repair" else ("Retirando" if action=="recover_part" else ("Aplicando revestimento" if action=="finish" else "Instalando"))
+	if VehicleData.Mechanics.COMPONENT_KEYS.has(part):
+		title+=" "+VehicleData.component_name(part).to_lower()
 	elif VehicleData.Upgrades.DEFINITIONS.has(key): title+=" "+VehicleData.Upgrades.DEFINITIONS[key].name.to_lower()
 	elif key in ["hood","tailgate"]: title+=" "+("capô" if key=="hood" else "tampa traseira")
-	if ((action in ["repair","replace"] and key in ["engine","battery","radiator"]) or (action=="upgrade" and key in ["engine_tune","eco_kit"])) and not car.opened.get("Hood",false):
+	if ((action in ["repair","replace","recover_part","install_used"] and part in ["engine","battery","radiator"]) or (action=="upgrade" and key in ["engine_tune","eco_kit"])) and not car.opened.get("Hood",false):
 		car.toggle_panel("Hood")
 	service_job={"id":car.id,"action":action,"key":key,"duration":duration,"time":0.0,"hp":needs.hp,"tab":hud.vehicle_tab,"focus":hud.vehicle_focus,"committed":false,"title":title,"sound":-1}
 	hud.close()
 	set_active(true)
 	service_performance=RepairPerformance.new()
 	add_child(service_performance)
-	service_performance.setup(player,car,key,action)
+	service_performance.setup(player,car,part,action)
 	if is_instance_valid(touch): touch.set_enabled(false)
 	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
 	hud.show_service_progress(title+" · Esc cancela",0.0)
@@ -1561,7 +1622,10 @@ func step_vehicle_work(dt:float)->void:
 				return
 			service_job.committed=true
 			car.refresh_parts()
-			car.play_service_visual(service_job.action,service_job.key)
+			if service_job.action=="install_used":
+				car.play_service_visual("replace",VehicleData.part_key(service_job.key))
+			else:
+				car.play_service_visual(service_job.action,service_job.key)
 			sync_equipment()
 			hud.show_service_progress("Serviço concluído",1.0)
 	elif service_job.time>=service_job.duration+0.8:

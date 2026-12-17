@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.5 — transplante de peças e construção de veículos
+- Motor, bateria, radiador, tanque e pneus podem ser retirados como unidades usadas e instalados em encaixes vazios de outro veículo, preservando condição individual. Serviço temporizado e atômico; tanque retirado perde o combustível.
+- Montadora fabrica chassi, mochila inicia posicionamento com modelo translúcido, rotação e colisão. Carro construído começa sem componentes e combustível, aceita peças novas/usadas e salva posição, carga e condição.
+- Limite inicial de 32 chassis construídos por mundo; save v12 permanece compatível. Carroceria compacta reaproveitada, sem modelo de esqueleto próprio.
+- Rodas/suspensão/vidro ausentes exigem instalação, vidro ausente fica invisível e desmontagem não gera motor já retirado. Uma bateria usada no sedã distante é disponibilizada em novos mundos.
+
 ## 0.10.4 — inspeção física das peças e sinais de falha
 - Mira identifica compartimentos e componentes individuais; capô/tampa traseira abrem pelo mouse, clique inspeciona a peça em vez da lista inteira. Portas preservam entrada por clique e inspeção por H; diagnóstico geral preservado.
 - Cabos soltos sem bateria, suportes vazios sem motor, desgaste visual interno, fumaça e óleo de motor crítico em funcionamento, vazamentos de radiador e tanque, pneus visualmente murchos e trincas projetadas no vidro real.

@@ -1,4 +1,4 @@
-# Afterfall: Rebuild — 0.10.4
+# Afterfall: Rebuild — 0.10.5
 
 Sobrevivência sandbox pós-apocalíptica 3D, single-player e offline. Projeto autoral de SrTristeSad, construído em Godot 4/GDScript. **Marco pré-alfa**: mundo regional explorável e cadeia inicial de reaproveitamento, não o Alfa 1.
 
@@ -9,6 +9,12 @@ Mire diretamente no capô e clique para abri-lo. Mire na bateria, motor, radiado
 Reparar, substituir, aprimorar ou revestir um carro inicia um serviço no mundo com câmera de manutenção, personagem, ferramenta e barra de progresso. Esc ou o botão de cancelamento interrompe antes da conclusão sem consumir materiais. A câmera anterior e a aba de manutenção retornam ao final.
 
 Mire em um veículo recuperável parado e pressione H. O diagnóstico indica por que ele não liga. Use as abas Motor e elétrica, Rodas e chassi e Carroceria para reparar ou instalar componentes; em Melhorias, monte reforço do motor, suspensão para terreno irregular, kit de frenagem ou regulagem econômica com materiais industriais. As melhorias exigem componentes com pelo menos 60% de condição e perdem eficiência com desgaste. Na aba Personalização, aplique uma película colorida reutilizando plástico e tecido, preservando a textura original. Abra o capô para examinar os componentes internos e use Ver instalação no carro para assistir ao último serviço sem gastar materiais. Consulte [VEHICLES.md](VEHICLES.md) para custos e efeitos.
+
+### Transplante de peças e montagem do próprio carro
+
+Mire em um motor, bateria, radiador, tanque ou pneu instalado e escolha **Retirar componente utilizável para mochila**. A peça usada ocupa um espaço individual da mochila e conserva sua condição. Em outro carro com o encaixe vazio, escolha a peça pelo slot e condição no painel. Peças novas continuam disponíveis na indústria; remover tanque descarta o combustível.
+
+Na montadora, fabrique um chassi com 8 barras de aço, 4 chapas de ferro, 4 parafusos e 2 componentes mecânicos (24 s). Retire o produto e, no Tab, selecione **Montar chassi**. Mire no solo seco e plano; R gira e clique confirma a prévia verde. Instale motor, bateria, tanque, radiador, rodagem e demais componentes pelos serviços existentes. Abasteça para dirigir. O chassi usa a carroceria do compacto já existente; não é um modelo de quadro estrutural separado.
 
 ## Configurações e Android
 

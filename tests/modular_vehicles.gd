@@ -229,6 +229,7 @@ func test_repair_performance()->void:
 func test_inspection()->void:
 	for id in Data.IDS:
 		var row:=Data.create(id,Vector3.ZERO)
+		row.components.battery=0.0
 		var car:=Vehicle.new()
 		root.add_child(car)
 		car.setup(id,row)
@@ -276,7 +277,59 @@ func test_inspection()->void:
 		car.queue_free()
 		await process_frame
 
+func test_part_transfer_and_build()->void:
+	var bag:=Inventory.new()
+	var cargo:=Inventory.new()
+	var donor:=Data.create("sedan_1",Vector3.ZERO)
+	donor.components.engine=43.27
+	var records:Dictionary={}
+	for id in Data.IDS: records[id]=Data.create(id,Vector3.ZERO)
+	records.sedan_1=donor
+	var id:=Data.next_built_id(records)
+	var frame:=Data.create_chassis(id,Vector3(8,0.5,0),PI*0.5)
+	records[id]=frame
+	verify(id=="built_01" and Data.valid(records) and not Data.can_start(frame) and Data.missing_wheels(frame),"new chassis has stable save identity but cannot drive")
+	verify(donor.components.battery==38.0,"distant donor includes used battery")
+	for key in ["engine","battery","tank","radiator","tire_fl"]:
+		var before:float=donor.components[key]
+		var item:String=Data.RECOVERABLE[key]
+		verify(Data.service(donor,cargo,bag,"recover_part",key,false) and donor.components[key]==before,"removal preflight preserves "+key)
+		verify(Data.service(donor,cargo,bag,"recover_part",key) and donor.components[key]==0.0,"part physically removed "+key)
+		verify(not Data.service(donor,cargo,bag,"recover_part",key),"removed part cannot be cloned "+key)
+		var slot:=bag.best_usable_slot(item)
+		verify(slot>=0 and bag.slot(slot).condition==roundi(before*100.0),"exact wear preserved in item "+key)
+		var transfer:=Inventory.new()
+		verify(bag.transfer_slot(transfer,slot,1),"used part moves to another inventory "+key)
+		var moved:=transfer.best_usable_slot(item)
+		verify(Data.service(frame,cargo,transfer,"install_used",key+":"+str(moved)) and is_equal_approx(frame.components[key],before),"used part installed preserving condition "+key)
+		verify(transfer.amount(item)==0,"installed item consumed "+key)
+	verify(donor.fuel==0.0 and frame.fuel==0.0,"tank extraction cannot duplicate fuel")
+	verify(not Data.can_start(frame) and Data.missing_wheels(frame),"unfinished machine remains undrivable")
+	verify(bag.change({"vehicle_tire":3,"mechanical_parts":1,"steel_bar":1,"iron_plate":3,"circuit":1,"glass_panel":1,"fuel_can":1}),"assembly materials")
+	for key in ["tire_fr","tire_rl","tire_rr","suspension","wheels","doors","lights","windshield"]:
+		verify(Data.service(frame,cargo,bag,"replace",key),"install manufactured component "+key)
+	verify(Data.service(frame,cargo,bag,"replace_panel","hood") and Data.service(frame,cargo,bag,"replace_panel","tailgate"),"install two body panels")
+	verify(Data.service(frame,cargo,bag,"refuel") and Data.can_start(frame) and not Data.missing_wheels(frame),"assembled vehicle starts and is drivable")
+	verify(Data.valid(records,id,frame.position),"constructed driver and inventory save validation")
+	var decoded:Dictionary=JSON.parse_string(JSON.stringify(records))
+	verify(Data.valid(decoded) and is_equal_approx(decoded[id].components.engine,43.27),"built vehicle and exact used condition persist")
+	decoded["built_999"]=decoded[id]
+	verify(not Data.valid(decoded),"unbounded custom ID rejected")
+	var car:=Vehicle.new()
+	root.add_child(car)
+	car.setup(id,frame)
+	verify(car.toggle_engine(),"constructed vehicle physical engine starts")
+	car.drive(0.1,1.0,0.0,false)
+	verify(car.speed>0.0,"constructed vehicle accelerates on same mechanics")
+	car.queue_free()
+	var full:=Inventory.new()
+	full.capacity=1
+	full.change({"apple":1})
+	verify(not Data.service(donor,cargo,full,"recover_part","tire_fr") and donor.components.tire_fr>0.0,"full bag preserves donor component")
+	await process_frame
+
 func run()->void:
+	await test_part_transfer_and_build()
 	await test_inspection()
 	await test_repair_performance()
 	await test_upgrades()

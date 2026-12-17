@@ -8,6 +8,8 @@ const Mechanics=preload("res://systems/vehicles/mechanics.gd")
 const Layout=preload("res://systems/world/world_layout.gd")
 const Farm=preload("res://systems/agriculture/farm.gd")
 const IDS=["sedan_0","pickup_0","sedan_1"]
+const MAX_BUILT=32
+const RECOVERABLE={"engine":"used_vehicle_engine","battery":"used_vehicle_battery","tank":"used_vehicle_tank","radiator":"used_vehicle_radiator","tire_fl":"used_vehicle_tire","tire_fr":"used_vehicle_tire","tire_rl":"used_vehicle_tire","tire_rr":"used_vehicle_tire"}
 const NAMES={"sedan":"Automóvel recuperável","pickup":"Caminhonete recuperável"}
 const PARTS={"engine":"vehicle_engine","battery":"vehicle_battery","tank":"vehicle_tank","tire_fl":"vehicle_tire","tire_fr":"vehicle_tire","tire_rl":"vehicle_tire","tire_rr":"vehicle_tire","chassis":"steel_bar","radiator":"iron_pipe","suspension":"mechanical_parts","wheels":"steel_bar","doors":"iron_plate","lights":"circuit","windshield":"glass_panel"}
 const COSTS={"engine":{"repair_kit":1,"steel_bar":1},"battery":{"copper_wire":1,"electronic_parts":1},"tank":{"iron_plate":1},"tire_fl":{"rubber":1},"tire_fr":{"rubber":1},"tire_rl":{"rubber":1},"tire_rr":{"rubber":1},"chassis":{"steel_bar":2},"radiator":{"iron_pipe":1,"iron_plate":1},"suspension":{"mechanical_parts":1,"gear":1},"wheels":{"steel_bar":1},"doors":{"iron_plate":1,"screws":1},"lights":{"electronic_parts":1,"glass_panel":1},"windshield":{"glass_panel":1}}
@@ -16,7 +18,7 @@ const MODULE_NAMES={"":"Sem módulo","bench":"Bancada móvel","bed":"Cama móvel
 
 const VISIBLE_PARTS={"tire_fl":["Wheel_FL"],"tire_fr":["Wheel_FR"],"tire_rl":["Wheel_RL"],"tire_rr":["Wheel_RR"],"doors":["Door_L","Door_R"],"lights":["Headlights","Taillights"]}
 const PANEL_PARTS={"hood":"Hood","tailgate":"Tailgate"}
-const MISSING_PARTS=["engine","battery","tank","radiator","tire_fl","tire_fr","tire_rl","tire_rr","doors","lights"]
+const MISSING_PARTS=["engine","battery","tank","radiator","tire_fl","tire_fr","tire_rl","tire_rr","doors","lights","windshield","suspension","wheels"]
 const STRIP_OUTPUT={"tire_fl":"salvaged_tire","tire_fr":"salvaged_tire","tire_rl":"salvaged_tire","tire_rr":"salvaged_tire","doors":"scrap_iron","lights":"electronic_parts"}
 
 static func model_path(id:String)->String:
@@ -31,19 +33,51 @@ static func capacity(row:Dictionary)->int:
 
 static func create(id:String,at:Vector3)->Dictionary:
 	var c:=Mechanics.components_default()
-	c.merge({"engine":55.0 if id=="sedan_0" else 25.0,"battery":0.0,"tank":80.0,"tire_fl":75.0,"tire_fr":65.0,"tire_rl":85.0,"tire_rr":80.0,"chassis":75.0,"radiator":70.0,"suspension":70.0,"wheels":80.0,"doors":75.0,"lights":55.0,"windshield":65.0},true)
+	c.merge({"engine":55.0 if id=="sedan_0" else 25.0,"battery":38.0 if id=="sedan_1" else 0.0,"tank":80.0,"tire_fl":75.0,"tire_fr":65.0,"tire_rl":85.0,"tire_rr":80.0,"chassis":75.0,"radiator":70.0,"suspension":70.0,"wheels":80.0,"doors":75.0,"lights":55.0,"windshield":65.0},true)
 	var row:={"kind":kind(id),"position":[at.x,at.y,at.z],"yaw":0.0,"fuel":20.0 if id=="sedan_0" else 8.0,"components":c,"module":"","upgrades":{},"finish":"original","scrapped":false,"fire_remaining":0.0,"panels":{"hood":true,"tailgate":true},"dents":[0.0,0.0,0.0,0.0],"cargo":[]}
 	row.cargo.resize(capacity(row))
 	return row
+
+static func built_id(id:String)->bool:
+	if not id.begins_with("built_"): return false
+	var suffix:=id.trim_prefix("built_")
+	if not suffix.is_valid_int(): return false
+	var number:=int(suffix)
+	return number>=1 and number<=MAX_BUILT and id=="built_%02d"%number
+
+static func next_built_id(records:Dictionary)->String:
+	for i in range(1,MAX_BUILT+1):
+		var id:="built_%02d"%i
+		if not records.has(id): return id
+	return ""
+
+static func create_chassis(id:String,at:Vector3,yaw:float)->Dictionary:
+	var row:=create(id,at)
+	for key in row.components: row.components[key]=0.0
+	row.components.chassis=100.0
+	row.fuel=0.0
+	row.yaw=wrapf(yaw,-PI,PI)
+	row.panels={"hood":false,"tailgate":false}
+	return row
+
+static func part_key(encoded:String)->String:
+	return encoded.get_slice(":",0)
+
+static func selected_slot(encoded:String)->int:
+	var fields:=encoded.split(":")
+	if fields.size()!=2 or not fields[1].is_valid_int(): return -1
+	return int(fields[1])
 
 static func valid(records:Variant,driven:Variant="",position:Array=[])->bool:
 	if not records is Dictionary or not driven is String:
 		return false
 	if records.is_empty():
 		return driven.is_empty()
-	if records.size()!=IDS.size():
-		return false
-	for id in IDS:
+	if records.size()<IDS.size() or records.size()>IDS.size()+MAX_BUILT: return false
+	for original in IDS:
+		if not records.has(original): return false
+	for id in records:
+		if not id is String or (not IDS.has(id) and not built_id(id)): return false
 		var row:Variant=records.get(id)
 		if not row is Dictionary or row.get("kind")!=kind(id) or not row.get("scrapped") is bool:
 			return false
@@ -73,7 +107,7 @@ static func valid(records:Variant,driven:Variant="",position:Array=[])->bool:
 		if row.scrapped and (cargo.slots_used()>0 or row.module!="" or row.fuel!=0.0):
 			return false
 	if driven!="":
-		if not IDS.has(driven) or records[driven].scrapped or position.size()!=3:
+		if not records.has(driven) or records[driven].scrapped or position.size()!=3:
 			return false
 		for i in range(3):
 			if absf(float(position[i])-float(records[driven].position[i]))>0.1:
@@ -106,6 +140,7 @@ static func can_start(row:Dictionary)->bool:
 	return start_issues(row).is_empty()
 
 static func missing_wheels(row:Dictionary)->bool:
+	if row.components.wheels<=0.0 or row.components.suspension<=0.0: return true
 	for key in ["tire_fl","tire_fr","tire_rl","tire_rr"]:
 		if row.components[key]<=0.0: return true
 	return false
@@ -142,6 +177,24 @@ static func service(row:Dictionary,cargo:RefCounted,bag:RefCounted,action:String
 		return true
 	if action=="extinguish": return false
 	var c:Dictionary=row.components
+	if action=="recover_part":
+		if not RECOVERABLE.has(key) or c[key]<=0.0: return false
+		# A used unit has its own non-stacking slot with hundredths of a percent.
+		if not bag.add_record(RECOVERABLE[key],1,maxi(1,roundi(float(c[key])*100.0)),commit): return false
+		if commit:
+			c[key]=0.0
+			if key=="tank": row.fuel=0.0
+		return true
+	if action=="install_used":
+		var part:=part_key(key)
+		var index:=selected_slot(key)
+		if c.chassis<=0.0 or not RECOVERABLE.has(part) or c[part]>0.0: return false
+		var unit:Dictionary=bag.slot(index)
+		if unit.get("id","")!=RECOVERABLE[part] or int(unit.get("condition",0))<=0: return false
+		if commit:
+			if not bag.take_slot(index,unit.id,1): return false
+			c[part]=float(unit.condition)/100.0
+		return true
 	var delta:Dictionary={}
 	match action:
 		"refuel":
@@ -180,7 +233,8 @@ static func service(row:Dictionary,cargo:RefCounted,bag:RefCounted,action:String
 		"scrap":
 			if cargo.slots_used()>0 or row.module!="" or (c.chassis<=0.0 and wreck_parts_remaining(row)>0):
 				return false
-			delta={"scrap_iron":5,"scrap_steel":3,"salvaged_motor":1} if c.chassis>0.0 else {"scrap_iron":5,"scrap_steel":3,"mechanical_parts":1}
+			delta={"scrap_iron":5,"scrap_steel":3} if c.chassis>0.0 else {"scrap_iron":5,"scrap_steel":3,"mechanical_parts":1}
+			if c.chassis>0.0 and c.engine>0.0: delta["salvaged_motor"]=1
 			for tire in ["tire_fl","tire_fr","tire_rl","tire_rr"]:
 				if c[tire]>=20.0: delta["salvaged_tire"]=int(delta.get("salvaged_tire",0))+1
 		_:
