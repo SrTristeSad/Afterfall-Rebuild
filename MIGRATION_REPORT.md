@@ -69,3 +69,7 @@ A licença e a versão dos addons externos candidatos foram pesquisadas; nenhum 
 
 - Reutilizado núcleo de transmissão e desgaste de `game/vehicle_survival.gd` do legado, adaptando direção, 14 componentes e custos ao inventário universal. `vehicle_contact`/ `vehicle_ground` eram acoplados ao mundo antigo; adotada física CharacterBody3D sobre o terreno/colisores atuais e estados globais independentes das regiões.
 - Sedan/truck e cama, mesa e caixa CC0 já presentes. Sons procedurais vehicle_engine, vehicle_roll e vehicle_start convertidos para OGG mono 22,05 kHz. Sem nova dependência externa.
+
+## 0.10.9 — reaproveitamento visual da interface
+
+Tema `game/ui_identity.gd` e 11 ícones originais recuperados do Dead Harvest. HUD circular, bússola e retrovisor anteriormente adaptados permanecem; condição de ferramenta e proteção recuperada da lógica visual do legado com dados locais. Não foi transplantado o inventário inteiro do legado, pois depende de `rules`, `carry_slots`, `loot` e estado de partida incompatíveis. Recriada a interface industrial sobre os buffers persistentes e slots de mochila do Afterfall; as demais telas continuam necessitando revisão específica.

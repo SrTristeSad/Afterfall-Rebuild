@@ -458,7 +458,44 @@ func test_industry_visuals()->void:
 	mold.queue_free()
 	await process_frame
 
+func test_station_slots()->void:
+	var Machine=preload("res://systems/industry/machine.gd")
+	var Recipes=preload("res://systems/industry/recipes.gd")
+	var bag:=Inventory.new()
+	bag.change({"scrap_iron":16,"wood":3})
+	var row:=Machine.make("furnace")
+	verify(Machine.deposit_slot(row,bag,1,"scrap_iron",2) and bag.slot(0).qty==12 and bag.slot(1).qty==2,"debit exact selected stack")
+	verify(not Machine.deposit_slot(row,bag,1,"wood",1),"reject stale selected stack")
+	var hud:=HUD.new()
+	root.add_child(hud)
+	for kind in Recipes.KINDS:
+		var state:Dictionary=Machine.make(kind)
+		hud.open_industry(state,bag,{},0.0)
+		await process_frame
+		var board:Control=hud.industry_board
+		verify(is_instance_valid(board.progress) and board.bag_buttons.size()==bag.capacity,kind+" actual bag and progress")
+		for id in Recipes.RECIPES[state.selected]["in"]:
+			verify(is_instance_valid(board.find_child("Input_"+id,true,false)),kind+" required compartment "+id)
+		for id in Recipes.RECIPES[state.selected].out:
+			var output:Button=board.find_child("Output_"+id,true,false)
+			verify(is_instance_valid(output) and output.disabled,kind+" empty output cannot collect "+id)
+	# The scroll panel has no horizontal scroll; check every recipe at the
+	# logical 1280x720 resolution with a larger equipped backpack.
+	bag.capacity=20
+	for id in Recipes.RECIPES:
+		var spec:Dictionary=Recipes.RECIPES[id]
+		var state:Dictionary=Machine.make(spec.kind)
+		Machine.select(state,id)
+		Machine.push(state.output,spec.out)
+		hud.open_industry(state,bag,{"recycler":{"kind":"recycler","title":"Recicladora universal · oficina","free":40}},0.0)
+		await process_frame
+		await process_frame
+		verify(hud.industry_board.get_combined_minimum_size().x<=860.0,id+" station fits panel width")
+	hud.queue_free()
+	await process_frame
+
 func run()->void:
+	await test_station_slots()
 	await test_industry_visuals()
 	await test_prop_salvage()
 	await test_part_transfer_and_build()

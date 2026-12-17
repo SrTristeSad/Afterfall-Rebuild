@@ -2,6 +2,7 @@ extends Node
 const Game = preload("res://scenes/game_world.gd")
 const Save = preload("res://core/persistence/save_store.gd")
 const Prefs = preload("res://core/settings/preferences.gd")
+const UI=preload("res://interfaces/ui_identity.gd")
 const Settings = preload("res://interfaces/settings_panel.gd")
 var menu: Control
 var settings_page: PanelContainer
@@ -37,6 +38,7 @@ func setup_input() -> void:
 func show_menu() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	menu = Control.new()
+	UI.apply(menu)
 	add_child(menu)
 	menu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var background := ColorRect.new()

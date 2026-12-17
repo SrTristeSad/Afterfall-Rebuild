@@ -6,6 +6,7 @@ const Grid=preload("res://systems/crafting/craft_grid.gd")
 const Workbench=preload("res://systems/crafting/workbench.gd")
 const Catalog=preload("res://data/item_catalog.gd")
 const Source=preload("res://interfaces/inventory_slot.gd")
+const UI=preload("res://interfaces/ui_identity.gd")
 const Cell=preload("res://interfaces/craft_cell.gd")
 var inventory:RefCounted
 var width:int
@@ -14,9 +15,7 @@ var cells:Array[Dictionary]=[]
 var buttons:Array[Button]=[]
 var sources:Array[Button]=[]
 var selected:int=-1
-var output:Label
 var craft:Button
-var output_icon:TextureRect
 func setup(inv:RefCounted,side:int,generation:int)->void:
 	inventory=inv
 	width=side
@@ -67,32 +66,35 @@ func setup(inv:RefCounted,side:int,generation:int)->void:
 		for i in cells.size(): cells[i]={}
 		refresh())
 	right.add_child(clear)
-	var result_row:=HBoxContainer.new()
-	right.add_child(result_row)
-	output_icon=TextureRect.new()
-	output_icon.custom_minimum_size=Vector2(48,48)
-	output_icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
-	output_icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	result_row.add_child(output_icon)
-	output=Label.new()
-	result_row.add_child(output)
+	var result_heading:=Label.new()
+	result_heading.text="Saída · clique para recolher"
+	result_heading.modulate=UI.ACCENT
+	right.add_child(result_heading)
 	craft=Button.new()
-	craft.text="Fabricar"
-	craft.custom_minimum_size.y=42
+	craft.name="CraftOutput"
+	craft.text="Saída vazia"
+	craft.custom_minimum_size=Vector2(150,70)
+	craft.expand_icon=true
+	craft.add_theme_constant_override("icon_max_width",42)
+	craft.add_theme_stylebox_override("normal",UI.panel_style(Color("#344339"),UI.ACCENT,8.0))
 	craft.pressed.connect(func()->void:craft_requested.emit(cells.duplicate(true),width))
 	right.add_child(craft)
 	var hint:=Label.new()
-	hint.text="Cada clique ou arraste coloca 1 unidade. Botão direito limpa o espaço. Nenhum insumo é gasto antes de fabricar."
+	hint.text="Cada clique ou arraste coloca 1 unidade. Botão direito limpa o espaço. O resultado aparece na saída; os insumos só são consumidos quando você recolher o produto."
 	hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	add_child(hint)
-	var book:=Label.new()
-	book.text="Receitas disponíveis"
+	var book:=Button.new()
+	book.text="Consultar receitas"
 	add_child(book)
+	var recipes:=VBoxContainer.new()
+	add_child(recipes)
+	recipes.hide()
+	book.pressed.connect(func()->void:recipes.visible=not recipes.visible)
 	for id in Workbench.RECIPES:
 		if width==2 and id not in Grid.HAND_RECIPES: continue
 		var recipe:=Label.new()
 		recipe.text=Catalog.label(id)+"  ←  "+Workbench.describe(Workbench.RECIPES[id])
-		add_child(recipe)
+		recipes.add_child(recipe)
 	refresh()
 func loaded(id:String)->int:
 	return int(Grid.ingredients(cells,width).get(id,0))
@@ -128,6 +130,6 @@ func refresh()->void:
 		if not item.is_empty() and loaded(item.id)>=inventory.amount(item.id):
 			sources[i].modulate=Color("#828982")
 	var id:=Grid.result(cells,width)
-	output.text="Sem combinação" if id=="" else Catalog.label(id)
-	output_icon.texture=null if id=="" else Catalog.icon(id)
+	craft.text="Saída vazia" if id=="" else Catalog.label(id)+" ×1"
+	craft.icon=null if id=="" else Catalog.icon(id)
 	craft.disabled=id=="" or not Workbench.craft(inventory,id,false)

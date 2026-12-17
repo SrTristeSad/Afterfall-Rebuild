@@ -49,3 +49,5 @@ Existência e licenças acima verificadas em páginas públicas/documentos do pr
 - 0.9.7: [Rally Cars Low Poly 3D Models](https://github.com/kayquer/rally-cars-low-poly-3d-models), Kayque Rotondo, CC0 1.0. Três GLBs originais (Brigadeiro, Rapadura e Cuscuz), texturas incorporadas extraídas pelo Godot. Licença em `licenses/Rally-Cars-CC0.txt`. Eixo frontal +Z; os carros dirigíveis são rotacionados para -Z. Sombra plana original desativada.
 
 - 0.9.8: conceito de componente soltável de Go3DGoGodot (MIT), adaptado do Godot 3 ao Godot 4: `actors/vehicles/detachable_part.gd`. Deformação própria por quatro direções inspirada na técnica descrita pelo projeto [Car Crash Simulator](https://github.com/lightcodegit/carcrashsimulator), sem importar seu código.
+
+- 0.10.9: tema compartilhado `game/ui_identity.gd` e 11 ícones do acervo autorizado Dead Harvest (dirty_water, fish, fuel, glass, pipe_kit, stone, tool, vehicle_battery, vehicle_engine, vehicle_tank, vehicle_tire); reutilização sem novos recursos externos.

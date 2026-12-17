@@ -131,7 +131,6 @@ func setup(world_seed: int, snapshot: Dictionary) -> void:
 	hud.inventory_command.connect(inventory_command)
 	hud.workbench_requested.connect(workbench_command)
 	hud.craft_grid_requested.connect(craft_grid_command)
-	hud.foundry_requested.connect(foundry_command)
 	hud.quick_requested.connect(use_quick)
 	hud.drop_requested.connect(drop_item)
 	hud.map_requested.connect(toggle_map)
@@ -212,7 +211,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _physics_process(dt: float) -> void:
 	if closed or hud == null:
 		return
-	if player.active:
+	if player.active or hud.selected_panel=="industry":
 		if driver_id!="":
 			var car:Node3D=fleet.cars[driver_id]
 			car.drive(dt,Input.get_axis("move_back","move_forward"),Input.get_axis("move_right","move_left"),Input.is_action_pressed("jump"))
@@ -292,11 +291,20 @@ func _physics_process(dt: float) -> void:
 			hud.open_pause(true)
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 			save_world(false)
-		current_target = interaction_target()
-		if not build_kind.is_empty():
+		current_target = interaction_target() if player.active else null
+		if player.active and not build_kind.is_empty():
 			refresh_build_preview()
 	else:
 		current_target = null
+	migrate_legacy_foundry()
+	if hud.selected_panel=="industry" and is_instance_valid(industry_owner) and industry_owner.machines.has(industry_id):
+		var batch:Dictionary=industry_owner.machines[industry_id]
+		Machine.step(batch,elapsed)
+		if is_instance_valid(hud.industry_board):
+			if hud.industry_board.storage_signature!=hud.industry_board.signature():
+				refresh_industry()
+			else:
+				hud.industry_board.update_progress(elapsed)
 	stream.refresh_machine_visuals(elapsed,player.position,foundry)
 	audio.paused=not player.active
 	audio.step(dt,player,stream.weather,elapsed,covered)
@@ -331,10 +339,8 @@ Clique posicionar · R girar · Esc cancelar"
 	if current_target.has_meta("build_id"):
 		title+=" · H gerenciar"
 	if current_target.has_meta("industry_id") and not current_target.has_meta("build_id"):
-		title+=" · H painel universal"
+		title+=" · H ou clique para abrir"
 	match str(current_target.get_meta("action")):
-		"furnace":
-			title += " • %s" % ("%0.1fs restantes" % foundry.remaining if foundry.charge > 0 else "%d fundido | 1 madeira por lote" % foundry.liquid)
 		"kitchen":
 			title += " • %d água / %d peixe / %d carne" % [kitchen.ready,kitchen.fish_ready,kitchen.meat_ready] if kitchen.ready+kitchen.fish_ready+kitchen.meat_ready>0 else (" • %.0fs" % kitchen.remaining if kitchen.pending+kitchen.fish_pending+kitchen.meat_pending>0 else " • água / peixe / carne + madeira")
 		"threat":
@@ -343,8 +349,6 @@ Clique posicionar · R girar · Esc cancelar"
 			title += " • fabricar, reparar, desmontar"
 		"salvage","prop_salvage":
 			title += " → "+Workbench.describe(current_target.get_meta("payload",{}))
-		"recycler":
-			title += " • %d ferro fundido | 1 barra por molde" % foundry.liquid
 	return "Clique  ·  " + title
 
 # The eye ray is precise for small objects; a nearby low car may sit entirely
@@ -570,34 +574,23 @@ func interact() -> void:
 			else:
 				hud.notice("Carne no fogo." if kitchen.start_meat(inventory) else "Necessário: água bruta, peixe ou carne + madeira.")
 			sync_equipment()
-		"furnace":
-			hud.open_foundry(foundry,inventory,"foundry")
-			set_active(false)
-		"recycler":
-			hud.open_foundry(foundry,inventory,"recycler")
-			set_active(false)
+		"furnace","recycler":
+			open_industry(owner,id)
 		"bench":
 			hud.open_workbench(inventory)
 			set_active(false)
 
-func foundry_command(action:String,qty:int)->void:
-	if needs.hp<=0:
-		return
-	var ok:=false
-	if hud.selected_panel=="foundry" and action=="start":
-		ok=foundry.start(inventory,qty)
-	elif hud.selected_panel=="recycler" and action=="mold":
-		ok=foundry.mold(inventory,qty)
-		if ok and stream.regions.has(Vector2i.ZERO):
-			var origin:Node3D=stream.regions[Vector2i.ZERO]
-			if origin.machine_visuals.has("recycler"): origin.machine_visuals.recycler.pulse_legacy_mold(elapsed,qty)
-	else:
-		return
-	if ok:
-		sync_equipment()
-		hud.close()
-		set_active(true)
-	hud.notice(("Fundição iniciada." if action=="start" else "Barras moldadas.") if ok else "Verifique material, capacidade e espaço na mochila.")
+func migrate_legacy_foundry()->void:
+	# Old saves may contain a charged quick furnace. Finish it normally,
+	# then move its thermal stock into the same persistent output as new lots.
+	if foundry.liquid<=0 or not stream.regions.has(Vector2i.ZERO): return
+	var origin:Node3D=stream.regions[Vector2i.ZERO]
+	if not origin.machines.has("furnace"): return
+	var row:Dictionary=origin.machines.furnace
+	var reserved:=Machine.total(preload("res://systems/industry/recipes.gd").RECIPES[row.active].out) if not Machine.idle(row) else 0
+	var n:=mini(foundry.liquid,Machine.CAPACITY-Machine.total(row.output)-reserved)
+	if n>0 and Machine.push(row.output,{"hot_iron":n}):
+		foundry.liquid-=n
 
 func craft_grid_command(cells:Array,width:int)->void:
 	var expected:int=3 if hud.selected_panel=="workbench" else (2 if hud.selected_panel=="handcraft" else 0)
@@ -1404,9 +1397,13 @@ func open_industry(owner:Node3D,id:String)->void:
 		return
 	industry_owner=owner
 	industry_id=id
+	migrate_legacy_foundry()
 	Machine.step(owner.machines[id],elapsed)
-	hud.open_industry(owner.machines[id],inventory,owner.machine_links(id),elapsed,int(owner.network.repeat.get(id,0)),owner.network_status(id))
+	refresh_industry()
 	set_active(false)
+
+func refresh_industry()->void:
+	hud.open_industry(industry_owner.machines[industry_id],inventory,industry_owner.machine_links(industry_id),elapsed,int(industry_owner.network.repeat.get(industry_id,0)),industry_owner.network_status(industry_id))
 
 func industry_action(action:String,args:Dictionary)->void:
 	if hud.selected_panel!="industry" or not is_instance_valid(industry_owner) or not industry_owner.machines.has(industry_id):
@@ -1434,13 +1431,19 @@ func industry_action(action:String,args:Dictionary)->void:
 				industry_owner.network.repeat.erase(industry_id)
 		"deposit":
 			ok=Machine.deposit(row,inventory,item,qty)
+		"deposit_slot":
+			var target:String=str(args.get("target",""))
+			if target==item:
+				ok=Machine.deposit_slot(row,inventory,int(args.get("source",-1)),item,qty)
+				if ok and row.kind=="furnace" and Machine.can_start(row):
+					Machine.start(row,elapsed)
 		"withdraw":
 			ok=Machine.withdraw(row,inventory,str(args.get("buffer","")),item,qty)
 		"transfer":
 			ok=industry_owner.transfer_machine(industry_id,str(args.get("dest","")),item,qty)
 	hud.notice("Operação concluída." if ok else "Operação indisponível: verifique material, espaço ou processo.")
 	sync_equipment()
-	hud.open_industry(row,inventory,industry_owner.machine_links(industry_id),elapsed,int(industry_owner.network.repeat.get(industry_id,0)),industry_owner.network_status(industry_id))
+	refresh_industry()
 
 
 func open_network(owner:Node3D,id:String)->void:

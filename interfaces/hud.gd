@@ -16,6 +16,9 @@ var controls:Label
 signal network_action(action:String,args:Dictionary)
 const Network=preload("res://systems/automation/network.gd")
 signal industry_action(action:String,args:Dictionary)
+const UI=preload("res://interfaces/ui_identity.gd")
+const IndustryBoard=preload("res://interfaces/industry_board.gd")
+var industry_board:Control
 const Machine=preload("res://systems/industry/machine.gd")
 const Recipes=preload("res://systems/industry/recipes.gd")
 signal farm_action(action:String)
@@ -27,7 +30,6 @@ signal build_selected(kind:String)
 signal structure_action(action:String)
 signal audio_changed(key:String,value:float)
 signal craft_grid_requested(cells:Array,width:int)
-signal foundry_requested(action:String,qty:int)
 signal workbench_requested(action: String,id: String,index: int)
 signal selected_consumption(id: String)
 signal treatment_requested(id: String)
@@ -80,6 +82,7 @@ const BUILD_GROUPS:={
 
 func _ready() -> void:
 	root = Control.new()
+	UI.apply(root)
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
@@ -216,8 +219,8 @@ func _ready() -> void:
 	panel.offset_top = -280
 	panel.offset_bottom = 280
 	var surface := StyleBoxFlat.new()
-	surface.bg_color = Color("#202924")
-	surface.border_color = Color("#56675f")
+	surface.bg_color = UI.PANEL
+	surface.border_color = UI.EDGE
 	surface.set_border_width_all(1)
 	surface.set_content_margin_all(22)
 	panel.add_theme_stylebox_override("panel", surface)
@@ -255,6 +258,8 @@ const Wounds=preload("res://systems/survival/wounds.gd")
 
 func render(needs: RefCounted, elapsed: float, yaw: float, target_label: String, location: String = "",weather:Dictionary={},covered:bool=false,crouched:bool=false) -> void:
 	survival_overlay.visible=selected_panel.is_empty()
+	status.visible=selected_panel.is_empty()
+	controls.visible=selected_panel.is_empty()
 	survival_overlay.update_state(needs,yaw,driving)
 	bars.VIDA.value = needs.hp
 	bars.FOME.value = needs.food
@@ -303,6 +308,7 @@ func notice(message: String) -> void:
 	notice_timer = 4.5
 
 func clear_list() -> void:
+	industry_board=null
 	inventory_view=null
 	for child in list.get_children():
 		list.remove_child(child)
@@ -317,6 +323,7 @@ func action_button(title: String, callback: Callable) -> Button:
 	return button
 
 func render_quick(inventory: RefCounted,equipment: RefCounted) -> void:
+	survival_overlay.update_equipment(inventory,equipment)
 	for i in range(quick_buttons.size()):
 		var key: String=equipment.quick[i]
 		var b:=quick_buttons[i]
@@ -441,25 +448,6 @@ func close() -> void:
 	panel.hide()
 	back_button.show()
 
-
-func open_foundry(forge:RefCounted,inventory:RefCounted,mode:String)->void:
-	selected_panel=mode
-	heading.text="Fornalha de recuperação" if mode=="foundry" else "Recicladora · molde de ferro"
-	clear_list()
-	industry_line("Ferro fundido disponível %d / %d"%[forge.liquid,forge.CAPACITY])
-	if mode=="foundry":
-		industry_line("Sucata de ferro na mochila: %d  ·  Madeira combustível: %d"%[inventory.amount("scrap_iron"),inventory.amount("wood")])
-		if forge.charge>0:
-			industry_line("Fundindo %d unidades · %.1f s restantes. Volte ao jogo para avançar o processo."%[forge.charge,forge.remaining])
-		else:
-			for i in range(1,mini(4,mini(forge.CAPACITY-forge.liquid,inventory.amount("scrap_iron")))+1):
-				var start:=action_button("Fundir %d sucata + 1 madeira"%i,func()->void:foundry_requested.emit("start",i))
-				start.disabled=inventory.amount("wood")<1
-	else:
-		for i in range(1,forge.liquid+1):
-			var mold:=action_button("Moldar %d barra(s)"%i,func()->void:foundry_requested.emit("mold",i))
-			mold.disabled=not inventory.can_change({"iron_bar":i})
-	panel.show()
 
 var crafting_board:Control
 func make_craft_grid(inventory:RefCounted,width:int)->void:
@@ -591,63 +579,12 @@ func open_industry(row:Dictionary,inv:RefCounted,links:Dictionary,elapsed:float,
 	selected_panel="industry"
 	heading.text=Recipes.TITLES[row.kind]
 	clear_list()
-	industry_line("Entrada %d/%d · Saída %d/%d" % [Machine.total(row.input),Machine.CAPACITY,Machine.total(row.output),Machine.CAPACITY])
-	var ids:=Recipes.for_kind(row.kind)
-	var options:=OptionButton.new()
-	for id in ids:
-		options.add_item(Recipes.RECIPES[id].title)
-	options.select(ids.find(row.selected))
-	options.disabled=not Machine.idle(row)
-	options.item_selected.connect(func(i:int)->void:industry_action.emit("select",{"recipe":ids[i]}))
-	list.add_child(options)
-	var recipe:Dictionary=Recipes.RECIPES[row.selected]
-	industry_line("%s → %s · %.0fs" % [Recipes.describe(recipe["in"]),Recipes.describe(recipe.out),recipe.time])
-	if Machine.idle(row):
-		var start:=action_button("Iniciar lote",func()->void:industry_action.emit("start",{}))
-		start.disabled=not Machine.can_start(row)
-	else:
-		industry_line("Processando: %d%% · %.1fs restantes (tempo de jogo)" % [roundi(Machine.progress(row,elapsed)*100),maxf(0.0,float(row.finish)-elapsed)])
-		action_button("Cancelar e devolver matéria-prima",func()->void:industry_action.emit("cancel",{}))
-	industry_line("Automação · "+("contínua" if auto<0 else "%d lotes restantes" % auto if auto>0 else "desligada"))
-	industry_line(power_status+" · 2 energia/lote automático")
-	action_button("Repetir continuamente",func()->void:industry_action.emit("repeat",{"count":-1}))
-	action_button("Produzir 5 lotes",func()->void:industry_action.emit("repeat",{"count":5}))
-	action_button("Desligar repetição",func()->void:industry_action.emit("repeat",{"count":0}))
-	industry_line("Depositar da mochila")
-	for item in inv.contents:
-		if not Recipes.accepts(row.kind,item) or Catalog.max_condition(item)>0:
-			continue
-		var n:=mini(inv.amount(item),Machine.CAPACITY-Machine.total(row.input))
-		if n<=0:
-			continue
-		action_button("+1 "+Recipes.label(item),func()->void:industry_action.emit("deposit",{"item":item,"qty":1}))
-		if n>1:
-			action_button("+%d %s" % [n,Recipes.label(item)],func()->void:industry_action.emit("deposit",{"item":item,"qty":n}))
-	for buffer in ["input","output"]:
-		industry_line("Entrada armazenada" if buffer=="input" else "Produtos prontos")
-		if row[buffer].is_empty():
-			industry_line("Vazio")
-		for item in row[buffer]:
-			var qty:int=int(row[buffer][item])
-			industry_line("%s ×%d" % [Recipes.label(item),qty])
-			if Catalog.has(item):
-				action_button("Retirar 1",func()->void:industry_action.emit("withdraw",{"buffer":buffer,"item":item,"qty":1}))
-				if qty>1:
-					action_button("Retirar %d" % qty,func()->void:industry_action.emit("withdraw",{"buffer":buffer,"item":item,"qty":qty}))
-			if buffer=="output":
-				var found:=false
-				for dest in links:
-					var link:Dictionary=links[dest]
-					if not Recipes.accepts(link.kind,item):
-						continue
-					found=true
-					var n:=mini(qty,int(link.free))
-					var button:=action_button("Enviar %d → %s" % [n,link.title],func()->void:industry_action.emit("transfer",{"dest":dest,"item":item,"qty":n}))
-					button.disabled=n<=0
-				if not found and Recipes.THERMAL.has(item):
-					industry_line("Aproxime uma recicladora (até 12 m) para transferir.")
+	view_token+=1
+	industry_board=IndustryBoard.new()
+	list.add_child(industry_board)
+	industry_board.command.connect(func(action:String,args:Dictionary)->void:industry_action.emit(action,args))
+	industry_board.setup(row,inv,links,elapsed,view_token,auto,power_status)
 	panel.show()
-
 
 func network_select(items:Dictionary,current:String,action:String,placeholder:String)->void:
 	var options:=OptionButton.new()

@@ -9,6 +9,7 @@ const CRITICAL:=Color("e47b6a")
 var bearing:float=0.0
 var rings:Array[Dictionary]=[]
 var driving:bool=false
+var equipment_rings:Array[Dictionary]=[]
 var mirror_viewport:SubViewport
 var mirror_camera:Camera3D
 var mirror_image:TextureRect
@@ -64,12 +65,28 @@ func _ready()->void:
 static func heading_delta(target:float,current:float)->float:
 	return fposmod(target-current+180.0,360.0)-180.0
 
+func update_equipment(inv:RefCounted,gear:RefCounted)->void:
+	# Restore the legacy HUD's condition indicators using Afterfall's slot state.
+	var next:Array[Dictionary]=[]
+	for pair in [["tool",gear.hand],["armor",gear.torso]]:
+		var id:String=pair[1]
+		var maximum:int=preload("res://data/item_catalog.gd").max_condition(id)
+		if id.is_empty() or maximum<=0: continue
+		var condition:=0
+		for i in inv.capacity:
+			var item:Dictionary=inv.slot(i)
+			if item.get("id","")==id: condition=maxi(condition,int(item.get("condition",0)))
+		var pct:=roundf(100.0*condition/maximum)
+		next.append({"id":pair[0],"pct":pct,"tone":pct})
+	equipment_rings=next
+
 func update_state(needs:RefCounted,yaw:float,in_car:bool)->void:
 	var next:Array[Dictionary]=[]
 	for row in [["health",needs.hp],["food",needs.food],["water",needs.water],["energy",needs.energy]]:
 		next.append({"id":row[0],"pct":roundf(row[1]),"tone":roundf(row[1])})
 	if needs.oxygen<99.0:
 		next.append({"id":"air","pct":roundf(needs.oxygen),"tone":roundf(needs.oxygen)})
+	next.append_array(equipment_rings)
 	var angle:=fposmod(snappedf(-rad_to_deg(yaw),0.5),360.0)
 	if next!=rings or angle!=bearing or driving!=in_car:
 		rings=next

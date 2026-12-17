@@ -87,6 +87,13 @@ static func deposit(row:Dictionary,inv:RefCounted,item:String,qty:int)->bool:
 	if not inv.change({item:-qty}):
 		return false
 	return push(row.input,{item:qty})
+static func deposit_slot(row:Dictionary,inv:RefCounted,source:int,item:String,qty:int)->bool:
+	# The dragged stack, not another stack of the same item, is debited.
+	if qty<=0 or not Catalog.has(item) or Catalog.max_condition(item)>0 or not Recipes.accepts(row.kind,item) or total(row.input)+qty>CAPACITY:
+		return false
+	if not inv.take_slot(source,item,qty):
+		return false
+	return push(row.input,{item:qty})
 static func withdraw(row:Dictionary,inv:RefCounted,buffer_name:String,item:String,qty:int)->bool:
 	if buffer_name not in ["input","output"] or qty<=0 or not Catalog.has(item) or count(row[buffer_name],item)<qty:
 		return false

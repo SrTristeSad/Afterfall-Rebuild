@@ -120,6 +120,29 @@ func craft_with_materials(id:String)->bool:
 	await frames(2)
 	return check(world.inventory.amount(id)==before+1,"staged materials produced "+id)
 
+func deposit_station(id:String,qty:int)->bool:
+	var board:Control=world.hud.industry_board
+	for i in world.inventory.capacity:
+		if world.inventory.slot(i).get("id","")==id:
+			var payload:Dictionary=board.bag_buttons[i].drag_payload()
+			payload.qty=qty
+			var target:Button=board.find_child("Input_"+id,true,false)
+			if not check(target._can_drop_data(Vector2.ZERO,payload),"drag real stack "+id): return false
+			target._drop_data(Vector2.ZERO,payload)
+			await frames(2)
+			return true
+	return check(false,"missing bag stack "+id)
+
+func mold_bars(qty:int)->bool:
+	for i in qty:
+		if not await click_button("Iniciar lote"): return false
+		await frames(250)
+	var output:Button=world.hud.industry_board.find_child("Output_iron_bar",true,false)
+	if not check(not output.disabled and world.region.machines.recycler.output.iron_bar==qty,"bars wait in output"): return false
+	output.pressed.emit()
+	await frames(2)
+	return true
+
 func industry_route()->bool:
 	if not await walk(Vector2(2.3,0.6)) or not await interact("casa_madeira"):
 		return false
@@ -135,17 +158,24 @@ func industry_route()->bool:
 	for at in [Vector2(5.0,8.0),Vector2(8.5,3.6),Vector2(10.65,1.5)]:
 		if not await walk(at):
 			return false
-	if not await interact("furnace") or not await click_button("Fundir 4 sucata + 1 madeira") or not check(world.foundry.charge==4 and world.inventory.amount("scrap_iron")==2 and world.inventory.amount("wood")==2,"furnace accepts actual scrap and fuel"):
+	if not await interact("furnace"): return false
+	if not await deposit_station("scrap_iron",4) or not await deposit_station("wood",2): return false
+	if not check(world.region.machines.furnace.active=="melt_iron" and world.inventory.amount("scrap_iron")==2 and world.inventory.amount("wood")==1,"furnace accepts actual scrap and fuel from slots"):
 		return false
 	await frames(510)
-	if not check(world.foundry.liquid==4 and world.foundry.charge==0,"furnace completes in ordinary game time"):
+	if not check(world.region.machines.furnace.output.hot_iron==2 and world.hud.selected_panel=="industry","furnace completes while open"): return false
+	if not await click_button("Iniciar lote"): return false
+	await frames(510)
+	if not check(world.region.machines.furnace.output.hot_iron==4,"second batch visible in output"): return false
+	world.hud.industry_action.emit("transfer",{"dest":"recycler","item":"hot_iron","qty":4})
+	world.hud.close_requested.emit()
+	await frames(2)
+	if not await walk(Vector2(12.0,1.5)): return false
+	if not await interact("recycler") or not await mold_bars(2): return false
+	if not check(world.inventory.amount("iron_bar")==2 and world.region.machines.recycler.input.hot_iron==2,"two bars explicitly collected"):
 		return false
-	if not await walk(Vector2(12.0,1.5)):
-		return false
-	if not await interact("recycler") or not await click_button("Moldar 2 barra(s)"):
-		return false
-	if not check(world.inventory.amount("iron_bar")==2 and world.foundry.liquid==2,"two bars molded from recovered metal"):
-		return false
+	world.hud.close_requested.emit()
+	await frames(2)
 	if not await interact("bench") or not check(world.hud.selected_panel=="workbench","workbench opened through physical ray"):
 		return false
 	if not await craft_with_materials("axe"):
@@ -160,7 +190,7 @@ func industry_route()->bool:
 			return false
 	if not await interact("tree_257") or not await walk(Vector2(23,3.4)) or not await interact("tree_91"):
 		return false
-	if not check(world.inventory.amount("wood")==9 and world.inventory.slot(world.inventory.best_usable_slot("axe")).condition==84,"wood from two trees and axe wear"):
+	if not check(world.inventory.amount("wood")==8 and world.inventory.slot(world.inventory.best_usable_slot("axe")).condition==84,"wood from two trees and axe wear"):
 		return false
 	if not await walk(Vector2(20,4.5)):
 		return false
@@ -186,15 +216,17 @@ func industry_route()->bool:
 	click.pressed=true
 	world._unhandled_input(click)
 	await frames(3)
-	if not check(world.region.buildings.has(Building.key(Vector2i(5,2),"floor",0)) and world.inventory.amount("wood")==3,"physical foundation consumes six gathered wood"):
+	if not check(world.region.buildings.has(Building.key(Vector2i(5,2),"floor",0)) and world.inventory.amount("wood")==2,"physical foundation consumes six gathered wood"):
 		return false
 	world.hud.close_requested.emit()
 	await frames(2)
 	for at in [Vector2(18,4.5),Vector2(12,3.6),Vector2(12,1.5)]:
 		if not await walk(at):
 			return false
-	if not await interact("recycler") or not await click_button("Moldar 1 barra(s)") or not await interact("bench"):
-		return false
+	if not await interact("recycler") or not await mold_bars(1): return false
+	world.hud.close_requested.emit()
+	await frames(2)
+	if not await interact("bench"): return false
 	if not await craft_with_materials("hoe") or not await craft_with_materials("seed_apple"):
 		return false
 	if not check(world.inventory.amount("hoe")==1 and world.inventory.amount("seed_apple")==1 and world.inventory.amount("apple")==1,"hoe and apple seed crafted from real supplies"):
@@ -294,7 +326,7 @@ func run()->void:
 	world=main.game
 	if check(world!=null,"continue from menu"):
 		check(world.region.door_open and not world.region.targets.has("casa_maca") and not world.region.targets.has("casa_conserva") and not world.region.targets.has("casa_agua"),"collected supplies and door persist")
-		check(world.inventory.amount("axe")==1 and world.equipment.hand=="hoe" and world.foundry.liquid==1 and not world.region.targets.has("carro_sucata"),"tool, equipment, salvaged vehicle and foundry state persisted")
+		check(world.inventory.amount("axe")==1 and world.equipment.hand=="hoe" and world.region.machines.recycler.input.hot_iron==1 and not world.region.targets.has("carro_sucata"),"tool, equipment, salvaged vehicle and foundry state persisted")
 		check(world.region.buildings.has(Building.key(Vector2i(5,2),"floor",0)) and world.region.collected.has("tree_257") and world.region.collected.has("tree_91"),"construction and tree removal persist")
 		var plot:Dictionary=world.region.plots.get(Farm.id(Vector2i(8,4)),{})
 		check(plot.get("kind","")=="apple" and float(plot.get("progress",0.0))>0.0,"planted apple tree grows through ordinary rest clock and persists")

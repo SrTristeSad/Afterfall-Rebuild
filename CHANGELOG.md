@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.9 — estações por espaços de entrada e saída
+- Nova interface industrial com mochila, arraste de pilhas, seleção por clique/toque, espaços de matéria-prima, combustível e produto, progresso ao vivo, retirada explícita e transferência térmica.
+- Oficina fixa abre o mesmo sistema universal por clique/F/H. Retirado o molde rápido que entregava barras diretamente; lotes e ferro fundido de saves antigos são preservados e migrados.
+- Bancada com espaço de resultado clicável e consulta de receitas recolhível. Tema original Dead Harvest reaproveitado globalmente, ícones específicos recuperados e indicadores de condição de ferramenta/colete no HUD.
+- Processamento continua com painel industrial aberto. Receitas universais, limites de estoque, automação e save v12 preservados; a antiga fundição rápida de quatro sucatas por uma madeira deixa de existir.
+
 ## 0.10.8 — apresentação industrial no mundo
 - Seis máquinas com mecanismos móveis distintos, amostras de materiais de entrada/saída, luz de estado, contagem e progresso do lote. Efeitos de calor, vapor, fragmentos, corte, mistura e prensa.
 - Formas térmicas luminosas representam materiais internos; amostras de produtos reutilizam modelos do catálogo. Carga visual limitada a três tipos por bandeja; contagens exatas no indicador.

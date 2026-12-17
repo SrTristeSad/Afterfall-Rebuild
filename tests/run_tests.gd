@@ -467,21 +467,54 @@ func run() -> void:
 	await aim(world,"furnace",furnace.global_position+Vector3(0,0.12,2.0))
 	verify(world.current_target==furnace,"furnace reachable")
 	world.interact()
-	verify(world.hud.selected_panel=="foundry","furnace panel")
-	world.hud.foundry_requested.emit("start",4)
-	verify(world.foundry.charge==4,"furnace consumes scrap via interaction")
-	world.foundry.step(8.0)
-	var recycler: Node3D=world.region.targets["recycler"]
+	verify(world.hud.selected_panel=="industry","unified furnace panel")
+	var board:Control=world.hud.industry_board
+	var scrap_slot:int=-1
+	var fuel_slot:int=-1
+	for i in world.inventory.capacity:
+		match world.inventory.slot(i).get("id",""):
+			"scrap_iron": scrap_slot=i
+			"wood": fuel_slot=i
+	var scrap:Button=board.find_child("Input_scrap_iron",true,false)
+	var fuel:Button=board.find_child("Input_wood",true,false)
+	var scrap_drag:Dictionary=board.bag_buttons[scrap_slot].drag_payload()
+	verify(scrap._can_drop_data(Vector2.ZERO,scrap_drag) and not fuel._can_drop_data(Vector2.ZERO,scrap_drag),"distinct material and fuel slots")
+	var stale:=scrap_drag.duplicate()
+	stale.generation=-1
+	verify(not scrap._can_drop_data(Vector2.ZERO,stale),"stale drag rejected")
+	scrap_drag.qty=4
+	scrap._drop_data(Vector2.ZERO,scrap_drag)
+	board=world.hud.industry_board
+	verify(world.inventory.amount("scrap_iron")==2 and world.region.machines.furnace.input.scrap_iron==4,"physical stack moved into furnace")
+	var fuel_drag:Dictionary=board.bag_buttons[fuel_slot].drag_payload()
+	fuel_drag.qty=2
+	board.find_child("Input_wood",true,false)._drop_data(Vector2.ZERO,fuel_drag)
+	verify(world.region.machines.furnace.active=="melt_iron" and world.region.machines.furnace.input.wood==1,"fuel starts first batch")
+	world.elapsed+=8.1
+	await settle()
+	verify(world.region.machines.furnace.output.hot_iron==2 and world.inventory.amount("iron_bar")==0,"output remains in furnace")
+	world.hud.industry_action.emit("start",{})
+	world.elapsed+=8.1
+	await settle()
+	verify(world.region.machines.furnace.output.hot_iron==4,"second batch finishes in open panel")
+	world.hud.industry_action.emit("transfer",{"dest":"recycler","item":"hot_iron","qty":4})
+	world.toggle_pause()
+	var recycler:Node3D=world.region.targets["recycler"]
 	await aim(world,"recycler",recycler.global_position+Vector3(0,0.12,2.0))
 	verify(world.current_target==recycler,"recycler reachable")
 	world.interact()
-	world.hud.foundry_requested.emit("mold",1)
-	verify(world.inventory.amount("iron_bar")==1 and world.foundry.liquid==3,"recycler integration")
+	world.hud.industry_action.emit("start",{})
+	world.elapsed+=4.1
+	await settle()
+	verify(world.region.machines.recycler.output.iron_bar==1 and world.inventory.amount("iron_bar")==0,"finished bar remains in output")
+	world.hud.industry_board.find_child("Output_iron_bar",true,false).pressed.emit()
+	verify(world.inventory.amount("iron_bar")==1 and world.region.machines.recycler.input.hot_iron==3,"explicit output collection")
+	world.toggle_pause()
 	verify(world.save_world(false),"save real world")
 	var snapshot := Save.read(world.seed_value)
 	verify(not snapshot.is_empty(),"read save")
 	verify(snapshot.regions["0,0"].collected.has("casa_maca") and snapshot.regions["0,0"].collected.has("carro_sucata"),"persistent pickups")
-	verify(int(snapshot.inventory.get("iron_bar",0))==1 and int(snapshot.foundry.liquid)==3,"persistent industrial stock")
+	verify(int(snapshot.inventory.get("iron_bar",0))==1 and int(snapshot.regions["0,0"].machines.recycler.input.hot_iron)==3,"persistent industrial stock")
 	verify(world.save_world(false),"rotate save")
 	var corrupt := FileAccess.open(Save.path_for(world.seed_value),FileAccess.WRITE)
 	corrupt.store_string("invalid")
@@ -495,7 +528,7 @@ func run() -> void:
 	verify(not world.region.targets.has("casa_maca") and not world.region.targets.has("carro_sucata"),"collected objects do not recur")
 	verify(world.region.get_node_or_null("AbandonedOriginCar")==null,"dismantled car has no model or collision after reload")
 	verify(world.region.door_open,"door state restored")
-	verify(world.foundry.liquid==3 and world.inventory.amount("iron_bar")==1,"world round trip")
+	verify(int(world.region.machines.recycler.input.hot_iron)==3 and world.inventory.amount("iron_bar")==1,"world round trip")
 	verify(Save.list_worlds().has(638412),"save selection")
 	var first_tree: Node3D
 	var first_tree_id := ""
@@ -517,8 +550,12 @@ func run() -> void:
 	recycler=world.region.targets["recycler"]
 	await aim(world,"recycler",recycler.global_position+Vector3(0,0.12,2.0))
 	world.interact()
-	world.hud.foundry_requested.emit("mold",1)
+	world.hud.industry_action.emit("start",{})
+	world.elapsed+=4.1
+	await settle()
+	world.hud.industry_board.find_child("Output_iron_bar",true,false).pressed.emit()
 	verify(world.inventory.amount("iron_bar")==2,"second bar")
+	world.toggle_pause()
 	var bench: Node3D=world.region.targets["bench"]
 	await aim(world,"bench",bench.global_position+Vector3(0,0.12,1.9))
 	verify(world.current_target==bench,"bench reachable")
@@ -1427,6 +1464,20 @@ func test_recycling(world:Node3D,region:Node3D)->void:
 	world.toggle_pause()
 
 func test_industry(world:Node3D,region:Node3D)->void:
+	# Legacy stock moves into the unified furnace, preserving output reservation.
+	var saved_row:Dictionary=region.machines.furnace
+	var legacy_row:=Machine.make("furnace")
+	region.machines.furnace=legacy_row
+	legacy_row.input={"scrap_iron":2,"wood":1}
+	legacy_row.output={"hot_iron":37}
+	verify(Machine.start(legacy_row,world.elapsed),"legacy migration reserves batch output")
+	world.foundry.liquid=3
+	world.migrate_legacy_foundry()
+	verify(world.foundry.liquid==2 and legacy_row.output.hot_iron==38,"migration preserves active reservation")
+	legacy_row.output.clear()
+	world.migrate_legacy_foundry()
+	verify(world.foundry.liquid==0 and legacy_row.output.hot_iron==2,"remaining old stock migrates without duplication")
+	region.machines.furnace=saved_row
 	# Every recipe is executable and all intermediate IDs are known.
 	for id in Industry.RECIPES:
 		var recipe:Dictionary=Industry.RECIPES[id]
