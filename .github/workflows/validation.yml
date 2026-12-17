@@ -43,6 +43,13 @@ jobs:
           mkdir -p "$XDG_DATA_HOME"
           timeout 180 godot --headless --path . -s tests/run_tests.gd 2>&1 | tee "$RUNNER_TEMP/tests.log"
           if grep -Eq 'SCRIPT ERROR|Parse Error|Compile Error|FAIL:|^ERROR:' "$RUNNER_TEMP/tests.log"; then exit 1; fi
+      - name: Run authentic new-world journey
+        shell: bash
+        run: |
+          set -euo pipefail
+          export XDG_DATA_HOME="$RUNNER_TEMP/afterfall_tests"
+          timeout 90 godot --headless --path . --fixed-fps 60 -s tests/playthrough.gd 2>&1 | tee "$RUNNER_TEMP/journey.log"
+          if grep -Eq 'SCRIPT ERROR|Parse Error|Compile Error|FAIL:|^ERROR:' "$RUNNER_TEMP/journey.log"; then exit 1; fi
       - name: Export package
         shell: bash
         run: |
@@ -65,6 +72,7 @@ jobs:
             ${{ runner.temp }}/import.log
             ${{ runner.temp }}/boot.log
             ${{ runner.temp }}/tests.log
+            ${{ runner.temp }}/journey.log
             ${{ runner.temp }}/pack.log
 
   native-builds:

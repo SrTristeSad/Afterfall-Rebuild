@@ -33,10 +33,12 @@ func configure(world_seed: int) -> void:
 				pad_heights[coord] = maxf(0.35,natural_height(point))
 
 func natural_height(p: Vector2) -> float:
+	return natural_height_row(p,center.river_x(p.y),4.5+1.1*sin(p.y*0.046+center.river_phase))
+
+func natural_height_row(p:Vector2,river_x:float,width:float)->float:
 	var base := 3.0 + broad.get_noise_2d(p.x,p.y)*7.0 + detail.get_noise_2d(p.x,p.y)*1.5
 	base = maxf(0.15,base)
-	var river := absf(p.x-center.river_x(p.y))
-	var width := 4.5+1.1*sin(p.y*0.046+center.river_phase)
+	var river := absf(p.x-river_x)
 	# Continuation of the original meander, dry banks and deeper channel.
 	var bed := lerpf(-3.5,0.0,smoothstep(0.0,width+3.0,river))
 	var bank := smoothstep(width+3.0,width+22.0,river)
@@ -67,10 +69,32 @@ func build(coord: Vector2i) -> RefCounted:
 	terrain.river_phase = center.river_phase
 	terrain.heights.resize(Terrain.SIDE*Terrain.SIDE)
 	var base := Layout.origin(coord)
+	var padded:=pad_heights.has(coord)
+	var pad:Vector2=descriptions[coord].at
+	var pad_height:float=pad_heights.get(coord,0.0)
+	var near_origin:=absi(coord.x)<=1 and absi(coord.y)<=1
+	# Interior samples all belong to this sector. Compute river parameters
+	# per row, and avoid per-vertex coordinate and dictionary lookups.
+	# On every edge retain the canonical evaluator, including tile ownership.
 	for z in range(Terrain.SIDE):
+		var pz:=base.y+z*Terrain.STEP-Layout.HALF
+		var river_x:=center.river_x(pz)
+		var width:=4.5+1.1*sin(pz*0.046+center.river_phase)
 		for x in range(Terrain.SIDE):
 			var point := base + Vector2(x*Terrain.STEP-Layout.HALF,z*Terrain.STEP-Layout.HALF)
-			terrain.heights[z*Terrain.SIDE+x] = vertex_height(point)
+			var height:float
+			if x==0 or z==0 or x==Terrain.SIDE-1 or z==Terrain.SIDE-1:
+				height=vertex_height(point)
+			else:
+				height=natural_height_row(point,river_x,width)
+				if padded:
+					height=lerpf(pad_height,height,smoothstep(11.0,23.0,(point-base).distance_to(pad)))
+				if near_origin:
+					var clamped:=point.clamp(Vector2.ONE*-Layout.HALF,Vector2.ONE*Layout.HALF)
+					var distance:=point.distance_to(clamped)
+					if distance<BLEND:
+						height=lerpf(center.height_at(clamped.x,clamped.y),height,smoothstep(0.0,BLEND,distance))
+			terrain.heights[z*Terrain.SIDE+x] = height
 	return terrain
 
 func height_at(x: float,z: float) -> float:

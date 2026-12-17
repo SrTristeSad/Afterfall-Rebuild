@@ -729,6 +729,21 @@ func toggle_pause() -> void:
 		hud.open_pause(false,audio.levels)
 		set_active(false)
 
+func suspend_for_background() -> bool:
+	# Android backgrounding (or desktop suspension) may happen between
+	# autosaves. Stop input/game time and persist without dismissing a modal.
+	if closed or not is_instance_valid(player) or not is_instance_valid(hud):
+		return false
+	if player.active:
+		cancel_fishing()
+		cancel_build()
+		if needs.hp>0.0:
+			hud.open_pause(false,audio.levels)
+		else:
+			hud.open_pause(true)
+		set_active(false)
+	return save_world(false)
+
 func snapshot() -> Dictionary:
 	var p: Vector3 = player.position
 	return {"vehicles":fleet.snapshot(),"driven_vehicle":driver_id,"format": Save.FORMAT,"seed": seed_value,"position":[p.x,p.y,p.z], "elapsed":elapsed, "inventory":inventory.contents,"inventory_slots":inventory.slots_snapshot(),"equipment":equipment.snapshot(), "needs":needs.snapshot(),"regions":stream.snapshot_regions(),"visited":stream.visited.duplicate(),"foundry":foundry.snapshot(),"kitchen":kitchen.snapshot()}

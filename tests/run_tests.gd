@@ -257,6 +257,34 @@ func run() -> void:
 	verify(terrain.flat_area(Rect2(-4,-4,8,8)),"dry starting parcel")
 	verify(terrain.make_mesh().get_surface_count()==1,"ground mesh")
 	verify(terrain.make_water_mesh().get_surface_count()==1,"water mesh")
+	var water_mesh:=terrain.make_water_mesh()
+	var water_arrays:=water_mesh.surface_get_arrays(0)
+	var water_vertices:PackedVector3Array=water_arrays[Mesh.ARRAY_VERTEX]
+	var water_indices:PackedInt32Array=water_arrays[Mesh.ARRAY_INDEX]
+	var water_uv:PackedVector2Array=water_arrays[Mesh.ARRAY_TEX_UV]
+	var cursor:=0
+	var water_exact:=true
+	for z in range(Terrain.SIDE-1):
+		for x in range(Terrain.SIDE-1):
+			var i:=z*Terrain.SIDE+x
+			if minf(minf(terrain.heights[i],terrain.heights[i+1]),minf(terrain.heights[i+Terrain.SIDE],terrain.heights[i+Terrain.SIDE+1]))>=Terrain.WATER_Y:
+				continue
+			for source in [i,i+1,i+Terrain.SIDE,i+1,i+Terrain.SIDE+1,i+Terrain.SIDE]:
+				if cursor>=water_indices.size():
+					water_exact=false
+					break
+				var v:=water_indices[cursor]
+				var px:float=(source%Terrain.SIDE)*Terrain.STEP-Terrain.EDGE
+				var pz:float=floori(float(source)/Terrain.SIDE)*Terrain.STEP-Terrain.EDGE
+				if water_vertices[v]!=Vector3(px,0,pz) or not water_uv[v].is_equal_approx(Vector2(Terrain.WATER_Y-terrain.heights[source],terrain.river_influence(Vector2(px,pz)))):
+					water_exact=false
+				cursor+=1
+	verify(water_exact and cursor==water_indices.size(),"compact water mesh preserves all wet triangles and UVs")
+	verify(water_vertices.size()<Terrain.SIDE*Terrain.SIDE,"unused dry water vertices removed")
+	var dry_tile:=Terrain.new()
+	dry_tile.heights.resize(Terrain.SIDE*Terrain.SIDE)
+	dry_tile.heights.fill(2.0)
+	verify(dry_tile.make_water_mesh().get_surface_count()==0,"dry region creates no water surface")
 	var land_ok := true
 	for z in range(-118,119,2):
 		for x in range(-118,119,2):
@@ -519,6 +547,20 @@ func run() -> void:
 			smooth_normals=false
 	verify(smooth_normals,"matching seam normals")
 	verify(profile.build(Vector2i(1,0)).heights==east.heights,"regional terrain deterministic")
+	# All samples of representative edge/pad/river sectors must match
+	# the canonical point evaluator exactly, including float32 rounding.
+	for sector in [Vector2i(1,0),Vector2i(-1,0),Vector2i(-1,-1),Vector2i(0,1),Vector2i(2,-1),Vector2i(4,4)]:
+		var expected:=PackedFloat32Array()
+		expected.resize(Terrain.SIDE*Terrain.SIDE)
+		var base:=Layout.origin(sector)
+		for z in range(Terrain.SIDE):
+			for x in range(Terrain.SIDE):
+				expected[z*Terrain.SIDE+x]=profile.vertex_height(base+Vector2(x*Terrain.STEP-Layout.HALF,z*Terrain.STEP-Layout.HALF))
+		verify(profile.build(sector).heights==expected,"optimized height grid exactly matches canonical evaluator "+str(sector))
+	for coord in [Vector2i.ZERO,Vector2i(1,0),Vector2i(-1,0),Vector2i(0,-1)]:
+		var sector:Node3D=world.stream.regions[coord]
+		verify(sector.road_mask().get_data()==sector.road_mask(false).get_data(),"cached road mask pixel identical "+str(coord))
+	verify(ProjectSettings.get_setting("rendering/textures/vram_compression/import_etc2_astc"),"Android texture import configured")
 	var different := Profile.new()
 	different.configure(638413)
 	verify(different.build(Vector2i(1,0)).heights!=east.heights,"regional seed variation")

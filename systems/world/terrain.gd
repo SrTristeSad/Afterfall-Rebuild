@@ -116,36 +116,49 @@ func river_influence(point: Vector2) -> float:
 
 # Dry terrain still occludes the water, and the shore keeps its original shape.
 func make_water_mesh() -> ArrayMesh:
+	var mesh := ArrayMesh.new()
+	# Most tiles are completely dry. No water buffers or nodes are needed.
+	var wet:=false
+	for height in heights:
+		if height<WATER_Y:
+			wet=true
+			break
+	if not wet:
+		return mesh
 	var vertices := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var uv := PackedVector2Array()
 	var indices := PackedInt32Array()
-	vertices.resize(SIDE*SIDE)
-	normals.resize(SIDE*SIDE)
-	uv.resize(SIDE*SIDE)
-	for z in range(SIDE):
-		var pz:=z*STEP-EDGE
-		var center_x:=river_x(pz)
-		for x in range(SIDE):
-			var i: int=z*SIDE+x
-			var px:=x*STEP-EDGE
-			vertices[i]=Vector3(px,0,pz)
-			normals[i]=Vector3.UP
-			uv[i]=Vector2(WATER_Y-heights[i],1.0-smoothstep(7.0,10.0,absf(px-center_x)))
+	# Map canonical lattice vertices to compact mesh indices. Preserve every
+	# wet cell's two triangles and UVs, dropping only unused dry vertices.
+	var remap:=PackedInt32Array()
+	remap.resize(SIDE*SIDE)
+	remap.fill(-1)
 	for z in range(SIDE-1):
 		for x in range(SIDE-1):
-			var i: int=z*SIDE+x
-			# Skip fully dry cells. All remaining vertices have the same diagonal
-			# as the ground, so interpolated signed depth matches collision.
-			if maxf(maxf(uv[i].x,uv[i+1].x),maxf(uv[i+SIDE].x,uv[i+SIDE+1].x))<=0.0: continue
-			indices.append_array(PackedInt32Array([i,i+1,i+SIDE,i+1,i+SIDE+1,i+SIDE]))
+			var i:int=z*SIDE+x
+			if minf(minf(heights[i],heights[i+1]),minf(heights[i+SIDE],heights[i+SIDE+1]))>=WATER_Y:
+				continue
+			for source in [i,i+1,i+SIDE,i+SIDE+1]:
+				if remap[source]>=0:
+					continue
+				var px:float=(source%SIDE)*STEP-EDGE
+				var pz:float=floori(float(source)/SIDE)*STEP-EDGE
+				remap[source]=vertices.size()
+				vertices.append(Vector3(px,0,pz))
+				normals.append(Vector3.UP)
+				uv.append(Vector2(WATER_Y-heights[source],river_influence(Vector2(px,pz))))
+			var a:int=remap[i]
+			var b:int=remap[i+1]
+			var c:int=remap[i+SIDE]
+			var d:int=remap[i+SIDE+1]
+			indices.append_array(PackedInt32Array([a,b,c,b,d,c]))
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX]=vertices
 	arrays[Mesh.ARRAY_NORMAL]=normals
 	arrays[Mesh.ARRAY_TEX_UV]=uv
 	arrays[Mesh.ARRAY_INDEX]=indices
-	var mesh := ArrayMesh.new()
 	if not indices.is_empty():
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
 	return mesh

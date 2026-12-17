@@ -1,4 +1,18 @@
-# Testes — 0.9.1 (16/12/2026)
+# Testes — 0.9.2 (16/12/2026)
+
+Godot 4.8 stable, Linux headless. **1.000 verificações de regressão e 77 de jornada, zero falhas na rodada final.** Save v12 preservado.
+
+- Grade de altura equivalente ao avaliador canônico: todos os 15.129 pontos de cada um de seis setores, incluindo bordas, rio e locais; emendas e normais preservadas.
+- Máscara de estradas: equivalência pixel a pixel em quatro setores, incluindo acessos particulares. Água compacta: todas as faces e UVs preservadas, setores secos sem superfície, redução de vértices.
+- Benchmark 20 cargas: 79,66 ms geral, 103,65 ms frio, pico 124,85 ms, 7,69 ms quente. 3.542 vértices de água onde antes eram 45.387. Tempos headless, não FPS.
+- Jornada desde criação pelo menu sem teleporte ou injeção de inventário, relógio ou necessidades: caminhada física, porta, alimentos e água por mira, consumo pelo HUD, 24 repousos de duas horas, 1.445,68 s de relógio (dois dias), 100 HP, 73,6 fome e 20,4 sede restantes, garrafas conservadas. Após reload, escassez bloqueou mais repouso. A jornada usa aceleração normal por dormir e execução fixed-fps, não playtest humano.
+- O teste fixed-fps inicialmente exibiu aviso de recursos restantes na saída rápida. Encerramento explícito das vozes e espera real de 150 ms ao final da jornada eliminaram o aviso na rodada confirmada.
+- Notificação de suspensão salva imediatamente e pausa mundo ativo; retorno pelo menu restaura inventário, relógio e coletas. Testada por callback de ciclo de vida, não por Android físico.
+- Importação, boot, PCK de 2.542.892 bytes e boot externo headless aprovados.
+- CI 49937604237: regressão e Windows aprovados, SDK instalado; Android interrompido porque ETC2/ASTC não estava habilitado. Configuração corrigida em 0.9.2; confirmar artefatos na nova execução. Ainda não há validação de instalação, FPS ou jogabilidade em hardware.
+
+## Histórico 0.9.1
+
 
 Godot 4.8 stable, Linux headless. **986 verificações, zero falhas** na segunda execução após correção do cache. A primeira execução detectou duas falhas de reuso; o cache agora conserva o conjunto do setor ao descarregá-lo. Registros de jogo continuam no formato v12.
 

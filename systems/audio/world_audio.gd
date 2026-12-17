@@ -145,3 +145,14 @@ func effect(key:String)->void:
 func threat_effect(key:String,at:Vector3)->void:
 	enemy.global_position=at
 	play_voice(enemy,key,0.68)
+
+func shutdown()->void:
+	# Explicitly retire playback and its resource references before changing
+	# worlds (particularly rapid menu/reload and Android suspension).
+	for voice in get_children():
+		if voice is AudioStreamPlayer or voice is AudioStreamPlayer3D:
+			voice.stop()
+			voice.stream=null
+
+func _exit_tree()->void:
+	shutdown()

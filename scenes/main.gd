@@ -167,10 +167,15 @@ func enter_world(seed_value: int, data: Dictionary) -> void:
 	game.setup(seed_value,data)
 
 func leave_world() -> void:
+	game.audio.shutdown()
 	game.queue_free()
 	game = null
 	show_menu()
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_CLOSE_REQUEST and is_instance_valid(game):
+	if not is_instance_valid(game):
+		return
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		game.save_world(false)
+	elif what == NOTIFICATION_APPLICATION_PAUSED:
+		game.suspend_for_background()

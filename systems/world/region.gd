@@ -31,6 +31,7 @@ var machines:Dictionary={}
 var terrain := Terrain.new()
 var shrub_meshes:Array[MultiMesh]=[]
 var ground_bundle:Dictionary={}
+static var base_road_masks:Dictionary={}
 var vegetation := Vegetation.new()
 var coord := Vector2i.ZERO
 var description: Dictionary = {}
@@ -104,7 +105,7 @@ func setup(world_seed: int, region_coord: Vector2i, profile: RefCounted, state: 
 	storage.setup(state)
 	machines=state.get("machines",{}).duplicate(true)
 	network=state.get("network",Network.initial()).duplicate(true)
-	extra_site=Sites.choose(seed_value,coord,terrain)
+	extra_site=Sites.choose(seed_value,coord,terrain) if ground_bundle.is_empty() else ground_bundle.site
 	make_ground(profile)
 	if coord == Vector2i.ZERO:
 		make_house()
@@ -179,36 +180,48 @@ func stamp_road(mask: Image, at: Vector2) -> void:
 	# Paths.stamp uses an old 240m domain; scale to this region's real 244m extent.
 	Paths.stamp(mask,at*(Paths.MAP_EDGE/Layout.HALF))
 
+# The two common road networks are identical across worlds and sectors.
+# Duplicating their R8 image is cheaper than painting ~500 circles each time.
+func road_mask(reuse_base:bool=true)->Image:
+	var origin:=coord==Vector2i.ZERO
+	var mask:Image
+	if reuse_base and base_road_masks.has(origin):
+		mask=base_road_masks[origin].duplicate()
+	else:
+		mask=Image.create(Paths.MASK_SIZE,Paths.MASK_SIZE,false,Image.FORMAT_R8)
+		mask.fill(Color.BLACK)
+		for z in range(-122,123):
+			stamp_road(mask,Vector2(road_x(z),z))
+		for x in range(-122,123):
+			stamp_road(mask,Vector2(x,16))
+		if reuse_base:
+			base_road_masks[origin]=mask.duplicate()
+	if origin:
+		for z in range(2,17):
+			stamp_road(mask,Vector2(12,z))
+		for x in range(-9,1):
+			stamp_road(mask,Vector2(x,5))
+	elif description.kind != "forest":
+		var site: Vector2=description.at
+		for x in range(floori(minf(0,site.x)),ceili(maxf(0,site.x))+1):
+			stamp_road(mask,Vector2(x,site.y+5))
+	if not extra_site.is_empty():
+		var at:Vector2=extra_site.at
+		for z in range(16,ceili(at.y-4)+1):
+			stamp_road(mask,Vector2(at.x,z))
+	return mask
+
 func make_ground(profile: RefCounted) -> void:
 	var ground := StaticBody3D.new()
 	ground.name = "Terrain"
 	add_child(ground)
 	var mesh := MeshInstance3D.new()
 	if ground_bundle.is_empty():
-		ground_bundle={"terrain":terrain,"mesh":terrain.make_mesh(profile,Layout.origin(coord))}
+		ground_bundle={"terrain":terrain,"mesh":terrain.make_mesh(profile,Layout.origin(coord)),"site":extra_site.duplicate(true)}
 		var shader := ShaderMaterial.new()
 		shader.shader = preload("res://shaders/terrain.gdshader")
 		shader.set_shader_parameter("surface_grain", Terrain.ground_grain())
-		# Road edges meet the same coordinates in adjacent regions. Spurs connect sites.
-		var mask := Image.create(480,480,false,Image.FORMAT_R8)
-		mask.fill(Color.BLACK)
-		for z in range(-122,123):
-			stamp_road(mask,Vector2(road_x(z),z))
-		for x in range(-122,123):
-			stamp_road(mask,Vector2(x,16))
-		if coord == Vector2i.ZERO:
-			for z in range(2,17):
-				stamp_road(mask,Vector2(12,z))
-			for x in range(-9,1):
-				stamp_road(mask,Vector2(x,5))
-		elif description.kind != "forest":
-			var site: Vector2 = description.at
-			for x in range(floori(minf(0,site.x)),ceili(maxf(0,site.x))+1):
-				stamp_road(mask,Vector2(x,site.y+5))
-		if not extra_site.is_empty():
-			var at: Vector2=extra_site.at
-			for z in range(16,ceili(at.y-4)+1):
-				stamp_road(mask,Vector2(at.x,z))
+		var mask:=road_mask()
 		shader.set_shader_parameter("roads_enabled",true)
 		shader.set_shader_parameter("region_origin",Layout.origin(coord))
 		shader.set_shader_parameter("road_mask",ImageTexture.create_from_image(mask))

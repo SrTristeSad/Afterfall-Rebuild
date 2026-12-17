@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.2 — 16/12/2026
+- Otimização da grade de altura por linha e interior de setor; avaliador canônico preservado nas bordas e nos testes de equivalência.
+- Máscaras de estradas comuns reaproveitadas; acessos locais independentes. Escolha de locais reutilizada quando revisitando um setor.
+- Malha de água compacta: elimina vértices secos sem alterar triângulos usados, UVs ou a superfície física. Setores secos não geram superfície de água.
+- Salvamento e pausa ao suspender o aplicativo, mantendo painéis já abertos; liberação explícita das vozes de áudio ao trocar de mundo.
+- Jornada automatizada nova a partir do menu, sem alterar posição, estoques, necessidades ou relógio por fixture: coleta real, dois dias por descanso, escassez, persistência e recarga.
+- Importação ETC2/ASTC exigida pelo Godot na exportação Android habilitada; save continua v12.
+
 ## 0.9.1 — 16/12/2026
 - Cinco perfis gráficos persistentes, ajuste personalizado e sensibilidade, menu principal e pausa; redução de vegetação somente decorativa.
 - Controle nativo de múltiplos dedos, ações independentes, ataque explícito, atalhos da mochila, arraste de câmera e limpeza de ações em pausa/perda de foco.

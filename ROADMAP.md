@@ -19,6 +19,7 @@ O planejamento e os trinta requisitos de Alfa permanecem integralmente em AGENTS
 | 0.8 Veículos/transporte | 0.8.0: frota de três veículos em dois tipos, recuperação, abastecimento, 14 condições mecânicas, direção com colisões, HUD analógico, duas câmeras, faróis, armazenamento por slots, módulos móveis e save v11. Base representativa; física e variedade a ampliar. |
 | 0.9 Integração, desempenho, salvamento | 0.9.0: reprodução natural, cicatrizes de corte, save v12, cenário de cinco dias, regressão integrada e otimização/telemetria regional. Estabilização em hardware, qualidade visual, performance de picos e exportações completas ainda pendentes. |
 | 0.9.1 Estabilização | Perfis gráficos, controles multi-toque, cache regional, teste do menu real e pipeline de pacote nativo. Validação visual/FPS em hardware continua pendente. |
+| 0.9.2 Estabilização | Geração fria otimizada, água compacta, pausa/save de ciclo de vida, jornada de dois dias com recursos coletados e escassez, correção Android ETC2/ASTC. |
 | Alfa 1 | Não concluído. |
 
 Marcos representam sistemas conectados, e não mera quantidade de arquivos.

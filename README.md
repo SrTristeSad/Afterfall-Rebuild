@@ -1,4 +1,4 @@
-# Afterfall: Rebuild — 0.9.1
+# Afterfall: Rebuild — 0.9.2
 
 Sobrevivência sandbox pós-apocalíptica 3D, single-player e offline. Projeto autoral de SrTristeSad, construído em Godot 4/GDScript. **Marco pré-alfa**: mundo regional explorável e cadeia inicial de reaproveitamento, não o Alfa 1.
 
@@ -9,6 +9,8 @@ Os cinco perfis gráficos (Muito baixo, Baixo, Médio, Alto e Personalizado) est
 No Android, segure movimento e corrida/pulo com dedos independentes; arraste uma área livre à direita para olhar; toque em Usar, Atacar, Mochila, Construir, Gerir, Mapa ou Pausa. Soltar um dedo não interrompe os demais. Abrir uma interface libera as ações mantidas.
 
 O workflow [Godot validation](../../actions/workflows/validation.yml) tenta gerar EXE x86_64 e APK de teste ARMv7/ARM64 depois da regressão. Consulte os artefatos da execução aprovada. O APK usa assinatura de teste, não uma chave de loja; sem uma chave de teste estável configurada na CI, atualizar o APK pode exigir desinstalação (preserve os saves antes).
+
+Ao enviar o aplicativo para segundo plano, a partida é pausada e salva imediatamente. Ao voltar, use a pausa para continuar.
 
 ## Jogar no Windows
 
@@ -67,6 +69,6 @@ Nenhuma jazida, mineração, multiplayer, dependência de servidor ou compra. As
 
 ## Desenvolvimento e testes
 
-`test.bat` importa e testa; `update.bat` atualiza sem apagar alterações locais; `diagnostics.bat` identifica dependências; `build.bat` e `build_android.bat` preparam exportações de teste com templates da engine e SDK Android quando disponíveis. Android ainda não validado em aparelho. Use Godot 4.8 para reproduzir a validação local.
+`test.bat` importa e executa a regressão e a jornada de dois dias (o agente caminha, coleta e usa a cama); `update.bat` atualiza sem apagar alterações locais; `diagnostics.bat` identifica dependências; `build.bat` e `build_android.bat` preparam exportações de teste com templates da engine e SDK Android quando disponíveis. Android ainda não validado em aparelho. Use Godot 4.8 para reproduzir a validação local.
 
 Consulte [ALPHA_CHECKLIST.md](ALPHA_CHECKLIST.md) para a auditoria dos 30 critérios. Leia [AGENTS.md](AGENTS.md), [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md), [ROADMAP.md](ROADMAP.md), [MIGRATION_REPORT.md](MIGRATION_REPORT.md) e [TEST_REPORT.md](TEST_REPORT.md).

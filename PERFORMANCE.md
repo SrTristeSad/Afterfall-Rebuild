@@ -25,3 +25,10 @@ A suíte integrada do 0.9 mediu 18 cargas: média 120,55 ms, pico 146,66 ms (9 a
 - Telemetria distingue criação fria e reuso; a primeira visita ainda é síncrona. Custo em memória e FPS precisam de medição em dispositivo.
 
 Benchmark independente 0.9.1 (semente 638412, 20 cargas): 87,95 ms de média geral, pico 129,07 ms, nove regiões ativas, cinco hits, 12 conjuntos no cache, 114,20 ms na primeira criação e 9,22 ms no reuso. Não inclui renderização nem frame time completo.
+
+## 0.9.2 — Geração fria e água compacta
+
+- Interior dos setores calcula parâmetros do rio por linha, reaproveita descrição/altura do local e evita resolução repetida de coordenadas. Bordas usam o avaliador canônico; a regressão compara cada altura de seis setores representativos exatamente.
+- As duas máscaras de estrada comuns são copiadas antes de desenhar ramificações. Testes comparam todos os pixels com a geração sem cache.
+- Malhas aquáticas mantêm somente vértices referenciados por triângulos parcialmente ou totalmente alagados. A física e as alturas continuam inalteradas.
+- No benchmark de 20 cargas, a execução anterior às alterações registrou 103,74 ms geral, 135,35 ms frio, pico 152,56 ms. Execução final: 79,66 ms geral, 103,65 ms frio, pico 124,85 ms, cinco hits, 7,69 ms quente. Três setores com água somaram 3.542 vértices, ante 45.387 nas grades completas. Métricas headless não representam FPS; picos continuam altos, e medições reais de memória/GPU estão pendentes.
