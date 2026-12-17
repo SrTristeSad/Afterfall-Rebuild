@@ -1,5 +1,9 @@
 extends CanvasLayer
 signal vehicle_action(action:String,key:String)
+signal service_cancel_requested
+var service_box:PanelContainer
+var service_text:Label
+var service_bar:ProgressBar
 const VehicleData=preload("res://systems/vehicles/vehicle_data.gd")
 const VehicleMechanics=preload("res://systems/vehicles/mechanics.gd")
 const Dashboard=preload("res://interfaces/vehicle_dashboard.gd")
@@ -703,6 +707,34 @@ func open_network(row:Dictionary,view:Dictionary,inv:RefCounted)->void:
 		if int(row.water)>0:
 			action_button("Drenar água para o solo",func()->void:network_action.emit("drain",{}))
 	panel.show()
+
+func show_service_progress(title:String,progress:float)->void:
+	if not is_instance_valid(service_box):
+		service_box=PanelContainer.new()
+		root.add_child(service_box)
+		service_box.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+		service_box.offset_left=-180
+		service_box.offset_right=180
+		service_box.offset_top=-210
+		service_box.offset_bottom=-100
+		var content:=VBoxContainer.new()
+		service_box.add_child(content)
+		service_text=Label.new()
+		service_text.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+		content.add_child(service_text)
+		service_bar=ProgressBar.new()
+		service_bar.custom_minimum_size.y=18
+		content.add_child(service_bar)
+		var cancel:=Button.new()
+		cancel.text="Cancelar / fechar"
+		cancel.pressed.connect(func()->void:service_cancel_requested.emit())
+		content.add_child(cancel)
+	service_box.show()
+	service_text.text=title
+	service_bar.value=clampf(progress,0.0,1.0)*100.0
+
+func hide_service_progress()->void:
+	if is_instance_valid(service_box): service_box.hide()
 
 func render_vehicle(car:Node3D)->void:
 	driving=is_instance_valid(car)

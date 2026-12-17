@@ -30,6 +30,7 @@ O planejamento e os trinta requisitos de Alfa permanecem integralmente em AGENTS
 | 0.10.0 Incêndio automotivo | Explosão e fogo com dano de proximidade, tempo persistente, extintor recuperável e bloqueio de desmontagem enquanto ativo. Sem propagação a outros objetos. |
 | 0.10.1 Oficina veicular | Diagnóstico, abas de manutenção e melhorias, efeitos mecânicos e persistência. Personalização estética e animação detalhada de componentes internos ainda pendentes. |
 | 0.10.2 Oficina visual | Paleta de revestimentos persistentes, motor/bateria/radiador visíveis, quatro melhorias representadas, encaixe animado e visualização de serviço. Validação artística em hardware pendente. |
+| 0.10.3 Serviço visual | Trabalho no mundo com câmera, personagem, ferramenta, progresso, consumo atômico e cancelamento. |
 | Alfa 1 | Não concluído. |
 
 Marcos representam sistemas conectados, e não mera quantidade de arquivos.

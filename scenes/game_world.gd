@@ -35,6 +35,9 @@ var fleet:Node3D
 var driver_id:String=""
 var vehicle_storage_id:String=""
 var vehicle_service_id:String=""
+const RepairPerformance=preload("res://actors/vehicles/repair_performance.gd")
+var service_job:Dictionary={}
+var service_performance:Node3D
 const Prefs=preload("res://core/settings/preferences.gd")
 var touch: CanvasLayer
 var region: Node3D
@@ -117,6 +120,7 @@ func setup(world_seed: int, snapshot: Dictionary) -> void:
 	hud.industry_action.connect(industry_action)
 	hud.network_action.connect(network_action)
 	hud.vehicle_action.connect(vehicle_action)
+	hud.service_cancel_requested.connect(cancel_vehicle_work)
 	hud.structure_action.connect(structure_action)
 	hud.audio_changed.connect(audio.set_level)
 	hud.selected_consumption.connect(consume)
@@ -164,6 +168,9 @@ func setup(world_seed: int, snapshot: Dictionary) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if closed or player == null or not event.is_pressed() or event.is_echo():
+		return
+	if not service_job.is_empty():
+		if event.is_action_pressed("pause"): cancel_vehicle_work()
 		return
 	if player.active and not build_kind.is_empty() and move_id.is_empty() and event is InputEventMouseButton and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
 		var pieces:Array=Building.ITEMS.keys()
@@ -260,6 +267,7 @@ func _physics_process(dt: float) -> void:
 						actual=needs.receive_contact(damage,inventory,equipment)
 				sync_equipment()
 				hud.notice("Infectado atingiu você: −%d vida" % actual if driver_id=="" else "Infectado atingiu a carroceria.")
+		step_vehicle_work(dt)
 		foundry.step(dt)
 		kitchen.step(dt)
 		light_timer += dt
@@ -295,6 +303,7 @@ func _physics_process(dt: float) -> void:
 	hud.survival_overlay.update_rearview(fleet.cars.get(driver_id),not player.vehicle_third,dt)
 
 func target_label() -> String:
+	if not service_job.is_empty(): return ""
 	if driver_id!="":
 		return "H motor · Clique dir. sair · V câmera · Espaço frear · R faróis · Tab porta-malas · B módulo"
 	if not build_kind.is_empty():
@@ -354,6 +363,7 @@ func interaction_target()->Node3D:
 	return best
 
 func primary_action()->void:
+	if not service_job.is_empty(): return
 	if not player.active:
 		return
 	current_target=interaction_target()
@@ -372,6 +382,7 @@ func primary_action()->void:
 	interact()
 
 func interact() -> void:
+	if not service_job.is_empty(): return
 	if not player.active:
 		return
 	if driver_id!="":
@@ -739,6 +750,7 @@ func inventory_command(action: String,args: Dictionary) -> void:
 		hud.notice("Ação recusada: confira quantidade, espaço e equipamento.")
 
 func use_quick(index: int) -> void:
+	if not service_job.is_empty(): return
 	if not player.active or not hud.selected_panel.is_empty() or needs.hp<=0 or index<0 or index>=4:
 		return
 	var id: String=equipment.quick[index]
@@ -796,6 +808,7 @@ func apply_settings() -> void:
 		Engine.max_fps=prefs.fps
 
 func toggle_inventory() -> void:
+	if not service_job.is_empty(): return
 	if not build_kind.is_empty():
 		cancel_build()
 	if needs.hp <= 0:
@@ -816,6 +829,7 @@ func toggle_inventory() -> void:
 		set_active(false)
 
 func toggle_map() -> void:
+	if not service_job.is_empty(): return
 	if not build_kind.is_empty():
 		cancel_build()
 	if needs.hp<=0:
@@ -828,6 +842,9 @@ func toggle_map() -> void:
 		set_active(false)
 
 func toggle_pause() -> void:
+	if not service_job.is_empty():
+		cancel_vehicle_work()
+		return
 	if fish_at.is_finite():
 		cancel_fishing()
 		return
@@ -855,6 +872,7 @@ func suspend_for_background() -> bool:
 	if closed or not is_instance_valid(player) or not is_instance_valid(hud):
 		return false
 	if player.active:
+		if not service_job.is_empty(): cancel_vehicle_work(false)
 		cancel_fishing()
 		cancel_build()
 		if needs.hp>0.0:
@@ -875,6 +893,7 @@ func save_world(announce: bool = true) -> bool:
 	return ok
 
 func return_to_menu() -> void:
+	if not service_job.is_empty(): cancel_vehicle_work(false)
 	if save_world(false):
 		closed = true
 		menu_requested.emit()
@@ -882,6 +901,7 @@ func return_to_menu() -> void:
 		hud.notice("Falha ao salvar. A partida continua aberta.")
 
 func attack_target() -> bool:
+	if not service_job.is_empty(): return false
 	if driver_id!="" or not player.active or attack_cooldown>0 or needs.hp<=0 or not build_kind.is_empty():
 		return false
 	var target:Node3D=player.target()
@@ -963,6 +983,7 @@ func can_fill_water()->bool:
 	return get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 
 func toggle_build_menu()->void:
+	if not service_job.is_empty(): return
 	if needs.hp<=0:
 		return
 	if driver_id!="" and hud.selected_panel.is_empty():
@@ -999,6 +1020,7 @@ func select_build(kind:String)->void:
 	set_active(true)
 
 func rotate_build()->void:
+	if not service_job.is_empty(): return
 	if driver_id!="":
 		fleet.cars[driver_id].toggle_lights()
 		return
@@ -1089,6 +1111,7 @@ func confirm_build()->bool:
 	return ok
 
 func manage_structure()->void:
+	if not service_job.is_empty(): return
 	if not player.active or not build_kind.is_empty():
 		return
 	if driver_id!="":
@@ -1377,6 +1400,7 @@ func exit_vehicle()->bool:
 	return true
 
 func open_vehicle_service(id:String)->void:
+	if not service_job.is_empty(): return
 	if driver_id!="" or not fleet.cars.has(id):
 		return
 	vehicle_service_id=id
@@ -1444,6 +1468,9 @@ func vehicle_action(action:String,key:String)->void:
 		else:
 			hud.notice("Sem espaço seguro no chão ou peça já retirada.")
 		return
+	if action in ["repair","replace","replace_panel","upgrade","finish"]:
+		begin_vehicle_work(car,action,key)
+		return
 	var row:Dictionary=fleet.records[id]
 	var ok:bool=VehicleData.service(row,fleet.cargo[id],inventory,action,key)
 	if ok:
@@ -1456,14 +1483,79 @@ func vehicle_action(action:String,key:String)->void:
 			return
 		fleet.cars[id].refresh_module()
 		fleet.cars[id].refresh_parts()
-		if ((action in ["repair","replace"] and key in ["engine","battery","radiator"]) or (action=="upgrade" and key in ["engine_tune","eco_kit"])) and not car.opened.get("Hood",false):
-			car.toggle_panel("Hood")
-		if action in ["repair","replace","replace_panel","upgrade","finish"]:
-			car.play_service_visual(action,key)
-			hud.vehicle_replay_available=not car.last_service.is_empty()
-			audio.effect("impact")
 		hud.open_vehicle(row,fleet.cargo[id],inventory)
 	hud.notice("Serviço concluído." if ok else "Serviço recusado; confira peças, espaço e estado.")
+
+func begin_vehicle_work(car:Node3D,action:String,key:String)->void:
+	if not service_job.is_empty() or player.position.distance_to(car.position)>5.5 or needs.hp<=0.0: return
+	if not VehicleData.service(car.record,fleet.cargo[car.id],inventory,action,key,false):
+		hud.notice("Confira peças, espaço e estado.")
+		return
+	var duration:float=2.4 if action=="repair" else 3.2
+	var title:String="Reparando" if action=="repair" else ("Aplicando revestimento" if action=="finish" else "Instalando")
+	if VehicleData.Mechanics.COMPONENT_KEYS.has(key):
+		title+=" "+VehicleData.Mechanics.COMPONENT_NAMES[VehicleData.Mechanics.COMPONENT_KEYS.find(key)].to_lower()
+	elif VehicleData.Upgrades.DEFINITIONS.has(key): title+=" "+VehicleData.Upgrades.DEFINITIONS[key].name.to_lower()
+	elif key in ["hood","tailgate"]: title+=" "+("capô" if key=="hood" else "tampa traseira")
+	if ((action in ["repair","replace"] and key in ["engine","battery","radiator"]) or (action=="upgrade" and key in ["engine_tune","eco_kit"])) and not car.opened.get("Hood",false):
+		car.toggle_panel("Hood")
+	service_job={"id":car.id,"action":action,"key":key,"duration":duration,"time":0.0,"hp":needs.hp,"tab":hud.vehicle_tab,"committed":false,"title":title,"sound":-1}
+	hud.close()
+	set_active(true)
+	service_performance=RepairPerformance.new()
+	add_child(service_performance)
+	service_performance.setup(player,car,key,action)
+	if is_instance_valid(touch): touch.set_enabled(false)
+	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
+	hud.show_service_progress(title+" · Esc cancela",0.0)
+
+func step_vehicle_work(dt:float)->void:
+	if service_job.is_empty(): return
+	var id:String=service_job.id
+	var car:Node3D=fleet.cars.get(id)
+	if not is_instance_valid(car) or needs.hp<service_job.hp or player.position.distance_to(car.position)>5.5 or car.record.components.chassis<=0.0:
+		cancel_vehicle_work(false)
+		return
+	service_job.time+=dt
+	if not service_job.committed:
+		service_performance.pose(service_job.time)
+		var beat:int=floori(service_job.time/0.6)
+		if beat!=service_job.sound:
+			service_job.sound=beat
+			audio.effect("impact")
+			noise_timer=maxf(noise_timer,0.5)
+		hud.show_service_progress(service_job.title+" · Esc cancela",service_job.time/service_job.duration)
+		if service_job.time>=service_job.duration:
+			# Recheck inventory and car state at commit; unfinished service
+			# never consumes a part or modifies the authoritative save.
+			if not VehicleData.service(car.record,fleet.cargo[id],inventory,service_job.action,service_job.key):
+				cancel_vehicle_work()
+				return
+			service_job.committed=true
+			car.refresh_parts()
+			car.play_service_visual(service_job.action,service_job.key)
+			sync_equipment()
+			hud.show_service_progress("Serviço concluído",1.0)
+	elif service_job.time>=service_job.duration+0.8:
+		cancel_vehicle_work(true)
+
+func cancel_vehicle_work(reopen:bool=true)->void:
+	if service_job.is_empty(): return
+	var job:=service_job
+	service_job={}
+	if is_instance_valid(service_performance):
+		service_performance.release()
+		service_performance=null
+	hud.hide_service_progress()
+	var car:Node3D=fleet.cars.get(job.id)
+	if reopen and is_instance_valid(car) and needs.hp>0.0:
+		vehicle_service_id=job.id
+		hud.vehicle_replay_available=not car.last_service.is_empty()
+		hud.open_vehicle(car.record,fleet.cargo[job.id],inventory,job.tab)
+		set_active(false)
+	else:
+		set_active(needs.hp>0.0)
+	hud.notice("Serviço concluído." if job.committed else "Serviço interrompido. Nenhum material consumido.")
 
 func rest_in_vehicle()->void:
 	# Same sleep clock and costs as a stationary bed.

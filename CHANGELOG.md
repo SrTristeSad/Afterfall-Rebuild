@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.3 — manutenção executada visualmente
+- Serviço no mundo com câmera de trabalho temporária, pose articulada do personagem e chave mecânica 3D; aplicador para revestimento. Capô aberto nos serviços internos.
+- Progresso de 2,4–3,2 segundos, com encaixe visual ao finalizar; saída da câmera e retorno à aba de manutenção. O relógio e as ameaças continuam ativos.
+- A transação e os materiais só mudam ao concluir; cancelar, sofrer dano ou suspender antes do término preserva peças e estado do carro.
+- A apresentação usa o personagem e os modelos existentes; não teletransporta o jogador. Sem captura de movimento de mecânico e sem ajuste exato de contato ferramenta/parafuso.
+
 ## 0.10.2 — personalização e oficina visual
 - Sete opções de revestimento (original e seis cores), amostras na interface, custo de duas chapas plásticas e um tecido, requisito de chassi a 60%. Save v12 compatível.
 - Recolorimento da textura de carroceria e peças móveis, preservando regiões de acabamento, vidros e faróis. Textura original imutável e restauração disponível; amassados e carbonização continuam funcionando.

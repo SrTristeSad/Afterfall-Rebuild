@@ -1,8 +1,10 @@
-# Afterfall: Rebuild — 0.10.2
+# Afterfall: Rebuild — 0.10.3
 
 Sobrevivência sandbox pós-apocalíptica 3D, single-player e offline. Projeto autoral de SrTristeSad, construído em Godot 4/GDScript. **Marco pré-alfa**: mundo regional explorável e cadeia inicial de reaproveitamento, não o Alfa 1.
 
 ## Recuperação e manutenção de veículos
+
+Reparar, substituir, aprimorar ou revestir um carro inicia um serviço no mundo com câmera de manutenção, personagem, ferramenta e barra de progresso. Esc ou o botão de cancelamento interrompe antes da conclusão sem consumir materiais. A câmera anterior e a aba de manutenção retornam ao final.
 
 Mire em um veículo recuperável parado e pressione H. O diagnóstico indica por que ele não liga. Use as abas Motor e elétrica, Rodas e chassi e Carroceria para reparar ou instalar componentes; em Melhorias, monte reforço do motor, suspensão para terreno irregular, kit de frenagem ou regulagem econômica com materiais industriais. As melhorias exigem componentes com pelo menos 60% de condição e perdem eficiência com desgaste. Na aba Personalização, aplique uma película colorida reutilizando plástico e tecido, preservando a textura original. Abra o capô para examinar os componentes internos e use Ver instalação no carro para assistir ao último serviço sem gastar materiais. Consulte [VEHICLES.md](VEHICLES.md) para custos e efeitos.
 

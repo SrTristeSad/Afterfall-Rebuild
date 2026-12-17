@@ -13,6 +13,7 @@ var driving:bool=false
 var vehicle_third:bool=true
 var vehicle_height:float=1.55
 var active: bool = true
+var servicing:bool=false
 var pitch: float = -0.08
 var speed: float = 4.2
 var touch_vector := Vector2.ZERO
@@ -79,7 +80,7 @@ func _ready() -> void:
 func set_equipment(hand: String,pack: String,torso: String="") -> void:
 	equipped_hand=hand
 	if is_instance_valid(axe_visual):
-		axe_visual.visible=hand=="axe"
+		axe_visual.visible=hand=="axe" and not servicing
 	set_torso(torso)
 	if equipped_pack==pack:
 		return
@@ -188,6 +189,7 @@ func apply_camera_mode()->void:
 		model.visible=not driving and third_person
 
 func toggle_camera() -> void:
+	if servicing: return
 	if driving:
 		vehicle_third=not vehicle_third
 		apply_camera_mode()
@@ -200,7 +202,7 @@ func toggle_camera() -> void:
 		model.visible = third_person
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not active:
+	if not active or servicing:
 		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		look(event.relative)
@@ -208,7 +210,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		look(event.relative * 1.6)
 
 func _physics_process(dt: float) -> void:
-	if not active or driving:
+	if not active or driving or servicing:
 		velocity = Vector3.ZERO
 		return
 	var direction := Input.get_vector("move_left", "move_right", "move_forward", "move_back") + touch_vector

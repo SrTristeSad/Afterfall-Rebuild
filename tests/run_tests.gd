@@ -1770,6 +1770,11 @@ func aim_car(world:Node3D,car:Node3D)->void:
 	world.player.view.rotation.x=world.player.pitch
 	await settle(4)
 
+func wait_vehicle_work(world:Node3D)->void:
+	for frame in 300:
+		if world.service_job.is_empty(): return
+		await physics_frame
+
 func test_vehicle_world(main:Node,world:Node3D)->void:
 	world.inventory=Inventory.new()
 	world.equipment=Gear.new()
@@ -1797,10 +1802,19 @@ func test_vehicle_world(main:Node,world:Node3D)->void:
 	if world.hud.selected_panel!="vehicle":
 		world.open_vehicle_service(car.id)
 	world.hud.vehicle_action.emit("replace","battery")
+	verify(not world.service_job.is_empty() and car.record.components.battery==0.0 and world.inventory.amount("vehicle_battery")==1,"repair starts visually before consuming the part")
+	verify(world.player.servicing and world.service_performance.camera.current and world.hud.service_box.visible,"repair camera, character and progress active")
+	await wait_vehicle_work(world)
+	verify(not world.player.servicing and world.player.camera.current and not world.hud.service_box.visible,"repair restores player camera and controls")
 	world.hud.vehicle_action.emit("refuel","")
 	verify(VehicleData.can_start(car.record) and car.record.fuel==45.0 and world.inventory.amount("empty_fuel_can")==1,"maintenance HUD repairs and fuels")
 	world.inventory.change({"repair_kit":1,"steel_bar":1,"circuit":1,"iron_pipe":1,"mechanical_parts":2})
 	world.hud.vehicle_action.emit("repair","engine")
+	var stock_before:Array=world.inventory.slots_snapshot()
+	world.cancel_vehicle_work()
+	verify(car.record.components.engine==55.0 and world.inventory.slots_snapshot()==stock_before,"canceled work leaves car and resources intact")
+	world.hud.vehicle_action.emit("repair","engine")
+	await wait_vehicle_work(world)
 	verify(car.record.components.engine==80.0 and world.inventory.amount("repair_kit")==0,"real service restores engine and consumes component")
 	verify(car.opened.get("Hood",false),"engine service opens hood")
 	world.hud.open_vehicle(car.record,world.fleet.cargo[car.id],world.inventory,4)
@@ -1809,6 +1823,7 @@ func test_vehicle_world(main:Node,world:Node3D)->void:
 		if button.text.begins_with("Instalar ·") and not button.disabled: install_eco=button
 	verify(is_instance_valid(install_eco),"economy upgrade accessible after engine restoration")
 	if is_instance_valid(install_eco): install_eco.pressed.emit()
+	await wait_vehicle_work(world)
 	verify(VehicleData.Upgrades.installed(car.record,"eco_kit") and world.inventory.amount("circuit")==0 and world.hud.vehicle_tab==4,"real world upgrade transaction and persistent menu category")
 	verify(car.details.upgrades.eco_kit[0].visible,"economy controller visible after installation")
 	var before_replay:Array=world.inventory.slots_snapshot()
@@ -1822,6 +1837,7 @@ func test_vehicle_world(main:Node,world:Node3D)->void:
 		if button.text=="Azul petróleo": paint=button
 	verify(is_instance_valid(paint) and not paint.disabled,"real world color choice available")
 	if is_instance_valid(paint): paint.pressed.emit()
+	await wait_vehicle_work(world)
 	verify(car.record.finish=="blue" and car.current_finish=="blue" and world.inventory.amount("plastic_sheet")==0,"actual finish applied and paid")
 
 	var drops_before:int=origin.storage.drops.size()
@@ -1832,6 +1848,7 @@ func test_vehicle_world(main:Node,world:Node3D)->void:
 	world.inventory.change({"iron_plate":1})
 	world.open_vehicle_service(car.id)
 	world.hud.vehicle_action.emit("replace_panel","hood")
+	await wait_vehicle_work(world)
 	verify(car.record.panels.hood and world.inventory.amount("iron_plate")==0,"replacement hood uses recovered plate")
 
 	world.inventory.change({"apple":4,"axe":1})

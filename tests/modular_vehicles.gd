@@ -1,4 +1,6 @@
 extends SceneTree
+const Player=preload("res://actors/player/player.gd")
+const RepairPerformance=preload("res://actors/vehicles/repair_performance.gd")
 const Data=preload("res://systems/vehicles/vehicle_data.gd")
 const Vehicle=preload("res://actors/vehicles/vehicle.gd")
 const Fire=preload("res://systems/vehicles/vehicle_fire.gd")
@@ -201,7 +203,31 @@ func test_finish_and_details()->void:
 	decoded.sedan_0.erase("finish")
 	verify(Data.valid(decoded),"older records without finish supported")
 
+func test_repair_performance()->void:
+	var car:=Vehicle.new()
+	root.add_child(car)
+	car.setup("sedan_0",Data.create("sedan_0",Vector3.ZERO))
+	var player:=Player.new()
+	root.add_child(player)
+	player.position=Vector3(1.4,0,-1.1)
+	var before:=player.position
+	var visual:=RepairPerformance.new()
+	root.add_child(visual)
+	visual.setup(player,car,"engine","repair")
+	verify(visual.camera.current and player.servicing and player.model.visible,"repair exposes real player model and camera")
+	verify(is_instance_valid(visual.tool) and visual.tool.get_child_count()==4,"mechanic wrench has physical mesh")
+	var hand:Vector3=visual.tool.global_position
+	visual.pose(0.17)
+	verify(visual.tool.global_position.distance_to(hand)>0.02,"tool moves in animated hand")
+	verify(player.position==before,"no teleport during service")
+	visual.release()
+	verify(player.camera.current and not player.servicing and not player.model.visible,"first-person mode restored")
+	player.queue_free()
+	car.queue_free()
+	await process_frame
+
 func run()->void:
+	await test_repair_performance()
 	await test_upgrades()
 	await test_finish_and_details()
 	for id in Data.IDS:
