@@ -21,6 +21,7 @@ O planejamento e os trinta requisitos de Alfa permanecem integralmente em AGENTS
 | 0.9.1 Estabilização | Perfis gráficos, controles multi-toque, cache regional, teste do menu real e pipeline de pacote nativo. Validação visual/FPS em hardware continua pendente. |
 | 0.9.2 Estabilização | Geração fria otimizada, água compacta, pausa/save de ciclo de vida, jornada de dois dias com recursos coletados e escassez, correção Android ETC2/ASTC. |
 | 0.9.3 Estabilização | Caminhada real à oficina com rampa, recuperação/fundição/molde/fabricação, coleta de madeira com animação, fundação e plantio persistentes na jornada; CI 0.9.2 confirmou builds nativas. |
+| 0.9.4 Revisão de jogabilidade | Entrada contextual no veículo, mouse, bancada com colocação de insumos, categorias e troca persistente de construção, água translúcida. Revisão de modelos, relevo, fauna, IA e decoração pendentes. |
 | Alfa 1 | Não concluído. |
 
 Marcos representam sistemas conectados, e não mera quantidade de arquivos.

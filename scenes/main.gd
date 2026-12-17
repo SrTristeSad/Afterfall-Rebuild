@@ -28,6 +28,10 @@ func setup_input() -> void:
 	click.button_index=MOUSE_BUTTON_LEFT
 	if not InputMap.action_has_event("attack",click):
 		InputMap.action_add_event("attack",click)
+	var use_click:=InputEventMouseButton.new()
+	use_click.button_index=MOUSE_BUTTON_RIGHT
+	if not InputMap.action_has_event("interact",use_click):
+		InputMap.action_add_event("interact",use_click)
 
 
 func show_menu() -> void:

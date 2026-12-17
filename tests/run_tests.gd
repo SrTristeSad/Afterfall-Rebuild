@@ -1772,8 +1772,15 @@ func test_vehicle_world(main:Node,world:Node3D)->void:
 	verify(axe_slot>=0 and world.fleet.cargo[car.id].slot(axe_slot).condition==83,"trunk preserves tool wear")
 	world.toggle_inventory()
 	await aim_car(world,car)
-	world.interact()
-	verify(world.driver_id==car.id and world.player.driving and world.player.collision_layer==0,"F enters driver's seat")
+	world.player.pitch=0.0
+	world.player.view.rotation.x=0.0
+	await settle(4)
+	verify(world.interaction_target()==car,"low car selected while looking horizontally nearby")
+	var click:=InputEventMouseButton.new()
+	click.button_index=MOUSE_BUTTON_LEFT
+	click.pressed=true
+	world._unhandled_input(click)
+	verify(world.driver_id==car.id and world.player.driving and world.player.collision_layer==0,"mouse enters driver's seat")
 	if world.driver_id!=car.id:
 		world.enter_vehicle(car.id)
 	world.manage_structure()

@@ -6,6 +6,8 @@ const Save=preload("res://core/persistence/save_store.gd")
 const Audio=preload("res://systems/audio/world_audio.gd")
 const Prefs=preload("res://core/settings/preferences.gd")
 const Building=preload("res://systems/construction/build_layout.gd")
+const Catalog=preload("res://data/item_catalog.gd")
+const Workbench=preload("res://systems/crafting/workbench.gd")
 const Farm=preload("res://systems/agriculture/farm.gd")
 const SEED=638412
 var checks:int=0
@@ -75,6 +77,38 @@ func eat_or_drink(id:String)->bool:
 	await frames(2)
 	return check(world.inventory.amount(id)==previous-1,"consume collected "+id)
 
+func click_button(label:String, index:int=0)->bool:
+	var matches:Array[Node]=[]
+	for node in world.hud.list.find_children("*","Button",true,false):
+		if node.text==label:
+			matches.append(node)
+	if not check(index<matches.size() and not matches[index].disabled,"usable workbench button "+label):
+		return false
+	matches[index].pressed.emit()
+	await frames(2)
+	return true
+
+func craft_with_materials(id:String)->bool:
+	var before:int=world.inventory.amount(id)
+	if not await click_button(Catalog.label(id)):
+		return false
+	# Materials must be loaded explicitly; craft starts disabled.
+	var craft:Button
+	for node in world.hud.list.find_children("*","Button",true,false):
+		if node.text=="Fabricar "+Catalog.label(id):
+			craft=node
+	if not check(is_instance_valid(craft) and craft.disabled,"empty workbench cannot craft"):
+		return false
+	var index:=0
+	for material in Workbench.RECIPES[id]:
+		for i in range(int(Workbench.RECIPES[id][material])):
+			if not await click_button("Colocar +1",index):
+				return false
+		index+=1
+	if not await click_button("Fabricar "+Catalog.label(id)):
+		return false
+	return check(world.inventory.amount(id)==before+1,"staged materials produced "+id)
+
 func industry_route()->bool:
 	if not await walk(Vector2(2.3,0.6)) or not await interact("casa_madeira"):
 		return false
@@ -102,8 +136,8 @@ func industry_route()->bool:
 		return false
 	if not await interact("bench") or not check(world.hud.selected_panel=="workbench","workbench opened through physical ray"):
 		return false
-	world.hud.workbench_requested.emit("craft","axe",-1)
-	await frames(2)
+	if not await craft_with_materials("axe"):
+		return false
 	if not check(world.inventory.amount("axe")==1 and world.inventory.amount("iron_bar")==0 and world.equipment.hand=="axe","axe crafted and equipped from recovered metal"):
 		return false
 	world.hud.close_requested.emit()
@@ -124,9 +158,21 @@ func industry_route()->bool:
 	world.hud.build_menu_requested.emit()
 	world.hud.build_selected.emit("floor")
 	await frames(3)
+	var wheel:=InputEventMouseButton.new()
+	wheel.button_index=MOUSE_BUTTON_WHEEL_DOWN
+	wheel.pressed=true
+	world._unhandled_input(wheel)
+	if not check(world.build_kind=="wall" and world.hud.build_palette.visible and world.player.active,"switch construction piece without opening modal"):
+		return false
+	wheel.button_index=MOUSE_BUTTON_WHEEL_UP
+	world._unhandled_input(wheel)
+	await frames(2)
 	if not check(world.build_candidate.get("reason","")=="" and world.build_kind=="floor","foundation preview valid: "+str(world.build_candidate.get("reason",""))):
 		return false
-	world.hud.interact_requested.emit()
+	var click:=InputEventMouseButton.new()
+	click.button_index=MOUSE_BUTTON_LEFT
+	click.pressed=true
+	world._unhandled_input(click)
 	await frames(3)
 	if not check(world.region.buildings.has(Building.key(Vector2i(5,2),"floor",0)) and world.inventory.amount("wood")==3,"physical foundation consumes six gathered wood"):
 		return false
@@ -137,9 +183,8 @@ func industry_route()->bool:
 			return false
 	if not await interact("recycler") or not await interact("bench"):
 		return false
-	world.hud.workbench_requested.emit("craft","hoe",-1)
-	world.hud.workbench_requested.emit("craft","seed_apple",-1)
-	await frames(2)
+	if not await craft_with_materials("hoe") or not await craft_with_materials("seed_apple"):
+		return false
 	if not check(world.inventory.amount("hoe")==1 and world.inventory.amount("seed_apple")==1 and world.inventory.amount("apple")==1,"hoe and apple seed crafted from real supplies"):
 		return false
 	world.hud.close_requested.emit()

@@ -1,6 +1,6 @@
-# Auditoria dos critérios de Alfa — marco 0.9.3
+# Auditoria dos critérios de Alfa — marco 0.9.4
 
-Fonte: AGENTS.md, seção 36. Esta tabela não altera o planejamento autoral. Trata-se de evidência por sistema, **não** de uma certificação de Alfa nem substitui uma partida completa. A versão 0.8 foi aprovada no GitHub; 0.9 teve 966 e 0.9.1 teve 986 e 0.9.2 teve 1.077 verificações locais (regressão e jornada) sem falhas. Na 0.9.3, 1.124 verificações locais sem falhas; a jornada foi ampliada para indústria, corte, construção e plantio. Ver TEST_REPORT.md.
+Fonte: AGENTS.md, seção 36. Esta tabela não altera o planejamento autoral. Trata-se de evidência por sistema, **não** de uma certificação de Alfa nem substitui uma partida completa. A versão 0.8 foi aprovada no GitHub; 0.9 teve 966 e 0.9.1 teve 986 e 0.9.2 teve 1.077 verificações locais (regressão e jornada) sem falhas. Na 0.9.3, 1.124 verificações locais sem falhas; a jornada foi ampliada para indústria, corte, construção e plantio. Na 0.9.4 foram realizadas 1.144 verificações sem falhas, mas feedback autoral identificou deficiências de jogabilidade que impedem declarar Alfa. Ver TEST_REPORT.md.
 
 | # | Critério | Situação / evidência |
 |---|---|---|

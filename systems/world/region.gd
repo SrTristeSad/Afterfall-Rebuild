@@ -240,10 +240,8 @@ func make_ground(profile: RefCounted) -> void:
 		water_mesh.free()
 		return
 	water_mesh.position.y = Terrain.WATER_Y
-	var surface := StandardMaterial3D.new()
-	surface.albedo_color = Color("#508b91")
-	surface.roughness = 0.32
-	surface.metallic = 0.1
+	var surface := ShaderMaterial.new()
+	surface.shader=preload("res://shaders/water_surface.gdshader")
 	water_mesh.material_override = surface
 	add_child(water_mesh)
 

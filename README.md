@@ -1,4 +1,4 @@
-# Afterfall: Rebuild — 0.9.3
+# Afterfall: Rebuild — 0.9.4
 
 Sobrevivência sandbox pós-apocalíptica 3D, single-player e offline. Projeto autoral de SrTristeSad, construído em Godot 4/GDScript. **Marco pré-alfa**: mundo regional explorável e cadeia inicial de reaproveitamento, não o Alfa 1.
 
@@ -23,13 +23,14 @@ Ao enviar o aplicativo para segundo plano, a partida é pausada e salva imediata
 | WASD + mouse | Andar e olhar |
 | Shift / espaço | Correr / pular (subir à superfície na água) |
 | Ctrl | Agachar; manter pressionado na água profunda para mergulhar |
-| F | Interagir com o objeto sob a mira (inclusive atacar infectado) |
+| Clique esquerdo | Uso contextual: coleta, ferramentas, combate, entrar no veículo, colocar peça |
+| Clique direito / F | Interagir; sair do veículo quando parado |
 | Clique esquerdo / G | Atacar infectado sob a mira a curta distância |
 | Tab | Inventário visual: equipar, dividir, arrastar, consumir, tratar ou soltar |
 | 1–4 | Usar item associado na barra rápida |
 | B | Catálogo de construção; selecione uma peça |
 | R | Girar a prévia em 90° |
-| F (modo construção) | Confirmar encaixe verde; Esc cancela a prévia |
+| Clique esquerdo (modo construção) | Confirmar encaixe verde; roda troca peça, B abre categorias, Esc cancela |
 | H | Gerenciar a peça sob a mira: reparar, desmontar ou reposicionar móvel; painel universal nas duas máquinas fixas |
 | M | Mapa dos setores visitados |
 | V | Alternar primeira/terceira pessoa |
@@ -38,7 +39,7 @@ Ao enviar o aplicativo para segundo plano, a partida é pausada e salva imediata
 ## O que experimentar
 
 - Explore a casa em frente ao local inicial. Abra a porta, recupere maçãs, conservas, água e madeira; use a cama.
-- Na estrada, recupere sucata do carro doador. Próximo dele, recupere bateria e galões. Siga para o norte até o sedã recuperável (aprox. x=3, z=−30); H gerencia peças e abastece, F entra, H liga o motor. WASD dirige, Espaço freia, R liga faróis, V troca câmera; Tab acessa porta-malas quando parado. Veja [VEHICLES.md](VEHICLES.md).
+- Na estrada, recupere sucata do carro doador. Próximo dele, recupere bateria e galões. Siga para o norte até o sedã recuperável (aprox. x=3, z=−30); H gerencia peças e abastece, clique entra, H liga o motor. WASD dirige, Espaço freia, R liga faróis, V troca câmera; Tab acessa porta-malas quando parado. Veja [VEHICLES.md](VEHICLES.md).
 - Na oficina coberta, use a fornalha: até quatro sucatas de ferro + uma madeira por lote de 8 s.
 - Use a recicladora para moldar barras (uma unidade líquida = uma barra).
 - H nas máquinas fixas abre o painel universal (estoque separado do modo rápido F). Selecione uma receita, deposite matéria-prima, inicie o lote, saia do painel e aguarde; reabra para enviar saídas a estações próximas e retirar produtos sólidos.
@@ -56,7 +57,7 @@ Ao enviar o aplicativo para segundo plano, a partida é pausada e salva imediata
 - Mergulhe com Ctrl e suba com Espaço; acompanhe oxigênio no HUD. Agachar diminui ruído e velocidade em terra. Infectados investigam sons e têm campo visual.
 - Após beber água potável, mantenha a garrafa vazia. Mire na superfície de rio/lago e use F para encher; leve à cozinha de campo (ao lado da oficina). Trate até duas unidades com 1 madeira em 12 segundos e recolha individualmente com F. Deixe espaço para a garrafa vazia.
 - Use a cama para descansar e avançar duas horas do jogo; ameaças próximas impedem descanso. Ajuste volumes ambiente/efeitos no menu de pausa.
-- Construa uma base: B → fundação; mire em terreno seco e livre, F confirma. Estenda pisos vizinhos, gire paredes, portas, janelas e telhados com R. Duas paredes estruturais sustentam cada telhado, que protege da chuva.
+- Construa uma base: B → Estrutura → fundação; mire em terreno seco e livre, clique confirma. A roda do mouse troca peças sem sair do modo. Estenda pisos vizinhos, gire paredes, portas, janelas e telhados com R. Duas paredes estruturais sustentam cada telhado, que protege da chuva.
 - Monte baú, cama e bancada sobre pisos; utilize-os com F. H permite manutenção e desmontagem com recuperação parcial de materiais. Móveis vazios podem ser reposicionados. Consulte [CONSTRUCTION.md](CONSTRUCTION.md).
 - Recupere sementes nas propriedades rurais. Fabrique enxada na bancada (1 madeira + 1 barra), equipe, mire em solo seco e use F. Abra o canteiro com F para plantar, irrigar, adubar e colher alimentos e novas sementes. Macieiras continuam produzindo após colher.
 - Fabrique vara de pesca (2 madeira + 1 tecido), equipe e mire em água profunda próxima da margem. F lança a linha, espere 8 segundos, F recolhe; mover-se ou desequipar cancela. O trecho reconstitui seu estoque após um dia do jogo.

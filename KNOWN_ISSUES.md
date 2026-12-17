@@ -1,6 +1,7 @@
 # Limitações e próximos riscos
 
 - Esta é uma pré-alfa de mundo regional, não o Alfa 1.
+- Feedback autoral: relevo excessivo, modelos antigos de personagem e veículo, poucos infectados/animais, navegação em construções problemática, construção/decoração insuficientes. Priorizar correções e reutilização dos recursos aprovados antes de declarar Alfa.
 - Mundo finito de 81 regiões; variedade ampliada com cinco classes adicionais, porém arquitetura dos galpões compartilha estrutura e ainda requer diferenciação artística. Edifícios da origem mantêm posição fixa; ainda faltam bairros, indústrias, cavernas e mais biomas.
 - Primeira variante de infectado e combate corpo a corpo disponíveis; agricultura, pesca e cervo disponíveis em escopo inicial; três veículos recuperáveis em dois tipos.
 - Inventário por pilhas físicas, drag-and-drop, equipamento e barra rápida funcionais. Condição, proteção e reparos iniciais disponíveis; faltam validade e maior variedade de equipamentos. A mão/torso escolhem automaticamente a unidade utilizável de melhor condição quando há várias do mesmo ID. O arraste foi validado por callbacks de controles, não por interação gráfica em dispositivo.

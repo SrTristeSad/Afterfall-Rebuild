@@ -1,4 +1,8 @@
-# Testes — 0.9.3 (16/12/2026)
+# Testes — 0.9.4 (16/12/2026)
+
+Regressão: 1.001 verificações, zero falhas, incluindo seleção de carro próximo pela mira horizontal e entrada por clique esquerdo. Jornada ampliada: 143 verificações, zero falhas, com seleção de receita, colocação de cada insumo, alternância de peça por roda do mouse e confirmação por clique. Importação e PCK de 2.548.564 bytes com boot externo headless aprovados. Shader novo carregado pelo teste de jornada; aparência e desempenho não validados em renderização real.
+
+## Histórico 0.9.3
 
 Godot 4.8 stable, Linux headless. **Regressão: 1.000 verificações; jornada: 124 verificações; zero falhas no total.** O teste ampliado partiu de um mundo novo criado pelo menu e detectou a barreira física da oficina; a rampa resolveu a caminhada sem alterar posição por código de teste.
 

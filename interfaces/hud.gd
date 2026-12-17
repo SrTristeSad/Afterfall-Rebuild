@@ -58,6 +58,17 @@ var quickbar: HBoxContainer
 var quick_buttons: Array[Button]=[]
 var inventory_view: VBoxContainer
 var view_token: int=0
+var build_palette:Label
+var workbench_recipe:String=""
+var workbench_loaded:Dictionary={}
+const BUILD_GROUPS:={
+	"Estrutura":["floor","wall","door","window","roof","ramp","fence","gate"],
+	"Móveis":["chest","bed","bench"],
+	"Indústria":["furnace","recycler","processor","sawmill","mixer","assembler"],
+	"Logística":["belt","thermal_pipe","power_cable","water_pipe"],
+	"Eletricidade":["solar","wind","generator","battery"],
+	"Água":["rain_collector","water_pump","water_tank","irrigator"]
+}
 
 func _ready() -> void:
 	root = Control.new()
@@ -138,7 +149,7 @@ func _ready() -> void:
 	feedback.modulate = Color("#e5d5b0")
 	root.add_child(feedback)
 	controls = Label.new()
-	controls.text = "WASD  Mover     F  Interagir     TAB  Mochila     V  Câmera     M  Mapa     ESC  Pausa"
+	controls.text = "WASD  Mover     Mouse  Interagir     TAB  Mochila     V  Câmera     M  Mapa     ESC  Pausa"
 	controls.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	controls.offset_left = -420
 	controls.offset_right = 420
@@ -174,6 +185,17 @@ func _ready() -> void:
 		button.pressed.connect(func() -> void: quick_requested.emit(i))
 		quickbar.add_child(button)
 		quick_buttons.append(button)
+	build_palette=Label.new()
+	build_palette.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	build_palette.offset_left=-450
+	build_palette.offset_right=450
+	build_palette.offset_top=-112
+	build_palette.offset_bottom=-42
+	build_palette.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	build_palette.add_theme_constant_override("outline_size",5)
+	build_palette.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	root.add_child(build_palette)
+	build_palette.hide()
 	panel = PanelContainer.new()
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
@@ -250,9 +272,9 @@ func render(needs: RefCounted, elapsed: float, yaw: float, target_label: String,
 	prompt.text = target_label
 	prompt.visible = selected_panel.is_empty()
 	reticle.visible = selected_panel.is_empty() and not driving
-	quickbar.visible=selected_panel.is_empty() and not driving
+	quickbar.visible=selected_panel.is_empty() and not driving and not build_palette.visible
 	dashboard.visible=selected_panel.is_empty() and driving
-	controls.text="W/S  Acelerar/ré     A/D  Direção     Espaço  Frear     H  Motor     V  Câmera     F  Sair" if driving else "WASD  Mover     F  Interagir     TAB  Mochila     V  Câmera     M  Mapa     ESC  Pausa"
+	controls.text="W/S  Acelerar/ré     A/D  Direção     Espaço  Frear     H  Motor     V  Câmera     Clique dir.  Sair" if driving else "WASD  Mover     Mouse  Interagir     TAB  Mochila     V  Câmera     M  Mapa     ESC  Pausa"
 	feedback.offset_top=-244 if driving else -169
 	feedback.offset_bottom=-201 if driving else -126
 
@@ -404,47 +426,114 @@ func close() -> void:
 	back_button.show()
 
 
-func open_workbench(inventory: RefCounted) -> void:
+# Material slots are staged, not removed from the player's bag until
+# fabrication succeeds atomically. Closing the panel returns the draft.
+func open_workbench(inventory:RefCounted,keep_draft:bool=false)->void:
+	if not keep_draft:
+		workbench_recipe=""
+		workbench_loaded.clear()
 	selected_panel="workbench"
 	heading.text="Bancada de recuperação"
 	clear_list()
+	var grid:=GridContainer.new()
+	grid.columns=3
+	list.add_child(grid)
 	for id in Workbench.RECIPES:
-		var button:=action_button("Fabricar %s — %s" % [Catalog.label(id),Workbench.describe(Workbench.RECIPES[id])],func() -> void: workbench_requested.emit("craft",id,-1))
-		button.disabled=not Workbench.craft(inventory,id,false)
+		var button:=Button.new()
+		button.text=Catalog.label(id)
+		button.icon=Catalog.icon(id)
+		button.expand_icon=true
+		button.add_theme_constant_override("icon_max_width",28)
+		button.custom_minimum_size=Vector2(260,52)
+		button.pressed.connect(func()->void:
+			workbench_recipe=id
+			workbench_loaded.clear()
+			open_workbench(inventory,true))
+		grid.add_child(button)
+	if workbench_recipe!="":
+		var title:=Label.new()
+		title.text="Materiais na bancada · "+Catalog.label(workbench_recipe)
+		list.add_child(title)
+		var complete:=true
+		for material in Workbench.RECIPES[workbench_recipe]:
+			var required:int=Workbench.RECIPES[workbench_recipe][material]
+			var loaded:int=workbench_loaded.get(material,0)
+			var row:=HBoxContainer.new()
+			list.add_child(row)
+			var label:=Label.new()
+			label.text="%s  %d/%d   · Mochila %d disponível"%[Catalog.label(material),loaded,required,inventory.amount(material)-loaded]
+			label.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+			row.add_child(label)
+			var add:=Button.new()
+			add.text="Colocar +1"
+			add.disabled=loaded>=required or loaded>=inventory.amount(material)
+			row.add_child(add)
+			add.pressed.connect(func()->void:
+				workbench_loaded[material]=int(workbench_loaded.get(material,0))+1
+				open_workbench(inventory,true))
+			var remove:=Button.new()
+			remove.text="Retirar −1"
+			remove.disabled=loaded<=0
+			row.add_child(remove)
+			remove.pressed.connect(func()->void:
+				workbench_loaded[material]=int(workbench_loaded.get(material,0))-1
+				open_workbench(inventory,true))
+			complete=complete and loaded==required
+		var craft:=action_button("Fabricar "+Catalog.label(workbench_recipe),func()->void: workbench_requested.emit("craft",workbench_recipe,-1))
+		craft.disabled=not complete or not Workbench.craft(inventory,workbench_recipe,false)
+	else:
+		var hint:=Label.new()
+		hint.text="Escolha o resultado, depois coloque os materiais nos espaços da bancada."
+		list.add_child(hint)
 	var heading_service:=Label.new()
 	heading_service.text="Manutenção e reaproveitamento"
 	list.add_child(heading_service)
 	for i in range(inventory.capacity):
-		var item: Dictionary=inventory.slot(i)
-		var id: String=item.get("id","")
+		var item:Dictionary=inventory.slot(i)
+		var id:String=item.get("id","")
 		if not Workbench.REPAIRS.has(id):
 			continue
 		var line:=Label.new()
-		line.text="%s · espaço %d · condição %d/%d" % [Catalog.label(id),i+1,item.condition,Catalog.max_condition(id)]
+		line.text="%s · espaço %d · condição %d/%d"%[Catalog.label(id),i+1,item.condition,Catalog.max_condition(id)]
 		list.add_child(line)
-		var repair:=action_button("Reparar +%d — %s" % [Workbench.REPAIR_AMOUNT,Workbench.describe(Workbench.REPAIRS[id])],func() -> void: workbench_requested.emit("repair",id,i))
+		var repair:=action_button("Reparar +%d — %s"%[Workbench.REPAIR_AMOUNT,Workbench.describe(Workbench.REPAIRS[id])],func()->void:workbench_requested.emit("repair",id,i))
 		repair.disabled=not Workbench.service(inventory,i,"repair",false)
-		var dismantle:=action_button("Desmontar → %s" % Workbench.describe(Workbench.DISMANTLE[id]),func() -> void: workbench_requested.emit("dismantle",id,i))
+		var dismantle:=action_button("Desmontar → "+Workbench.describe(Workbench.DISMANTLE[id]),func()->void:workbench_requested.emit("dismantle",id,i))
 		dismantle.disabled=not Workbench.service(inventory,i,"dismantle",false)
 	panel.show()
+
+func show_build_palette(kind:String)->void:
+	build_palette.visible=kind!=""
+	quickbar.visible=kind==""
+	if kind!="":
+		build_palette.text="CONSTRUÇÃO  /  "+Building.ITEMS[kind].title+"\nRoda do mouse: trocar peça  ·  B: categorias  ·  Esc: sair"
 
 func open_build_catalog(inventory:RefCounted)->void:
 	selected_panel="build_catalog"
 	heading.text="Construção"
 	clear_list()
-	for kind in Building.ITEMS:
-		var definition:Dictionary=Building.ITEMS[kind]
-		var text:PackedStringArray=[]
-		for id in definition.cost:
-			text.append("%d/%d %s" % [inventory.amount(id),definition.cost[id],Catalog.label(id)])
-		var button:=action_button("%s  ·  %s" % [definition.title," + ".join(text)],func()->void:build_selected.emit(kind))
-		# Keep unavailable pieces previewable so costs and dependencies can be inspected.
-		var affordable:=true
-		for id in definition.cost:
-			if inventory.amount(id)<definition.cost[id]:
-				affordable=false
-		if not affordable:
-			button.modulate=Color("#b6aaa0")
+	var tabs:=TabContainer.new()
+	tabs.custom_minimum_size.y=350
+	list.add_child(tabs)
+	for category in BUILD_GROUPS:
+		var grid:=GridContainer.new()
+		grid.name=category
+		grid.columns=3
+		tabs.add_child(grid)
+		for kind in BUILD_GROUPS[category]:
+			var definition:Dictionary=Building.ITEMS[kind]
+			var costs:PackedStringArray=[]
+			var affordable:=true
+			for id in definition.cost:
+				costs.append("%d/%d %s"%[inventory.amount(id),definition.cost[id],Catalog.label(id)])
+				affordable=affordable and inventory.amount(id)>=definition.cost[id]
+			var button:=Button.new()
+			button.text=definition.title+"\n"+" + ".join(costs)
+			button.custom_minimum_size=Vector2(265,88)
+			button.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+			button.pressed.connect(func()->void:build_selected.emit(kind))
+			button.modulate=Color.WHITE if affordable else Color("#b6aaa0")
+			grid.add_child(button)
 	panel.show()
 
 func open_structure(row_data:Dictionary,can_remove:bool)->void:

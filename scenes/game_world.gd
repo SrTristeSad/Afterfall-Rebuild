@@ -154,6 +154,14 @@ func setup(world_seed: int, snapshot: Dictionary) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if closed or player == null or not event.is_pressed() or event.is_echo():
 		return
+	if player.active and not build_kind.is_empty() and move_id.is_empty() and event is InputEventMouseButton and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
+		var pieces:Array=Building.ITEMS.keys()
+		var offset:int=1 if event.button_index==MOUSE_BUTTON_WHEEL_DOWN else -1
+		build_kind=pieces[posmod(pieces.find(build_kind)+offset,pieces.size())]
+		build_turn=0
+		hud.show_build_palette(build_kind)
+		refresh_build_preview()
+		return
 	if event.is_action_pressed("pause"):
 		toggle_pause()
 	elif event.is_action_pressed("build_menu"):
@@ -169,7 +177,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif player.active and event.is_action_pressed("interact"):
 		interact()
 	elif player.active and event.is_action_pressed("attack"):
-		attack_target()
+		if event is InputEventMouseButton:
+			primary_action()
+		else:
+			attack_target()
 	elif player.active and event.is_action_pressed("camera"):
 		player.toggle_camera()
 	elif player.active:
@@ -248,7 +259,7 @@ func _physics_process(dt: float) -> void:
 			hud.open_pause(true)
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 			save_world(false)
-		current_target = player.target()
+		current_target = interaction_target()
 		if not build_kind.is_empty():
 			refresh_build_preview()
 	else:
@@ -261,20 +272,20 @@ func _physics_process(dt: float) -> void:
 
 func target_label() -> String:
 	if driver_id!="":
-		return "H motor · F sair · V câmera · Espaço frear · R faróis · Tab porta-malas · B módulo"
+		return "H motor · Clique dir. sair · V câmera · Espaço frear · R faróis · Tab porta-malas · B módulo"
 	if not build_kind.is_empty():
 		var title:String=Building.ITEMS[build_kind].title
 		var message:String=build_candidate.get("reason","Mire em uma superfície.")
-		return "%s · %s\nF confirmar · R girar · B catálogo · Esc cancelar" % [title,"Encaixe válido" if message.is_empty() else message]
+		return "%s · %s\nClique esq. confirmar · R girar · B catálogo · Esc cancelar" % [title,"Encaixe válido" if message.is_empty() else message]
 	if fish_at.is_finite():
-		return "F · Recolher peixe" if fish_timer<=0.0 else "Pescando · %.1f s" % fish_timer
+		return "Clique · Recolher peixe" if fish_timer<=0.0 else "Pescando · %.1f s" % fish_timer
 	if not is_instance_valid(current_target):
 		if player.active and equipment.hand=="rod" and fish_point().is_finite():
-			return "F · Lançar linha de pesca"
+			return "Clique · Lançar linha de pesca"
 		if player.active and equipment.hand=="hoe" and soil_point().is_finite():
-			return "F · Preparar solo para plantio"
+			return "Clique · Preparar solo para plantio"
 		if player.active and can_fill_water():
-			return "F · Encher garrafa com água bruta" if inventory.amount("empty_bottle")>0 else "Água superficial • precisa de garrafa vazia"
+			return "Clique · Encher garrafa com água bruta" if inventory.amount("empty_bottle")>0 else "Água superficial • precisa de garrafa vazia"
 		return ""
 	var title := str(current_target.get_meta("title"))
 	if current_target.has_meta("build_id"):
@@ -287,12 +298,54 @@ func target_label() -> String:
 		"kitchen":
 			title += " • %d água / %d peixe / %d carne" % [kitchen.ready,kitchen.fish_ready,kitchen.meat_ready] if kitchen.ready+kitchen.fish_ready+kitchen.meat_ready>0 else (" • %.0fs" % kitchen.remaining if kitchen.pending+kitchen.fish_pending+kitchen.meat_pending>0 else " • água / peixe / carne + madeira")
 		"threat":
-			title += " • atacar (F / clique)"
+			title += " • atacar (clique esq.)"
 		"bench":
 			title += " • fabricar, reparar, desmontar"
 		"recycler":
 			title += " • %d ferro fundido | 1 barra por molde" % foundry.liquid
-	return "F  ·  " + title
+	return "Clique  ·  " + title
+
+# The eye ray is precise for small objects; a nearby low car may sit entirely
+# beneath that ray. Allow its visible side to be selected within a forward cone.
+func interaction_target()->Node3D:
+	var direct:Node3D=player.target()
+	if is_instance_valid(direct) or driver_id!="":
+		return direct
+	var origin:Vector3=player.view.global_position
+	var forward:Vector3=-player.view.global_transform.basis.z
+	var best:Node3D=null
+	var best_distance:=4.5
+	for car in fleet.cars.values():
+		var center:Vector3=car.global_position+Vector3.UP*car.dimensions.y*0.5
+		var toward:Vector3=center-origin
+		var distance:float=toward.length()
+		if distance<0.1 or distance>=best_distance or forward.dot(toward/distance)<0.48:
+			continue
+		var ray:=PhysicsRayQueryParameters3D.create(origin,center,1,[player.get_rid()])
+		var hit:=get_world_3d().direct_space_state.intersect_ray(ray)
+		if hit.get("collider")!=car:
+			continue
+		best=car
+		best_distance=distance
+	return best
+
+func primary_action()->void:
+	if not player.active:
+		return
+	current_target=interaction_target()
+	if driver_id!="":
+		return
+	if not build_kind.is_empty() or fish_at.is_finite():
+		interact()
+		return
+	if is_instance_valid(current_target):
+		var action:String=current_target.get_meta("action","")
+		if action=="threat" or (action=="wildlife" and current_target.hp>0):
+			attack_target()
+		else:
+			interact()
+		return
+	interact()
 
 func interact() -> void:
 	if not player.active:
@@ -796,7 +849,7 @@ func attack_target() -> bool:
 		noise_timer=0.8
 		if target.take_hit(damage):
 			target.set_meta("title","Carcaça de cervo · recuperar carne")
-			hud.notice("Cervo abatido. F para recuperar carne.")
+			hud.notice("Cervo abatido. Clique para recuperar carne.")
 		sync_equipment()
 		return true
 	if target.get_meta("action","")!="threat":
@@ -866,7 +919,6 @@ func toggle_build_menu()->void:
 		return
 	if not hud.selected_panel.is_empty():
 		return
-	cancel_build()
 	hud.open_build_catalog(inventory)
 	set_active(false)
 
@@ -876,6 +928,7 @@ func select_build(kind:String)->void:
 	cancel_build()
 	build_kind=kind
 	build_turn=0
+	hud.show_build_palette(kind)
 	hud.close()
 	set_active(true)
 
@@ -889,6 +942,8 @@ func rotate_build()->void:
 
 func cancel_build()->void:
 	build_kind=""
+	if is_instance_valid(hud):
+		hud.show_build_palette("")
 	move_id=""
 	move_coord=Vector2i(999,999)
 	build_candidate={}
@@ -977,7 +1032,7 @@ func manage_structure()->void:
 			audio.vehicle_start()
 		hud.notice(("Motor ligado." if car.running else "Motor desligado.") if ok else "Falha na partida: "+car.warning())
 		return
-	var target:Node3D=player.target()
+	var target:Node3D=interaction_target()
 	if not is_instance_valid(target):
 		return
 	if target.get_meta("action","")=="vehicle":

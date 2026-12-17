@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.4 — revisão de jogabilidade
+- Mouse: clique esquerdo contextual para coleta, ferramentas, combate, entrada no veículo e colocação de peças; clique direito interage/sai do carro. F e G continuam como atalhos.
+- Seleção de carro baixo próximo com cone frontal e raycast livre de obstáculos, sem permitir entrada através de paredes.
+- Bancada: seleção do resultado, colocação/retirada manual de unidades de cada ingrediente; consumo atômico somente após confirmar.
+- Construção: abas por categoria e grade, modo persistente com troca pela roda do mouse, confirmação com clique. Decorações livres ainda pendentes.
+- Superfície de água com transparência dependente da profundidade e ondulações visuais; física e relevo preservados.
+- Save v12 mantido. Revisão visual em hardware, personagens, densidade, IA e relevo ainda pendentes.
+
 ## 0.9.3 — 16/12/2026
 - Rampa física de acesso à oficina inicial elimina o degrau que impedia entrada por caminhada normal; colisor e cobertura mantidos.
 - Corte de árvore bem-sucedido reproduz a animação de ataque com ferramenta.
