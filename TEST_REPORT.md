@@ -7,7 +7,7 @@ Godot 4.8 stable, Linux headless. **986 verificações, zero falhas** na segunda
 - Toque: duas ações simultâneas, dois dedos sobre uma ação, liberação independente, arraste de câmera concomitante e liberação geral ao desativar o controle. Entradas e callbacks headless não substituem interação física.
 - Streaming: telemetria e cache limitado, malha de colisão/terreno reaproveitada, continuidade da regressão de cinco dias (100 HP, 7 madeiras restantes).
 - Benchmark independente: 20 cargas, média 87,95 ms, cinco hits, frio 114,20 ms, quente 9,22 ms, pico 129,07 ms. Não é FPS.
-- Build nativa Windows/Android: pipeline CI configurado; verificar execução/artefatos. Nenhuma instalação ou avaliação em hardware foi feita localmente.
+- CI 49937197705: regressão e PCK aprovados; EXE Windows x86_64 validado como PE32+ e artefato publicado. Android interrompido por ausência de sdkmanager no runner; workflow corrigido para provisionar o SDK de fonte oficial. A nova exportação deve ser confirmada pela CI. Nenhuma instalação ou avaliação em hardware foi feita localmente.
 
 ## Histórico 0.9.0
 
