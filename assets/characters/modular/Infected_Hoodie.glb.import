@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://6icq1i0l6bhf"
-path="res://.godot/imported/Zombie_Female.glb-e0479515e35484993fdc227036a95049.scn"
+uid="uid://d28yrc0bvh4w5"
+path="res://.godot/imported/Infected_Hoodie.glb-550e5c017cff5f03d70c5b96f12cc690.scn"
 
 [deps]
 
-source_file="res://assets/characters/Zombie_Female.glb"
-dest_files=["res://.godot/imported/Zombie_Female.glb-e0479515e35484993fdc227036a95049.scn"]
+source_file="res://assets/characters/modular/Infected_Hoodie.glb"
+dest_files=["res://.godot/imported/Infected_Hoodie.glb-550e5c017cff5f03d70c5b96f12cc690.scn"]
 
 [params]
 

@@ -60,15 +60,15 @@ func _ready() -> void:
 	arm.collision_mask = 1
 	arm.margin = 0.12
 	view.add_child(arm)
-	model = Model.attach(self, "res://assets/characters/Casual_Male.glb", Vector3.ZERO, 1.76)
+	model = Model.attach(self, "res://assets/characters/modular/Survivor.glb", Vector3.ZERO, 1.76)
 	if model != null:
 		model.rotation.y = PI
 		var skeletons:=model.find_children("*","Skeleton3D",true,false)
 		if not skeletons.is_empty():
 			var skeleton:Skeleton3D=skeletons[0]
-			if skeleton.find_bone("Fist.R")>=0:
+			if skeleton.find_bone("Wrist.R")>=0:
 				var anchor:=BoneAttachment3D.new()
-				anchor.bone_name="Fist.R"
+				anchor.bone_name="Wrist.R"
 				skeleton.add_child(anchor)
 				axe_visual=Model.attach(anchor,"res://assets/survival/Axe.fbx",Vector3.ZERO,0.55)
 				axe_visual.hide()
@@ -77,7 +77,7 @@ func _ready() -> void:
 		if not players.is_empty():
 			animation = players[0] as AnimationPlayer
 			for key in animation.get_animation_list():
-				if str(key).get_file() in ["Idle", "Walk", "Run"]:
+				if str(key).get_file() in ["Idle", "Walk", "Run", "Duck", "DuckWalk"]:
 					animation.get_animation(key).loop_mode = Animation.LOOP_LINEAR
 			play_animation("Idle")
 
@@ -253,7 +253,7 @@ func _physics_process(dt: float) -> void:
 	if swimming:
 		play_animation("Walk" if direction.length() > 0.1 else "Idle")
 	elif crouching:
-		play_animation("Walk" if direction.length()>0.1 else "Idle")
+		play_animation("DuckWalk" if direction.length()>0.1 else "Duck")
 	elif not is_on_floor():
 		play_animation("Jump")
 	elif direction.length() > 0.1:

@@ -34,7 +34,7 @@ func _ready() -> void:
 	col.shape=shape
 	col.position.y=0.85
 	add_child(col)
-	var art:=Model.attach(self,"res://assets/characters/Zombie_Male.glb" if variant==0 else "res://assets/characters/Zombie_Female.glb",Vector3.ZERO,1.75)
+	var art:=Model.attach(self,"res://assets/characters/modular/Infected_Worker.glb" if variant==0 else "res://assets/characters/modular/Infected_Hoodie.glb",Vector3.ZERO,1.75)
 	if art!=null:
 		art.rotation.y=PI
 		var players:=art.find_children("*","AnimationPlayer",true,false)
@@ -126,7 +126,7 @@ func take_hit(amount: int) -> bool:
 	hp=maxi(0,hp-maxi(0,amount))
 	if hp>0:
 		hit_timer=0.35
-		play("RecieveHit",true)
+		play("ReceiveHit",true)
 	return hp==0
 
 func snapshot() -> Dictionary:

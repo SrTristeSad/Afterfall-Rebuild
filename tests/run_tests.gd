@@ -414,11 +414,10 @@ func run() -> void:
 	verify(world.stream.visited.size()==1,"streaming neighbors does not reveal unexplored map sectors")
 	verify(world.player.is_on_floor(),"player standing on terrain")
 	verify(world.player.model!=null and world.player.animation!=null,"real animated character imported")
-	var accessories_hidden:=true
-	for mesh in world.player.model.find_children("*","MeshInstance3D",true,false):
-		if mesh.name!="Body" and mesh.is_visible_in_tree():
-			accessories_hidden=false
-	verify(accessories_hidden,"unused imported character accessories hidden")
+	verify(is_instance_valid(world.player.axe_visual) and not world.player.axe_visual.visible,"modular survivor has separate equipped axe")
+	verify(world.player.model.find_child("Adventurer_Body",true,false)!=null and world.player.model.find_child("Adventurer_Head",true,false)!=null,"approved modular outfit imported")
+	for clip in ["Idle","Walk","Run","Punch","SwordSlash","Duck","DuckWalk","Jump"]:
+		verify(world.player.animation.has_animation(clip),"survivor clip "+clip)
 	var start: Vector3=world.player.position
 	Input.action_press("move_forward")
 	await settle(45)

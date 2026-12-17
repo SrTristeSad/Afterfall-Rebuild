@@ -1,4 +1,4 @@
-# Afterfall: Rebuild — 0.10.11
+# Afterfall: Rebuild — 0.10.12
 
 Sobrevivência sandbox pós-apocalíptica 3D, single-player e offline. Projeto autoral de SrTristeSad, construído em Godot 4/GDScript. **Marco pré-alfa**: mundo regional explorável e cadeia inicial de reaproveitamento, não o Alfa 1.
 
@@ -6,7 +6,7 @@ Sobrevivência sandbox pós-apocalíptica 3D, single-player e offline. Projeto a
 
 A versão 0.10.11 distribui nove objetos novos pelas estradas: painéis elétricos, janelas, contentores plásticos, paletes, bancos, bombas, entulho, pneus e eletrodomésticos. Desmonte as etapas por interação; o objeto perde suas partes e desaparece ao terminar. Recursos são finitos e a desmontagem permanece salva. Ferro, aço, alumínio, cobre, plástico, vidro, tecido, madeira, mecanismos, eletrônicos, pneus e entulho são recuperáveis; a indústria usa os mesmos slots e máquinas da versão anterior. Não existem jazidas metálicas.
 
-A frota inclui dois veículos prontos para dirigir, dois que precisam somente de combustível e os três originais danificados. Fora da região inicial, setores habitados comportam até três infectados individuais. O jogador e os infectados usam o pacote CC0 Ultimate Animated Character Pack de Quaternius, fornecido pelo criador.
+A frota inclui dois veículos prontos para dirigir, dois que precisam somente de combustível e os três originais danificados. Fora da região inicial, setores habitados comportam até três infectados individuais. O jogador e os infectados usam exclusivamente os modelos do pacote CC0 Ultimate Modular Men (fevereiro de 2022) de Quaternius, selecionado entre os dois anexos indicados pelo criador: vestimenta Adventurer para o jogador, e Worker/Casual Hoodie adaptados visualmente e animados como infectados. Não há uso dos modelos antigos de 2019.
 
 ## HUD de sobrevivência e condução
 

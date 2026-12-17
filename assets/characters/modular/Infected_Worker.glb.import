@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bwhpoev4qb2m1"
-path="res://.godot/imported/Casual_Male.glb-af775ad897919230aaa05705518b58dd.scn"
+uid="uid://ckdtbyphjurut"
+path="res://.godot/imported/Infected_Worker.glb-fc10e3083cf15af3037f479e65e48b0f.scn"
 
 [deps]
 
-source_file="res://assets/characters/Casual_Male.glb"
-dest_files=["res://.godot/imported/Casual_Male.glb-af775ad897919230aaa05705518b58dd.scn"]
+source_file="res://assets/characters/modular/Infected_Worker.glb"
+dest_files=["res://.godot/imported/Infected_Worker.glb-fc10e3083cf15af3037f479e65e48b0f.scn"]
 
 [params]
 

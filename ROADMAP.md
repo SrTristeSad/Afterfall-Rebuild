@@ -39,6 +39,7 @@ O planejamento e os trinta requisitos de Alfa permanecem integralmente em AGENTS
 | 0.10.9 Interface de estações | Mochila, entrada/combustível/saída por slots, retirada explícita, progresso aberto, tema original e ícones recuperados; revisão do HUD completo ainda em andamento. |
 | 0.10.10 HUD em partida | Mira, anéis, barra compacta e painel automotivo de três mostradores do legado, ligado aos dados reais; inventário novo preservado. |
 | 0.10.11 Recuperação de materiais e população | Nove objetos desmontáveis, fontes finitas de todos os insumos recicláveis básicos, quatro veículos adicionais, infectados persistentes e pacote humanoide CC0 aprovado. |
+| 0.10.12 Correção autoral da arte humanoide | Ultimate Modular Men 2022: sobrevivente Adventurer e infectados Worker e Casual Hoodie, rig/materiais/poses integrados e regressão animada. |
 | Alfa 1 | Não concluído. |
 
 Marcos representam sistemas conectados, e não mera quantidade de arquivos.

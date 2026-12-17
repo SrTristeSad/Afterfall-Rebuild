@@ -55,6 +55,12 @@ jobs:
           set -euo pipefail
           timeout 45 godot --headless --path . -s tests/modular_vehicles.gd 2>&1 | tee "$RUNNER_TEMP/modular.log"
           if grep -Eq 'SCRIPT ERROR|Parse Error|Compile Error|FAIL:|^ERROR:' "$RUNNER_TEMP/modular.log"; then exit 1; fi
+      - name: Validate approved modular characters
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 45 godot --headless --path . -s tests/modular_characters.gd 2>&1 | tee "$RUNNER_TEMP/characters.log"
+          if grep -Eq 'SCRIPT ERROR|Parse Error|Compile Error|FAIL:|^ERROR:' "$RUNNER_TEMP/characters.log"; then exit 1; fi
       - name: Salvage world integration
         run: |
           set -o pipefail
