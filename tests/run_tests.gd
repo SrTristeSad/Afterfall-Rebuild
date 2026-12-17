@@ -456,6 +456,11 @@ func run() -> void:
 	verify(world.current_target==car,"car salvage ray")
 	world.interact()
 	await settle()
+	verify(car.progress==1 and not car.art.find_child("Wheel_FL",true,false).visible and world.inventory.amount("salvaged_tire")==1,"first donor wheel physically removed")
+	verify(Save.validate(world.snapshot(),world.seed_value),"partial donor save validates")
+	for i in range(8):
+		world.interact()
+		await settle()
 	verify(world.inventory.amount("scrap_iron")==6 and not world.region.targets.has("carro_sucata"),"finite vehicle salvage")
 	verify(world.region.get_node_or_null("AbandonedOriginCar")==null,"donor mesh removed immediately")
 	var furnace: Node3D=world.region.targets["furnace"]

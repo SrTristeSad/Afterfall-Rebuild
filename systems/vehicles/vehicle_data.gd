@@ -83,6 +83,14 @@ static func strip_reward(row:Dictionary,key:String)->String:
 	if not STRIP_OUTPUT.has(key) or row.components[key]<=0.0: return ""
 	return "rubber" if key.begins_with("tire_") and row.components[key]<20.0 else STRIP_OUTPUT[key]
 
+static func wreck_parts_remaining(row:Dictionary)->int:
+	var remaining:=0
+	for key in STRIP_OUTPUT:
+		if strip_reward(row,key)!="": remaining+=1
+	for key in PANEL_PARTS:
+		if strip_reward(row,key)!="": remaining+=1
+	return remaining
+
 static func mark_removed(row:Dictionary,key:String)->void:
 	if PANEL_PARTS.has(key):
 		if not row.has("panels"): row.panels={"hood":true,"tailgate":true}
@@ -97,7 +105,7 @@ static func service(row:Dictionary,cargo:RefCounted,bag:RefCounted,action:String
 	var delta:Dictionary={}
 	match action:
 		"refuel":
-			if row.fuel>75.0 or c.tank<=0.0:
+			if c.chassis<=0.0 or row.fuel>75.0 or c.tank<=0.0:
 				return false
 			delta={"fuel_can":-1,"empty_fuel_can":1}
 		"repair":
@@ -109,7 +117,7 @@ static func service(row:Dictionary,cargo:RefCounted,bag:RefCounted,action:String
 				return false
 			delta={PARTS[key]:-1}
 		"mount":
-			if row.kind!="pickup" or row.module!="" or not MODULES.has(key):
+			if c.chassis<=0.0 or row.kind!="pickup" or row.module!="" or not MODULES.has(key):
 				return false
 			for id in MODULES[key]: delta[id]=-MODULES[key][id]
 		"unmount":
@@ -124,7 +132,7 @@ static func service(row:Dictionary,cargo:RefCounted,bag:RefCounted,action:String
 			if c.chassis<=0.0 or not PANEL_PARTS.has(key) or row.get("panels",{}).get(key,true): return false
 			delta={"iron_plate":-1}
 		"scrap":
-			if cargo.slots_used()>0 or row.module!="":
+			if cargo.slots_used()>0 or row.module!="" or (c.chassis<=0.0 and wreck_parts_remaining(row)>0):
 				return false
 			delta={"scrap_iron":5,"scrap_steel":3,"salvaged_motor":1} if c.chassis>0.0 else {"scrap_iron":5,"scrap_steel":3,"mechanical_parts":1}
 			for tire in ["tire_fl","tire_fr","tire_rl","tire_rr"]:

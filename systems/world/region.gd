@@ -4,6 +4,8 @@ const Terrain = preload("res://systems/world/terrain.gd")
 const Vegetation = preload("res://systems/environment/vegetation_visuals.gd")
 const Paths = preload("res://systems/world/rural_paths.gd")
 const Layout = preload("res://systems/world/world_layout.gd")
+const Donor=preload("res://actors/vehicles/abandoned_car.gd")
+const Salvage=preload("res://systems/vehicles/donor_salvage.gd")
 const Model = preload("res://components/model_fit.gd")
 const Catalog = preload("res://data/item_catalog.gd")
 const Storage = preload("res://systems/inventory/regional_storage.gd")
@@ -401,14 +403,31 @@ func make_kitchen()->void:
 	collider(root,Vector3(0,0.37,0),Vector3(0.95,0.74,0.95))
 	register_target(root,"field_kitchen","Cozinha de campo","kitchen")
 
+func spawn_donor(id:String,node_name:String,path:String,at:Vector3,yaw:float,metal:int)->void:
+	var car:=Donor.new()
+	car.name=node_name
+	add_child(car)
+	car.position=at
+	car.rotation.y=yaw
+	car.setup(path,Salvage.count(id,collected),metal)
+	register_target(car,id,str(car.get_meta("title")),"donor_salvage")
+
+func strip_donor(id:String,inventory:RefCounted)->Dictionary:
+	if id not in ["carro_sucata","posto_carro"] or not targets.has(id): return {}
+	var car:Node3D=targets[id]
+	var index:int=car.progress
+	var reward:=Salvage.reward(index,car.stock)
+	if reward.is_empty() or not inventory.change(reward): return {}
+	car.detach_current()
+	if car.progress>=Salvage.STEPS.size():
+		mark_collected(id)
+	else:
+		collected.append(Salvage.marker(id,index))
+	return reward
+
 func make_abandoned_car() -> void:
 	if not collected.has("carro_sucata"):
-		var car := add_prop(self, "res://assets/car/modular/street_wagon_rapadura.glb", ground_at(7, 16), 4.2, true, true)
-		car.name="AbandonedOriginCar"
-		car.rotation.y = 0.42
-		var shadow:=car.find_child("Shadow",true,false) as Node3D
-		if shadow: shadow.hide()
-		register_target(car, "carro_sucata", "Carro abandonado • recuperar sucata", "salvage", {"scrap_iron": 6})
+		spawn_donor("carro_sucata","AbandonedOriginCar","res://assets/car/modular/street_wagon_rapadura.glb",ground_at(7,16),0.42,6)
 	pickup("carro_placa", "scrap_iron", 3, ground_at(8.5, 18.5), 0.6)
 	pickup("carro_pneu","salvaged_tire",1,ground_at(10,18.5),0.46)
 	pickup("carro_motor","salvaged_motor",1,ground_at(11,17.5),0.45)
@@ -439,12 +458,7 @@ func make_outpost(at: Vector2) -> void:
 	pickup("posto_bateria","vehicle_battery",1,Vector3(2.15,0.12,0.25),0.35,shelter)
 	var car_at := at+Vector2(6.2,0)
 	if not collected.has("posto_carro"):
-		var car := add_prop(self,"res://assets/car/modular/street_hatchback_brigadeiro.glb",ground_at(car_at.x,car_at.y),4.2,true,true)
-		car.name="AbandonedOutpostCar"
-		car.rotation.y=0.15
-		var shadow:=car.find_child("Shadow",true,false) as Node3D
-		if shadow: shadow.hide()
-		register_target(car,"posto_carro","Carro abandonado • recuperar sucata","salvage",{"scrap_iron":4+posmod(seed_value,4)})
+		spawn_donor("posto_carro","AbandonedOutpostCar","res://assets/car/modular/street_hatchback_brigadeiro.glb",ground_at(car_at.x,car_at.y),0.15,4+posmod(seed_value,4))
 	var plate_at := at+Vector2(5.1,2.8)
 	pickup("posto_placa","scrap_iron",2,ground_at(plate_at.x,plate_at.y),0.55)
 

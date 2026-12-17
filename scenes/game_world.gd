@@ -417,6 +417,17 @@ func interact() -> void:
 			manage_structure()
 		"threat":
 			attack_target()
+		"donor_salvage":
+			var reward:Dictionary=owner.strip_donor(id,inventory)
+			if reward.is_empty():
+				hud.notice("Mochila cheia. A peça permanece no carro.")
+				return
+			player.animate_attack(false)
+			audio.effect("impact")
+			sync_equipment()
+			var item:String=reward.keys()[0]
+			hud.notice("Recuperado: %s ×%d"%[Catalog.label(item),reward[item]])
+			if not owner.targets.has(id): current_target=null
 		"pickup", "salvage", "harvest_tree", "drop_pickup":
 			if owner.collected.has(id):
 				return

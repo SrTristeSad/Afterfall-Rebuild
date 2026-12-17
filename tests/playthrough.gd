@@ -128,7 +128,9 @@ func industry_route()->bool:
 	for at in [Vector2(0,0.0),Vector2(0,4.7),Vector2(0,13),Vector2(4.3,15.5)]:
 		if not await walk(at):
 			return false
-	if not await interact("carro_sucata") or not check(world.inventory.amount("scrap_iron")==6,"finite salvage recovered on foot"):
+	for i in range(9):
+		if not await interact("carro_sucata"): return false
+	if not check(world.inventory.amount("scrap_iron")==6 and not world.region.targets.has("carro_sucata"),"finite gradual salvage recovered on foot"):
 		return false
 	for at in [Vector2(5.0,8.0),Vector2(8.5,3.6),Vector2(10.65,1.5)]:
 		if not await walk(at):

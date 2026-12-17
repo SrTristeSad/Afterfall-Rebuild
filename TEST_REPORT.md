@@ -1,4 +1,8 @@
-# Testes — 0.9.8 (16/12/2026)
+# Testes — 0.9.9 (16/12/2026)
+
+Godot 4.8 stable, Linux headless: 1.024 verificações de regressão, 169 de jornada, 78 de reintegração e 134 de veículos modulares. **Total: 1.405 verificações sem falhas.** Jornada recupera os seis ferros do doador em nove interações reais. Regressão verifica retirada e save parcial; testes modulares verificam reconstrução de peças ausentes, bloqueio por mochila cheia, economia original do ferro, carcaça explodida e painel de desmontagem final. PCK de 4.726.680 bytes exportado e inicializado. Renderização da explosão, áudio e FPS em hardware não verificados.
+
+## Histórico 0.9.8
 
 Godot 4.8 stable, Linux headless: 1.022 verificações de regressão, 161 de jornada, 78 de reintegração e 100 de veículos modulares. **Total: 1.361 sem falhas** nas rodadas finais. A primeira regressão detectou cobrança invertida da chapa de capô; corrigida e testada novamente. A validação modular inclui pivôs específicos dos modelos, malha deformada independente, desprendimento rígido, carcaça não recuperável como veículo, desmontagem final e campos opcionais do save. A regressão verifica material persistente no chão, retirada imediata do doador e reinstalação com custo. PCK de 4.720.224 bytes exportado e inicializado. Renderização, áudio e FPS em hardware não validados.
 

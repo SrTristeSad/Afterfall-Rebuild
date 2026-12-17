@@ -131,6 +131,40 @@ func mark_wreck_visual()->void:
 	stop()
 
 func wreck_smoke()->void:
+	# Short, stylized explosion flash. The blast is visual only; the wreck
+	# condition is the persistent authoritative consequence.
+	var flash:=OmniLight3D.new()
+	add_child(flash)
+	flash.position=Vector3(0,dimensions.y*0.6,-dimensions.z*0.25)
+	flash.light_color=Color("#ff9c35")
+	flash.light_energy=5.0
+	flash.omni_range=6.0
+	var fade:=create_tween()
+	fade.tween_property(flash,"light_energy",0.0,0.35)
+	fade.tween_callback(flash.queue_free)
+	var flame:=CPUParticles3D.new()
+	add_child(flame)
+	flame.position=flash.position
+	flame.emitting=false
+	flame.amount=16
+	flame.lifetime=0.4
+	flame.one_shot=true
+	flame.explosiveness=1.0
+	flame.spread=180
+	flame.gravity=Vector3(0,2,0)
+	flame.initial_velocity_min=1.0
+	flame.initial_velocity_max=4.0
+	var spark:=SphereMesh.new()
+	spark.radius=0.18
+	spark.height=0.36
+	var hot:=StandardMaterial3D.new()
+	hot.albedo_color=Color("#ff9a28")
+	hot.emission_enabled=true
+	hot.emission=Color("#ff7c12")
+	spark.material=hot
+	flame.mesh=spark
+	flame.finished.connect(flame.queue_free)
+	flame.emitting=true
 	var smoke:=CPUParticles3D.new()
 	add_child(smoke)
 	smoke.position=Vector3(0,dimensions.y*0.6,-dimensions.z*0.3)

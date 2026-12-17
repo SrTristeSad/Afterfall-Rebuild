@@ -26,6 +26,7 @@ O planejamento e os trinta requisitos de Alfa permanecem integralmente em AGENTS
 | 0.9.6 Fabricação e reciclagem | Grade livre 2×2 e 3×3, arraste, reconhecimento por composição exata, fundição e moldagem com quantidade explícita. Indústria universal e saves preservados. |
 | 0.9.7 Veículos modulares | Três modelos GLB com peças independentes, desmontagem visual inicial e correção de carro doador reaparecendo. Explosões, capô/tampa e animação de desmontagem pendentes. |
 | 0.9.8 Danos e desmontagem | Peças físicas, materiais no chão, abertura/remoção de capô e tampa, amassados e carcaça reciclável. Pendente: fogo/explosão de área e desmonte gradual de doadores. |
+| 0.9.9 Desmontagem gradual | Doadores com nove passos registrados; carcaças destruídas só podem ser desmontadas ao final da retirada de peças. Explosão visual, sem fogo propagável. |
 | Alfa 1 | Não concluído. |
 
 Marcos representam sistemas conectados, e não mera quantidade de arquivos.

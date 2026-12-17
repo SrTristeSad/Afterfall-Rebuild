@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.9 — desmonte gradual de doadores e carcaças
+- Carros abandonados da origem e dos postos têm nove etapas físicas: quatro rodas, luzes, portas, capô, tampa traseira e estrutura final. A próxima peça aparece no HUD; materiais entram na mochila por interação atômica.
+- Estoque original de ferro preservado (6 na origem, 4–7 nos postos); rodas e eletrônicos adicionais recuperáveis. O modelo parcial é reconstruído pelo save.
+- Carcaça destruída tem painel exclusivo de desmontagem. Todos os componentes restantes devem ser retirados antes da estrutura; peças quebradas por colisão não rendem novamente.
+- Flash, partículas e fumaça ao zerar o chassi por impacto. Explosão visual sem dano radial ou propagação.
+
 ## 0.9.8 — desmontagem física e carcaças
 - Dobradiças de portas, capô e tampa traseira animadas; capô/tampa removíveis e reinstaláveis.
 - Desmonte manual deposita material persistente no chão e desprende visual físico; falha de colocação preserva a peça. Impactos podem soltar componentes danificados.

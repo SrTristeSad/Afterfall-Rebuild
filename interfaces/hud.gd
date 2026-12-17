@@ -712,6 +712,9 @@ func vehicle_button(row:Dictionary,cargo:RefCounted,bag:RefCounted,action:String
 	button.disabled=not VehicleData.service(row,cargo,bag,action,key,false)
 
 func open_vehicle(row:Dictionary,cargo:RefCounted,bag:RefCounted)->void:
+	if row.components.chassis<=0.0:
+		open_vehicle_wreck(row,cargo,bag)
+		return
 	selected_panel="vehicle"
 	heading.text=VehicleData.NAMES[row.kind]
 	clear_list()
@@ -751,6 +754,28 @@ func open_vehicle(row:Dictionary,cargo:RefCounted,bag:RefCounted)->void:
 				vehicle_button(row,cargo,bag,"mount",key,"Instalar "+VehicleData.MODULE_NAMES[key]+" · "+Recipes.describe(VehicleData.MODULES[key]))
 		else:
 			vehicle_button(row,cargo,bag,"unmount","","Retirar módulo · recuperar uma tábua")
+	add_vehicle_scrap_button(row,cargo,bag)
+	panel.show()
+
+func open_vehicle_wreck(row:Dictionary,cargo:RefCounted,bag:RefCounted)->void:
+	selected_panel="vehicle"
+	heading.text="Carcaça destruída"
+	clear_list()
+	var info:=Label.new()
+	info.text="%d componentes restantes · retire as peças antes da estrutura"%VehicleData.wreck_parts_remaining(row)
+	list.add_child(info)
+	action_button("Retirar carga do porta-malas",func()->void:vehicle_action.emit("cargo",""))
+	if row.module!="":
+		vehicle_button(row,cargo,bag,"unmount","","Retirar módulo")
+	for key in VehicleData.STRIP_OUTPUT.keys()+VehicleData.PANEL_PARTS.keys():
+		var item:=VehicleData.strip_reward(row,key)
+		var title:String="Capô" if key=="hood" else ("Tampa traseira" if key=="tailgate" else VehicleMechanics.COMPONENT_NAMES[VehicleMechanics.COMPONENT_KEYS.find(key)])
+		var strip:=action_button(title+" · "+("retirada concluída" if item=="" else Catalog.label(item)),func()->void:vehicle_action.emit("strip_ground",key))
+		strip.disabled=item==""
+	add_vehicle_scrap_button(row,cargo,bag)
+	panel.show()
+
+func add_vehicle_scrap_button(row:Dictionary,cargo:RefCounted,bag:RefCounted)->void:
 	var dismantle:=action_button("Desmontar definitivamente…",func()->void:
 		var confirm:=ConfirmationDialog.new()
 		confirm.dialog_text="Desmontar o veículo em sucata? Esta ação não poderá ser desfeita."
@@ -761,4 +786,3 @@ func open_vehicle(row:Dictionary,cargo:RefCounted,bag:RefCounted)->void:
 		add_child(confirm)
 		confirm.popup_centered())
 	dismantle.disabled=not VehicleData.service(row,cargo,bag,"scrap","",false)
-	panel.show()
