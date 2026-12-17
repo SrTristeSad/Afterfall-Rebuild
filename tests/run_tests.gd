@@ -487,6 +487,7 @@ func run() -> void:
 	await settle(6)
 	world=main.game
 	verify(not world.region.targets.has("casa_maca") and not world.region.targets.has("carro_sucata"),"collected objects do not recur")
+	verify(world.region.get_node_or_null("AbandonedOriginCar")==null,"dismantled car has no model or collision after reload")
 	verify(world.region.door_open,"door state restored")
 	verify(world.foundry.liquid==3 and world.inventory.amount("iron_bar")==1,"world round trip")
 	verify(Save.list_worlds().has(638412),"save selection")
@@ -1737,6 +1738,9 @@ func test_vehicle_data()->void:
 	verify(VehicleData.service(row,cargo,bag,"unmount"),"remove bed")
 	verify(not VehicleData.service(row,cargo,bag,"scrap"),"loaded vehicle cannot dismantle")
 	cargo.change({"bandage":-1})
+	var before_tires:int=bag.amount("salvaged_tire")
+	verify(VehicleData.service(row,cargo,bag,"strip","tire_fl") and row.components.tire_fl==0 and bag.amount("salvaged_tire")==before_tires+1,"remove tire into inventory")
+	verify(not VehicleData.service(row,cargo,bag,"strip","tire_fl"),"removed tire cannot be harvested twice")
 	var before:int=bag.amount("scrap_iron")
 	verify(VehicleData.service(row,cargo,bag,"scrap") and row.scrapped and bag.amount("scrap_iron")==before+5,"dismantle finite car")
 	verify(not VehicleData.service(row,cargo,bag,"scrap") and not VehicleData.can_start(row),"dismantled vehicle never yields twice")

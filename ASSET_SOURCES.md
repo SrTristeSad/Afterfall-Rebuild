@@ -44,3 +44,5 @@ Existência e licenças acima verificadas em páginas públicas/documentos do pr
 - 0.8.0: sedan/truck do Kenney Car Kit e cama/mesa/caixa do Furniture Kit já importados. Três sons procedurais automotivos do Dead Harvest convertidos WAV → OGG por FFmpeg, sem áudio externo. Três novos modelos low-poly próprios (bateria, galões cheio/vazio).
 
 - 0.9.0: mudas reutilizam as malhas de vegetação autorais já incorporadas; solo exposto e tocos são novas primitivas geradas no próprio projeto. Nenhum recurso de terceiro adicional.
+
+- 0.9.7: [Rally Cars Low Poly 3D Models](https://github.com/kayquer/rally-cars-low-poly-3d-models), Kayque Rotondo, CC0 1.0. Três GLBs originais (Brigadeiro, Rapadura e Cuscuz), texturas incorporadas extraídas pelo Godot. Licença em `licenses/Rally-Cars-CC0.txt`. Eixo frontal +Z; os carros dirigíveis são rotacionados para -Z. Sombra plana original desativada.

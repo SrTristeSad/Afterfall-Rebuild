@@ -1379,6 +1379,7 @@ func vehicle_action(action:String,key:String)->void:
 			hud.notice("Veículo desmontado definitivamente.")
 			return
 		fleet.cars[id].refresh_module()
+		fleet.cars[id].refresh_parts()
 		hud.open_vehicle(row,fleet.cargo[id],inventory)
 	hud.notice("Serviço concluído." if ok else "Serviço recusado; confira peças, espaço e estado.")
 

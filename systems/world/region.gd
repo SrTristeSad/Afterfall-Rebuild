@@ -402,9 +402,12 @@ func make_kitchen()->void:
 	register_target(root,"field_kitchen","Cozinha de campo","kitchen")
 
 func make_abandoned_car() -> void:
-	var car := add_prop(self, "res://assets/car/sedan.glb", ground_at(7, 16), 4.2, true, true)
-	car.rotation.y = 0.42
 	if not collected.has("carro_sucata"):
+		var car := add_prop(self, "res://assets/car/modular/street_wagon_rapadura.glb", ground_at(7, 16), 4.2, true, true)
+		car.name="AbandonedOriginCar"
+		car.rotation.y = 0.42
+		var shadow:=car.find_child("Shadow",true,false) as Node3D
+		if shadow: shadow.hide()
 		register_target(car, "carro_sucata", "Carro abandonado • recuperar sucata", "salvage", {"scrap_iron": 6})
 	pickup("carro_placa", "scrap_iron", 3, ground_at(8.5, 18.5), 0.6)
 	pickup("carro_pneu","salvaged_tire",1,ground_at(10,18.5),0.46)
@@ -435,9 +438,12 @@ func make_outpost(at: Vector2) -> void:
 	pickup("posto_combustivel","fuel_can",2,Vector3(2.15,0.12,1.1),0.42,shelter)
 	pickup("posto_bateria","vehicle_battery",1,Vector3(2.15,0.12,0.25),0.35,shelter)
 	var car_at := at+Vector2(6.2,0)
-	var car := add_prop(self,"res://assets/car/sedan.glb",ground_at(car_at.x,car_at.y),4.2,true,true)
-	car.rotation.y=0.15
 	if not collected.has("posto_carro"):
+		var car := add_prop(self,"res://assets/car/modular/street_hatchback_brigadeiro.glb",ground_at(car_at.x,car_at.y),4.2,true,true)
+		car.name="AbandonedOutpostCar"
+		car.rotation.y=0.15
+		var shadow:=car.find_child("Shadow",true,false) as Node3D
+		if shadow: shadow.hide()
 		register_target(car,"posto_carro","Carro abandonado • recuperar sucata","salvage",{"scrap_iron":4+posmod(seed_value,4)})
 	var plate_at := at+Vector2(5.1,2.8)
 	pickup("posto_placa","scrap_iron",2,ground_at(plate_at.x,plate_at.y),0.55)

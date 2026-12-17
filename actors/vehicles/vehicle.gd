@@ -32,7 +32,7 @@ func setup(key:String,row:Dictionary)->void:
 	floor_max_angle=deg_to_rad(43)
 	tilt_root=Node3D.new()
 	add_child(tilt_root)
-	art=Model.attach(tilt_root,"res://assets/car/truck.glb" if row.kind=="pickup" else "res://assets/car/sedan.glb",Vector3.ZERO,4.9 if row.kind=="pickup" else 4.2,true)
+	art=Model.attach(tilt_root,Data.model_path(key),Vector3.ZERO,4.9 if row.kind=="pickup" else 4.2,true)
 	if art:
 		dimensions=art.get_meta("model_size")
 		art.rotation.y=PI
@@ -46,6 +46,7 @@ func setup(key:String,row:Dictionary)->void:
 	set_meta("action","vehicle")
 	set_meta("title",Data.NAMES[row.kind]+" · entrar / H manutenção")
 	refresh_module()
+	refresh_parts()
 	for side in [-1.0,1.0]:
 		var lamp:=SpotLight3D.new()
 		add_child(lamp)
@@ -57,6 +58,15 @@ func setup(key:String,row:Dictionary)->void:
 		lamp.light_energy=2.0
 		lamp.hide()
 		headlights.append(lamp)
+
+func refresh_parts()->void:
+	if not is_instance_valid(art): return
+	for component in Data.VISIBLE_PARTS:
+		for node_name in Data.VISIBLE_PARTS[component]:
+			var part:=art.find_child(node_name,true,false) as Node3D
+			if part: part.visible=record.components[component]>0.0
+	var shadow:=art.find_child("Shadow",true,false) as Node3D
+	if shadow: shadow.hide()
 
 func toggle_lights()->void:
 	lights_on=not lights_on and record.components.lights>=10.0 and record.components.battery>=5.0
@@ -150,6 +160,7 @@ func drive(dt:float,throttle:float,steer:float,brake:bool)->void:
 	position.x=clampf(position.x,-Layout.EDGE+2,Layout.EDGE-2)
 	position.z=clampf(position.z,-Layout.EDGE+2,Layout.EDGE-2)
 	record.components=Mechanics.component_step(c,travel,throttle,running,dt,impact,normal)
+	refresh_parts()
 	if lights_on:
 		if not running: Mechanics.degrade(record.components,"battery",dt*0.04)
 		if record.components.lights<10.0 or record.components.battery<5.0: toggle_lights()

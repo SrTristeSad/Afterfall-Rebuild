@@ -9,3 +9,5 @@ Não foi copiado código de nenhum jogo comercial de referência. Nenhum addon e
 0.4.0: nenhum novo material de terceiro; cama e bancada reaproveitam recursos previamente documentados e a construção usa geometria gerada no projeto.
 
 0.5.0: ArmoredCatfish (Quaternius LowPoly Models; assets/fish/License.txt) e Deer (Ultimate Animated Animals CC0, assets/wildlife/License.txt) licenciados CC0, provenientes do repositório autorizado.
+
+- Kayque Rotondo — Rally Cars Low Poly 3D Models, CC0 1.0: https://github.com/kayquer/rally-cars-low-poly-3d-models (licença: `licenses/Rally-Cars-CC0.txt`).

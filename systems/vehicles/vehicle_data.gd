@@ -5,11 +5,18 @@ const Mechanics=preload("res://systems/vehicles/mechanics.gd")
 const Layout=preload("res://systems/world/world_layout.gd")
 const Farm=preload("res://systems/agriculture/farm.gd")
 const IDS=["sedan_0","pickup_0","sedan_1"]
-const NAMES={"sedan":"Sedã recuperável","pickup":"Caminhonete recuperável"}
+const NAMES={"sedan":"Automóvel recuperável","pickup":"Caminhonete recuperável"}
 const PARTS={"engine":"vehicle_engine","battery":"vehicle_battery","tank":"vehicle_tank","tire_fl":"vehicle_tire","tire_fr":"vehicle_tire","tire_rl":"vehicle_tire","tire_rr":"vehicle_tire","chassis":"steel_bar","radiator":"iron_pipe","suspension":"mechanical_parts","wheels":"steel_bar","doors":"iron_plate","lights":"circuit","windshield":"glass_panel"}
 const COSTS={"engine":{"repair_kit":1,"steel_bar":1},"battery":{"copper_wire":1,"electronic_parts":1},"tank":{"iron_plate":1},"tire_fl":{"rubber":1},"tire_fr":{"rubber":1},"tire_rl":{"rubber":1},"tire_rr":{"rubber":1},"chassis":{"steel_bar":2},"radiator":{"iron_pipe":1,"iron_plate":1},"suspension":{"mechanical_parts":1,"gear":1},"wheels":{"steel_bar":1},"doors":{"iron_plate":1,"screws":1},"lights":{"electronic_parts":1,"glass_panel":1},"windshield":{"glass_panel":1}}
 const MODULES={"bench":{"plank":3,"iron_bar":2},"bed":{"plank":2,"cloth":3},"chest":{"plank":3,"screws":2}}
 const MODULE_NAMES={"":"Sem módulo","bench":"Bancada móvel","bed":"Cama móvel","chest":"Caixa de carga"}
+
+const VISIBLE_PARTS={"tire_fl":["Wheel_FL"],"tire_fr":["Wheel_FR"],"tire_rl":["Wheel_RL"],"tire_rr":["Wheel_RR"],"doors":["Door_L","Door_R"],"lights":["Headlights","Taillights"]}
+const STRIP_OUTPUT={"tire_fl":"salvaged_tire","tire_fr":"salvaged_tire","tire_rl":"salvaged_tire","tire_rr":"salvaged_tire","doors":"scrap_iron","lights":"electronic_parts"}
+
+static func model_path(id:String)->String:
+	var model:String="rally_pickup_cuscuz" if id=="pickup_0" else ("street_wagon_rapadura" if id=="sedan_1" else "street_hatchback_brigadeiro")
+	return "res://assets/car/modular/"+model+".glb"
 
 static func kind(id:String)->String:
 	return "pickup" if id=="pickup_0" else "sedan"
@@ -72,7 +79,7 @@ static func service(row:Dictionary,cargo:RefCounted,bag:RefCounted,action:String
 				return false
 			delta={"fuel_can":-1,"empty_fuel_can":1}
 		"repair":
-			if not COSTS.has(key) or c[key]>=100.0:
+			if not COSTS.has(key) or c[key]>=100.0 or (VISIBLE_PARTS.has(key) and c[key]<=0.0):
 				return false
 			for id in COSTS[key]: delta[id]=-COSTS[key][id]
 		"replace":
@@ -87,6 +94,13 @@ static func service(row:Dictionary,cargo:RefCounted,bag:RefCounted,action:String
 			if row.module=="" or (row.module=="chest" and cargo.slots_used()>24):
 				return false
 			delta={"plank":1}
+		"strip":
+			if not STRIP_OUTPUT.has(key) or c[key]<=0.0:
+				return false
+			if key.begins_with("tire_") and c[key]<20.0:
+				delta={"rubber":1}
+			else:
+				delta={STRIP_OUTPUT[key]:1}
 		"scrap":
 			if cargo.slots_used()>0 or row.module!="":
 				return false
@@ -103,6 +117,7 @@ static func service(row:Dictionary,cargo:RefCounted,bag:RefCounted,action:String
 		"refuel": row.fuel+=25.0
 		"repair": c[key]=minf(100.0,float(c[key])+25.0)
 		"replace": c[key]=100.0
+		"strip": c[key]=0.0
 		"mount":
 			row.module=key
 			cargo.resize_capacity(capacity(row))

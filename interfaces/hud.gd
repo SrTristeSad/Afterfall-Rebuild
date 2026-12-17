@@ -726,6 +726,8 @@ func open_vehicle(row:Dictionary,cargo:RefCounted,bag:RefCounted)->void:
 		list.add_child(info)
 		vehicle_button(row,cargo,bag,"repair",key,"Reparar +25% · "+Recipes.describe(VehicleData.COSTS[key]))
 		vehicle_button(row,cargo,bag,"replace",key,"Substituir · "+Catalog.label(VehicleData.PARTS[key]))
+		if VehicleData.STRIP_OUTPUT.has(key):
+			vehicle_button(row,cargo,bag,"strip",key,"Retirar peça · recuperar material")
 	if row.kind=="pickup":
 		var info:=Label.new()
 		info.text="Módulo: "+VehicleData.MODULE_NAMES[row.module]

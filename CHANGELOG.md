@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.7 — veículos modulares
+- Três modelos originais CC0 de Kayque Rotondo: Brigadeiro, Rapadura e Cuscuz. Rodas, portas, capô, tampa traseira, faróis e interior separados.
+- Retirada de rodas, portas e luzes via manutenção; modelo acompanha remoção/substituição. Corrigida recriação visual e colisão dos carros doadores desmontados ao recarregar.
+- Saves v12 e IDs da frota preservados; ainda não há explosão de carros nem remoção individual de capô e tampa.
+
 ## 0.9.6 — fabricação livre e reciclagem
 - Fabricação manual 2×2 na mochila e bancada 3×3 com espaços de ingredientes, arraste de pilhas e colocação de uma unidade por clique. Resultado reconhecido por combinação exata, sem escolher a receita antes.
 - Prévia e remoção de ingredientes não movimentam estoque; fabricação única e atômica, recusada se houver falta de insumos ou espaço. Guia de receitas continua consultável.

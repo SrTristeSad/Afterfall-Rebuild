@@ -1,4 +1,8 @@
-# Testes — 0.9.6 (16/12/2026)
+# Testes — 0.9.7 (16/12/2026)
+
+Godot 4.8 stable, Linux headless: 1.018 verificações de regressão, 161 de jornada, 78 de reintegração, 57 de modelos modulares. Total: **1.314 verificações sem falhas**. Os três GLBs foram instanciados, as peças verificadas, remoção e reposição de rodas/portas testadas; regressão confirma ausência física do carro doador após save/reload. PCK de 4.709.312 bytes exportado e inicializado. Prévias originais inspecionadas, mas renderização e FPS em hardware não foram testados.
+
+## Histórico 0.9.6
 
 Godot 4.8 stable, Linux headless. Regressão: 1.015 verificações; jornada: 161; reintegração: 78. **Total: 1.254 verificações, zero falhas.**
 

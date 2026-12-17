@@ -49,6 +49,12 @@ jobs:
           set -euo pipefail
           timeout 45 godot --headless --path . -s tests/legacy_reintegration.gd 2>&1 | tee "$RUNNER_TEMP/legacy.log"
           if grep -Eq 'SCRIPT ERROR|Parse Error|Compile Error|FAIL:|^ERROR:' "$RUNNER_TEMP/legacy.log"; then exit 1; fi
+      - name: Validate modular vehicle models
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 45 godot --headless --path . -s tests/modular_vehicles.gd 2>&1 | tee "$RUNNER_TEMP/modular.log"
+          if grep -Eq 'SCRIPT ERROR|Parse Error|Compile Error|FAIL:|^ERROR:' "$RUNNER_TEMP/modular.log"; then exit 1; fi
       - name: Run authentic new-world journey
         shell: bash
         run: |
