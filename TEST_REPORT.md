@@ -1,4 +1,8 @@
-# Testes — 0.10.0 (16/12/2026)
+# Testes — 0.10.1 (16/12/2026)
+
+Godot 4.8 stable, Linux headless: 1.036 verificações de regressão, 169 de jornada, 78 de reintegração e 197 de veículos modulares. **Total: 1.480 verificações sem falhas.** Testes abrangem diagnóstico, abas reais, reparo do motor, capô aberto, consumo exato dos materiais, bloqueio por condição/sem estoque, quatro melhorias, efeito real na aceleração, frenagem e consumo, ausência de roda, validação de save e melhoria restaurada em partida carregada. Importação, exportação PCK (4.744.512 bytes) e inicialização externa aprovadas. Aparência, clique físico e desempenho em hardware não testados.
+
+## Histórico 0.10.0
 
 Godot 4.8 stable, Linux headless: 1.031 verificações de regressão, 169 de jornada, 78 de reintegração e 163 de veículos modulares. **Total: 1.441 verificações sem falhas.** A regressão confirma dano real ao motorista, save queimando enquanto sentado, acesso ao porta-malas bloqueado, desembarque e uso do extintor via HUD. Testes modulares validam fogo contínuo, material carbonizado, temporizador, distância de dano, ausência de ferimento por corte, restauração visual, extinção natural e artificial. Exportação e boot PCK de 4.738.844 bytes aprovados. Aparência do fogo, som e FPS em hardware não verificados.
 

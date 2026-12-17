@@ -28,6 +28,7 @@ O planejamento e os trinta requisitos de Alfa permanecem integralmente em AGENTS
 | 0.9.8 Danos e desmontagem | Peças físicas, materiais no chão, abertura/remoção de capô e tampa, amassados e carcaça reciclável. Pendente: fogo/explosão de área e desmonte gradual de doadores. |
 | 0.9.9 Desmontagem gradual | Doadores com nove passos registrados; carcaças destruídas só podem ser desmontadas ao final da retirada de peças. Explosão visual, sem fogo propagável. |
 | 0.10.0 Incêndio automotivo | Explosão e fogo com dano de proximidade, tempo persistente, extintor recuperável e bloqueio de desmontagem enquanto ativo. Sem propagação a outros objetos. |
+| 0.10.1 Oficina veicular | Diagnóstico, abas de manutenção e melhorias, efeitos mecânicos e persistência. Personalização estética e animação detalhada de componentes internos ainda pendentes. |
 | Alfa 1 | Não concluído. |
 
 Marcos representam sistemas conectados, e não mera quantidade de arquivos.

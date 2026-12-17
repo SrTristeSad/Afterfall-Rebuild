@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.1 — oficina de recuperação e melhorias
+- Diagnóstico de partida e manutenção por categorias, barras de condição, custos e requisitos de instalação explícitos.
+- Quatro melhorias com materiais industriais: motor reforçado, suspensão para terreno irregular, kit de frenagem e regulagem econômica. Afetam a condução, não acumulam níveis e perdem eficácia quando componentes se desgastam.
+- Motor/bateria/radiador abrem o capô ao receber serviço; reparo e instalação têm retorno sonoro. Roda fisicamente ausente impede tração.
+- Melhorias persistentes no save v12; saves anteriores recebem conjunto vazio.
+
 ## 0.10.0 — ciclo de incêndio automotivo
 - Explosão de chassi destruído consome combustível, gera flash, chamas contínuas, fumaça e dano de proximidade ao jogador (sem sangramento por corte).
 - Incêndio dura 15–40 segundos de jogo, continua em setores descarregados e salva o tempo restante. Porta-malas, manutenção, desmonte e descanso próximo bloqueados até apagar.

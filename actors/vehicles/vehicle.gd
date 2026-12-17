@@ -273,6 +273,7 @@ func warning()->String:
 	if record.fuel<=0.01: return "SEM COMBUSTÍVEL"
 	if record.components.engine<10: return "MOTOR DANIFICADO"
 	if not running and record.components.battery<5: return "BATERIA DESCARREGADA"
+	if Data.missing_wheels(record): return "RODA AUSENTE"
 	if record.components.chassis<15: return "CHASSI CRÍTICO"
 	if record.components.radiator<25: return "RADIADOR DANIFICADO"
 	if record.components.tank<35: return "TANQUE DANIFICADO"
@@ -285,9 +286,12 @@ func drive(dt:float,throttle:float,steer:float,brake:bool)->void:
 	var c:Dictionary=record.components
 	if global_position.y<Terrain.WATER_Y-0.45 or c.chassis<=0.0 or c.engine<10.0 or c.tank<=0.0 or record.fuel<=0.01:
 		stop()
+	var upgrades:Dictionary=Data.Upgrades.performance(record)
 	var grip:float=0.35+0.65*minf(minf(c.tire_fl,c.tire_fr),minf(c.tire_rl,c.tire_rr))/100.0
 	grip*=0.5+0.5*minf(c.suspension,c.wheels)/100.0
+	grip*=float(upgrades.traction)
 	var power:float=(0.40+0.60*float(c.engine)/100.0)*(0.60+0.40*float(c.chassis)/100.0)
+	power*=float(upgrades.power)
 	var grade:float=0.0
 	var water_factor:float=1.0
 	if is_instance_valid(terrain_surface):
@@ -296,9 +300,9 @@ func drive(dt:float,throttle:float,steer:float,brake:bool)->void:
 		var wanted:=Vector3(contact.pitch,0,contact.roll)
 		tilt_root.rotation=tilt_root.rotation.lerp(wanted,clampf(dt*8.0,0.0,1.0))
 		water_factor=terrain_surface.profile.movement_factor(global_position,0.0,true)
-	var slope_factor:=clampf(1.0-maxf(0.0,grade*signf(throttle))*0.95,0.48,1.0)
-	var desired:float=throttle*(13.0 if throttle>=0 else 4.0)*power*grip*slope_factor*water_factor if running and not brake else 0.0
-	var accel:float=8.0 if brake or desired*speed<0.0 else (3.8*power if absf(desired)>absf(speed) else 2.5)
+	var slope_factor:=clampf(1.0-maxf(0.0,grade*signf(throttle))*0.95*float(upgrades.slope),0.48,1.0)
+	var desired:float=throttle*(13.0 if throttle>=0 else 4.0)*power*grip*slope_factor*water_factor if running and not brake and not Data.missing_wheels(record) else 0.0
+	var accel:float=8.0*float(upgrades.brake) if brake or desired*speed<0.0 else (3.8*power if absf(desired)>absf(speed) else 2.5)
 	speed=move_toward(speed,desired,accel*dt)
 	if absf(speed)>0.18:
 		rotate_y(steer*signf(speed)*grip*clampf(absf(speed)/2.0,0.15,1.0)*1.35*dt)
@@ -327,7 +331,7 @@ func drive(dt:float,throttle:float,steer:float,brake:bool)->void:
 		if not running: Mechanics.degrade(record.components,"battery",dt*0.04)
 		if record.components.lights<10.0 or record.components.battery<5.0: toggle_lights()
 	var leak:float=0.05*(1.0-float(c.tank)/35.0) if c.tank<35.0 else 0.0
-	record.fuel=maxf(0.0,float(record.fuel)-dt*(leak+(0.025+Mechanics.BURN_RATE*absf(throttle) if running else 0.0)))
+	record.fuel=maxf(0.0,float(record.fuel)-dt*(leak+((0.025+Mechanics.BURN_RATE*absf(throttle))*float(upgrades.consumption) if running else 0.0)))
 	transmission=Mechanics.transmission_step(transmission,speed,throttle,running,dt)
 	capture()
 

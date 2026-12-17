@@ -34,6 +34,7 @@ Um JSON por semente em `user://worlds`. Dados globais: semente, posição em coo
 
 ## Veículos
 - `vehicles` contém três IDs estáveis; posição global, yaw, combustível 0–100, 14 condições, módulo, desmontagem e slots físicos (16/24/32). Desmontados ficam registrados sem combustível/carga e nunca reaparecem.
+- `upgrades` opcional dentro de cada veículo: mapa de IDs conhecidos com valor booleano verdadeiro. Veículos antigos recebem mapa vazio; rejeita IDs desconhecidos e tipos indevidos. Desmonte definitivo limpa as melhorias.
 - `driven_vehicle` vazio ou ID existente e vivo, com posição do personagem próxima ao veículo. Motor e velocidade não persistem: ao carregar, veículo parado e motor desligado.
 - v10 e anteriores recebem frota inicial ao abrir o mundo; bateria/combustível são recursos finitos por ID de coleta.
 

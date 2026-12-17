@@ -1,5 +1,6 @@
 extends RefCounted
 ## Persistent fleet records and atomic field service. No fuel is created by repair.
+const Upgrades=preload("res://systems/vehicles/vehicle_upgrades.gd")
 const Fire=preload("res://systems/vehicles/vehicle_fire.gd")
 const Inventory=preload("res://systems/inventory/inventory.gd")
 const Mechanics=preload("res://systems/vehicles/mechanics.gd")
@@ -29,7 +30,7 @@ static func capacity(row:Dictionary)->int:
 static func create(id:String,at:Vector3)->Dictionary:
 	var c:=Mechanics.components_default()
 	c.merge({"engine":55.0 if id=="sedan_0" else 25.0,"battery":0.0,"tank":80.0,"tire_fl":75.0,"tire_fr":65.0,"tire_rl":85.0,"tire_rr":80.0,"chassis":75.0,"radiator":70.0,"suspension":70.0,"wheels":80.0,"doors":75.0,"lights":55.0,"windshield":65.0},true)
-	var row:={"kind":kind(id),"position":[at.x,at.y,at.z],"yaw":0.0,"fuel":20.0 if id=="sedan_0" else 8.0,"components":c,"module":"","scrapped":false,"fire_remaining":0.0,"panels":{"hood":true,"tailgate":true},"dents":[0.0,0.0,0.0,0.0],"cargo":[]}
+	var row:={"kind":kind(id),"position":[at.x,at.y,at.z],"yaw":0.0,"fuel":20.0 if id=="sedan_0" else 8.0,"components":c,"module":"","upgrades":{},"scrapped":false,"fire_remaining":0.0,"panels":{"hood":true,"tailgate":true},"dents":[0.0,0.0,0.0,0.0],"cargo":[]}
 	row.cargo.resize(capacity(row))
 	return row
 
@@ -46,6 +47,7 @@ static func valid(records:Variant,driven:Variant="",position:Array=[])->bool:
 			return false
 		if not row.get("module") is String or not MODULE_NAMES.has(row.module) or (row.kind!="pickup" and row.module!=""):
 			return false
+		if not Upgrades.valid(row.get("upgrades",{})): return false
 		var panels:Variant=row.get("panels",{"hood":true,"tailgate":true})
 		if not panels is Dictionary or panels.size()!=2 or not panels.get("hood") is bool or not panels.get("tailgate") is bool:
 			return false
@@ -76,8 +78,22 @@ static func valid(records:Variant,driven:Variant="",position:Array=[])->bool:
 				return false
 	return true
 
+static func start_issues(row:Dictionary)->Array[String]:
+	var issues:Array[String]=[]
+	if row.scrapped or row.components.chassis<=0.0: issues.append("Chassi destruído")
+	if row.fuel<=0.01: issues.append("Sem combustível")
+	if row.components.engine<10.0: issues.append("Motor abaixo de 10%")
+	if row.components.battery<5.0: issues.append("Bateria abaixo de 5%")
+	if row.components.tank<=0.0: issues.append("Tanque inutilizado")
+	return issues
+
 static func can_start(row:Dictionary)->bool:
-	return not row.scrapped and row.components.chassis>0.0 and row.fuel>0.01 and row.components.engine>=10.0 and row.components.battery>=5.0 and row.components.tank>0.0
+	return start_issues(row).is_empty()
+
+static func missing_wheels(row:Dictionary)->bool:
+	for key in ["tire_fl","tire_fr","tire_rl","tire_rr"]:
+		if row.components[key]<=0.0: return true
+	return false
 
 static func strip_reward(row:Dictionary,key:String)->String:
 	if row.scrapped or Fire.burning(row): return ""
@@ -125,6 +141,9 @@ static func service(row:Dictionary,cargo:RefCounted,bag:RefCounted,action:String
 			if c.chassis<=0.0 or not PARTS.has(key) or c[key]>=100.0:
 				return false
 			delta={PARTS[key]:-1}
+		"upgrade":
+			if Upgrades.installed(row,key) or not Upgrades.requirement(row,key): return false
+			for id in Upgrades.DEFINITIONS[key].cost: delta[id]=-Upgrades.DEFINITIONS[key].cost[id]
 		"mount":
 			if c.chassis<=0.0 or row.kind!="pickup" or row.module!="" or not MODULES.has(key):
 				return false
@@ -163,6 +182,9 @@ static func service(row:Dictionary,cargo:RefCounted,bag:RefCounted,action:String
 			if key=="chassis": row.dents=[0.0,0.0,0.0,0.0]
 		"strip": mark_removed(row,key)
 		"replace_panel": row.panels[key]=true
+		"upgrade":
+			if not row.has("upgrades"): row.upgrades={}
+			row.upgrades[key]=true
 		"mount":
 			row.module=key
 			cargo.resize_capacity(capacity(row))
@@ -171,5 +193,6 @@ static func service(row:Dictionary,cargo:RefCounted,bag:RefCounted,action:String
 			cargo.resize_capacity(capacity(row))
 		"scrap":
 			row.scrapped=true
+			row.upgrades={}
 			row.fuel=0.0
 	return true

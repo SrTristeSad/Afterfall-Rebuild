@@ -52,3 +52,18 @@ Chassi zerado por impacto dispara explosão visual, dano radial único de até 2
 Durante as chamas, H mostra somente a opção de usar extintor. Desmontagem, reparo, porta-malas e descanso por perto são bloqueados. Um extintor de uso único está na área da oficina inicial; ao usar consome o item e devolve uma sucata de aço do cilindro. Alternativamente, feche o painel e afaste-se enquanto o fogo se extingue em tempo de jogo. Depois, permanece a carcaça escurecida, desmontável por peças.
 
 O campo opcional `fire_remaining` (0–40) preserva o incêndio em save v12. O relógio avança mesmo fora do setor enquanto o mundo está em jogo; fechar o jogo ou abrir menus pausa o tempo. A explosão inicial não é repetida após reload. Se o save ocorreu com jogador sentado no veículo já destruído, o jogo tenta desembarque seguro.
+
+## Oficina de recuperação e melhorias — 0.10.1
+
+H abre seis abas: diagnóstico, motor e elétrica, rodas e chassi, carroceria, melhorias, módulos e desmonte. Diagnóstico informa bloqueios de partida e componentes críticos. Repare com materiais (+25 pontos, máximo 100) ou substitua com a peça correspondente. Uma roda ausente exige substituição e impede tração; é permitido ligar o motor para diagnóstico. Motor, bateria e radiador abrem o capô existente ao receber serviço. A peça removida volta a aparecer quando reinstalada. As ações não modificam os modelos existentes.
+
+Melhorias permanentes exigem pelo menos 60% de condição nos componentes relacionados, veículo não destruído e materiais reais na mochila. Cada melhoria só é instalada uma vez, sem níveis cumulativos. Bônus proporcionais à menor condição dos componentes relacionados; são restaurados ao repará-los.
+
+| Melhoria | Materiais | Efeito em condição máxima |
+|---|---|---|
+| Motor reforçado | 2 barras de aço, 2 engrenagens, 1 componente mecânico | +18% potência (aceleração e velocidade almejada) |
+| Suspensão para terreno irregular | 2 barras de aço, 2 borrachas, 2 componentes mecânicos | +10% tração e até 30% menos penalidade de subida |
+| Kit de frenagem | 2 barras de aço, 1 engrenagem, 2 componentes mecânicos | +30% desaceleração de frenagem |
+| Regulagem econômica | 1 circuito, 1 tubo de ferro, 2 componentes mecânicos | −20% consumo do motor (não corrige vazamentos do tanque) |
+
+As melhorias não têm malhas adicionais nem animação própria de instalação. O serviço ocorre imediatamente com materiais da cadeia existente; pintura e detalhamento do motor ainda pendentes. Valores são iniciais e revisáveis. Save v12 compatível (campo opcional upgrades).

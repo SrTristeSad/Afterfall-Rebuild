@@ -5,6 +5,7 @@ const VehicleMechanics=preload("res://systems/vehicles/mechanics.gd")
 const Dashboard=preload("res://interfaces/vehicle_dashboard.gd")
 var dashboard:Control
 var driving:bool=false
+var vehicle_tab:int=0
 var controls:Label
 signal network_action(action:String,args:Dictionary)
 const Network=preload("res://systems/automation/network.gd")
@@ -711,50 +712,107 @@ func vehicle_button(row:Dictionary,cargo:RefCounted,bag:RefCounted,action:String
 	var button:=action_button(title,func()->void:vehicle_action.emit(action,key))
 	button.disabled=not VehicleData.service(row,cargo,bag,action,key,false)
 
-func open_vehicle(row:Dictionary,cargo:RefCounted,bag:RefCounted)->void:
+func vehicle_label(title:String,color:Color=Color.WHITE)->void:
+	var label:=Label.new()
+	label.text=title
+	label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	label.modulate=color
+	list.add_child(label)
+
+func vehicle_component(row:Dictionary,cargo:RefCounted,bag:RefCounted,key:String)->void:
+	var condition:float=row.components[key]
+	var title:String=VehicleMechanics.COMPONENT_NAMES[VehicleMechanics.COMPONENT_KEYS.find(key)]
+	vehicle_label("%s · %.0f%%"%[title,condition],Color("#f1a56d") if condition<60.0 else Color("#a6dbb5"))
+	var bar:=ProgressBar.new()
+	bar.value=condition
+	bar.show_percentage=false
+	bar.custom_minimum_size.y=9
+	list.add_child(bar)
+	vehicle_button(row,cargo,bag,"repair",key,"Reparar +25 · "+Recipes.describe(VehicleData.COSTS[key]))
+	vehicle_button(row,cargo,bag,"replace",key,"Substituir · "+Catalog.label(VehicleData.PARTS[key]))
+	if VehicleData.STRIP_OUTPUT.has(key):
+		var strip:=action_button("Retirar peça para o chão",func()->void:vehicle_action.emit("strip_ground",key))
+		strip.disabled=VehicleData.strip_reward(row,key)==""
+
+func open_vehicle(row:Dictionary,cargo:RefCounted,bag:RefCounted,tab:int=-1)->void:
 	if row.components.chassis<=0.0:
 		open_vehicle_wreck(row,cargo,bag)
 		return
+	if tab>=0: vehicle_tab=tab
 	selected_panel="vehicle"
 	heading.text=VehicleData.NAMES[row.kind]
 	clear_list()
-	action_button("Entrar no veículo",func()->void:vehicle_action.emit("enter",""))
-	action_button("Porta-malas · %d espaços"%cargo.capacity,func()->void:vehicle_action.emit("cargo",""))
-	vehicle_button(row,cargo,bag,"refuel","","Abastecer 25 unidades · tanque %.0f%% · 1 galão"%row.fuel)
-	for i in VehicleMechanics.COMPONENT_KEYS.size():
-		var key:String=VehicleMechanics.COMPONENT_KEYS[i]
-		var title:String=VehicleMechanics.COMPONENT_NAMES[i]
-		var info:=Label.new()
-		info.text="%s  ·  %.1f%%"%( [title,row.components[key]] )
-		list.add_child(info)
-		vehicle_button(row,cargo,bag,"repair",key,"Reparar +25% · "+Recipes.describe(VehicleData.COSTS[key]))
-		vehicle_button(row,cargo,bag,"replace",key,"Substituir · "+Catalog.label(VehicleData.PARTS[key]))
-		if VehicleData.STRIP_OUTPUT.has(key):
-			var strip:=action_button("Retirar peça para o chão",func()->void:vehicle_action.emit("strip_ground",key))
-			strip.disabled=VehicleData.strip_reward(row,key)==""
-	for key in VehicleData.PANEL_PARTS:
-		var label:String="Capô" if key=="hood" else "Tampa traseira"
-		var part_name:String=VehicleData.PANEL_PARTS[key]
-		var present:bool=row.get("panels",{}).get(key,true)
-		var open:=action_button("Abrir / fechar "+label,func()->void:vehicle_action.emit("open_panel",part_name))
-		open.disabled=not present
-		var remove:=action_button("Desmontar "+label+" para o chão",func()->void:vehicle_action.emit("strip_ground",key))
-		remove.disabled=not present
-		vehicle_button(row,cargo,bag,"replace_panel",key,"Instalar "+label+" · 1 chapa de ferro")
-	for side in ["Door_L","Door_R"]:
-		var label:String="Porta esquerda" if side=="Door_L" else "Porta direita"
-		var open:=action_button("Abrir / fechar "+label,func()->void:vehicle_action.emit("open_panel",side))
-		open.disabled=row.components.doors<=0.0
-	if row.kind=="pickup":
-		var info:=Label.new()
-		info.text="Módulo: "+VehicleData.MODULE_NAMES[row.module]
-		list.add_child(info)
-		if row.module=="":
-			for key in VehicleData.MODULES:
-				vehicle_button(row,cargo,bag,"mount",key,"Instalar "+VehicleData.MODULE_NAMES[key]+" · "+Recipes.describe(VehicleData.MODULES[key]))
-		else:
-			vehicle_button(row,cargo,bag,"unmount","","Retirar módulo · recuperar uma tábua")
-	add_vehicle_scrap_button(row,cargo,bag)
+	var tabs:=GridContainer.new()
+	tabs.columns=2
+	list.add_child(tabs)
+	var titles:=["Diagnóstico","Motor e elétrica","Rodas e chassi","Carroceria","Melhorias","Módulos e desmonte"]
+	for i in titles.size():
+		var button:=Button.new()
+		button.text=titles[i]
+		button.custom_minimum_size.y=40
+		button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		button.disabled=i==vehicle_tab
+		button.pressed.connect(func()->void:open_vehicle(row,cargo,bag,i))
+		tabs.add_child(button)
+	match vehicle_tab:
+		0:
+			var issues:=VehicleData.start_issues(row)
+			vehicle_label("Pronto para ligar" if issues.is_empty() else "Partida bloqueada: "+", ".join(issues),Color("#a6dbb5") if issues.is_empty() else Color("#f1a56d"))
+			if VehicleData.missing_wheels(row): vehicle_label("Roda ausente: instale um pneu para voltar a dirigir.",Color("#f1a56d"))
+			for key in VehicleMechanics.COMPONENT_KEYS:
+				if row.components[key]<60.0:
+					vehicle_label("%s: %.0f%%"%[VehicleMechanics.COMPONENT_NAMES[VehicleMechanics.COMPONENT_KEYS.find(key)],row.components[key]])
+			action_button("Entrar no veículo",func()->void:vehicle_action.emit("enter",""))
+			action_button("Porta-malas · %d espaços"%cargo.capacity,func()->void:vehicle_action.emit("cargo",""))
+			vehicle_button(row,cargo,bag,"refuel","","Abastecer 25 unidades · tanque %.0f%% · 1 galão"%row.fuel)
+		1:
+			var hood:=action_button("Abrir / fechar capô",func()->void:vehicle_action.emit("open_panel","Hood"))
+			hood.disabled=not row.get("panels",{}).get("hood",true)
+			for key in ["engine","battery","tank","radiator","lights"]:
+				vehicle_component(row,cargo,bag,key)
+		2:
+			for key in ["tire_fl","tire_fr","tire_rl","tire_rr","suspension","wheels","chassis"]:
+				vehicle_component(row,cargo,bag,key)
+		3:
+			for key in ["doors","windshield"]:
+				vehicle_component(row,cargo,bag,key)
+			for key in VehicleData.PANEL_PARTS:
+				var label:String="Capô" if key=="hood" else "Tampa traseira"
+				var part_name:String=VehicleData.PANEL_PARTS[key]
+				var present:bool=row.get("panels",{}).get(key,true)
+				var open:=action_button("Abrir / fechar "+label,func()->void:vehicle_action.emit("open_panel",part_name))
+				open.disabled=not present
+				var remove:=action_button("Desmontar "+label+" para o chão",func()->void:vehicle_action.emit("strip_ground",key))
+				remove.disabled=not present
+				vehicle_button(row,cargo,bag,"replace_panel",key,"Instalar "+label+" · 1 chapa de ferro")
+			for side in ["Door_L","Door_R"]:
+				var label:String="Porta esquerda" if side=="Door_L" else "Porta direita"
+				var open:=action_button("Abrir / fechar "+label,func()->void:vehicle_action.emit("open_panel",side))
+				open.disabled=row.components.doors<=0.0
+		4:
+			for key in VehicleData.Upgrades.DEFINITIONS:
+				var definition:Dictionary=VehicleData.Upgrades.DEFINITIONS[key]
+				var installed:=VehicleData.Upgrades.installed(row,key)
+				vehicle_label(definition.name+(" · instalada" if installed else ""),Color("#a6dbb5") if installed else Color.WHITE)
+				vehicle_label(definition.effect)
+				if installed:
+					vehicle_label("Eficiência da melhoria: %.0f%%"%[VehicleData.Upgrades.strength(row,key)*100.0])
+				else:
+					var missing:Array[String]=[]
+					for part in definition.requires:
+						if row.components[part]<VehicleData.Upgrades.MIN_CONDITION:
+							missing.append(VehicleMechanics.COMPONENT_NAMES[VehicleMechanics.COMPONENT_KEYS.find(part)])
+					if not missing.is_empty(): vehicle_label("Repare até 60%: "+", ".join(missing),Color("#f1a56d"))
+					vehicle_button(row,cargo,bag,"upgrade",key,"Instalar · "+Recipes.describe(definition.cost))
+		5:
+			if row.kind=="pickup":
+				vehicle_label("Módulo: "+VehicleData.MODULE_NAMES[row.module])
+				if row.module=="":
+					for key in VehicleData.MODULES:
+						vehicle_button(row,cargo,bag,"mount",key,"Instalar "+VehicleData.MODULE_NAMES[key]+" · "+Recipes.describe(VehicleData.MODULES[key]))
+				else:
+					vehicle_button(row,cargo,bag,"unmount","","Retirar módulo · recuperar uma tábua")
+			add_vehicle_scrap_button(row,cargo,bag)
 	panel.show()
 
 func open_vehicle_wreck(row:Dictionary,cargo:RefCounted,bag:RefCounted)->void:

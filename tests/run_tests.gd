@@ -1799,6 +1799,17 @@ func test_vehicle_world(main:Node,world:Node3D)->void:
 	world.hud.vehicle_action.emit("replace","battery")
 	world.hud.vehicle_action.emit("refuel","")
 	verify(VehicleData.can_start(car.record) and car.record.fuel==45.0 and world.inventory.amount("empty_fuel_can")==1,"maintenance HUD repairs and fuels")
+	world.inventory.change({"repair_kit":1,"steel_bar":1,"circuit":1,"iron_pipe":1,"mechanical_parts":2})
+	world.hud.vehicle_action.emit("repair","engine")
+	verify(car.record.components.engine==80.0 and world.inventory.amount("repair_kit")==0,"real service restores engine and consumes component")
+	verify(car.opened.get("Hood",false),"engine service opens hood")
+	world.hud.open_vehicle(car.record,world.fleet.cargo[car.id],world.inventory,4)
+	var install_eco:Button
+	for button in world.hud.list.find_children("*","Button",true,false):
+		if button.text.begins_with("Instalar ·") and not button.disabled: install_eco=button
+	verify(is_instance_valid(install_eco),"economy upgrade accessible after engine restoration")
+	if is_instance_valid(install_eco): install_eco.pressed.emit()
+	verify(VehicleData.Upgrades.installed(car.record,"eco_kit") and world.inventory.amount("circuit")==0 and world.hud.vehicle_tab==4,"real world upgrade transaction and persistent menu category")
 	var drops_before:int=origin.storage.drops.size()
 	var scrap_before:int=world.inventory.amount("scrap_iron")
 	world.hud.vehicle_action.emit("strip_ground","hood")
@@ -1912,6 +1923,7 @@ func test_vehicle_world(main:Node,world:Node3D)->void:
 	var loaded:Node3D=restored.fleet.cars["sedan_0"]
 	verify(not loaded.running and loaded.position.distance_to(Vector3(saved.vehicles.sedan_0.position[0],saved.vehicles.sedan_0.position[1],saved.vehicles.sedan_0.position[2]))<0.25,"reload parked safely with engine off")
 	verify(restored.fleet.cargo.sedan_0.amount("apple")==3 and restored.fleet.cargo.sedan_0.slot(axe_slot).condition==83,"trunk slots and durability restored")
+	verify(VehicleData.Upgrades.installed(loaded.record,"eco_kit"),"upgrades survive real save and reload")
 	verify(restored.exit_vehicle() and not restored.player.driving and restored.player.collision_layer==4,"safe exit restores walking physics")
 	var pickup:Node3D
 	restored.player.position=Vector3(3.2,2.0,274.0)

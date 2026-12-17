@@ -1378,7 +1378,7 @@ func open_vehicle_service(id:String)->void:
 	if driver_id!="" or not fleet.cars.has(id):
 		return
 	vehicle_service_id=id
-	hud.open_vehicle(fleet.records[id],fleet.cargo[id],inventory)
+	hud.open_vehicle(fleet.records[id],fleet.cargo[id],inventory,0)
 	set_active(false)
 
 func open_vehicle_cargo(id:String)->void:
@@ -1447,6 +1447,10 @@ func vehicle_action(action:String,key:String)->void:
 			return
 		fleet.cars[id].refresh_module()
 		fleet.cars[id].refresh_parts()
+		if action in ["repair","replace"] and key in ["engine","battery","radiator"] and not car.opened.get("Hood",false):
+			car.toggle_panel("Hood")
+		if action in ["repair","replace","replace_panel","upgrade"]:
+			audio.effect("impact")
 		hud.open_vehicle(row,fleet.cargo[id],inventory)
 	hud.notice("Serviço concluído." if ok else "Serviço recusado; confira peças, espaço e estado.")
 

@@ -18,7 +18,95 @@ func verify(ok:bool,label:String)->void:
 	if not ok:
 		failures+=1
 		printerr("FAIL: "+label)
+func test_upgrades()->void:
+	var row:=Data.create("sedan_0",Vector3(0,10,0))
+	var bag:=Inventory.new()
+	var cargo:=Inventory.new()
+	var upgrades=Data.Upgrades
+	var stock:Dictionary={}
+	for key in upgrades.DEFINITIONS:
+		for item in upgrades.DEFINITIONS[key].cost:
+			stock[item]=int(stock.get(item,0))+int(upgrades.DEFINITIONS[key].cost[item])
+	verify(bag.change(stock),"industrial materials stocked")
+	verify(not Data.service(row,cargo,bag,"upgrade","engine_tune"),"maintenance prerequisite blocks upgrade")
+	verify(Data.start_issues(row).has("Bateria abaixo de 5%"),"diagnostic identifies battery")
+	for key in row.components: row.components[key]=100.0
+	var baseline:=row.duplicate(true)
+	var hud:=HUD.new()
+	root.add_child(hud)
+	hud.open_vehicle(row,cargo,bag,0)
+	var tab:Button
+	for button in hud.list.find_children("*","Button",true,false):
+		if button.text=="Melhorias": tab=button
+	verify(is_instance_valid(tab),"maintenance tabs accessible")
+	tab.pressed.emit()
+	verify(hud.vehicle_tab==4,"upgrade tab selected by real button signal")
+	var install:Button
+	for button in hud.list.find_children("*","Button",true,false):
+		if button.text.begins_with("Instalar ·") and not button.disabled:
+			install=button
+			break
+	hud.vehicle_action.connect(func(action:String,key:String)->void: Data.service(row,cargo,bag,action,key))
+	verify(is_instance_valid(install),"install button enabled with stock")
+	install.pressed.emit()
+	verify(upgrades.installed(row,"engine_tune"),"upgrade installed via UI action")
+	for key in upgrades.DEFINITIONS:
+		if upgrades.installed(row,key): continue
+		var old:=row.duplicate(true)
+		verify(Data.service(row,cargo,bag,"upgrade",key,false) and row==old,"preflight does not modify "+key)
+		verify(Data.service(row,cargo,bag,"upgrade",key),"install "+key)
+		verify(not Data.service(row,cargo,bag,"upgrade",key),"no stacking "+key)
+	for item in stock: verify(bag.amount(item)==0,"only exact materials consumed "+item)
+	hud.open_vehicle(row,cargo,bag)
+	verify(hud.vehicle_tab==4,"service refresh retains selected tab")
+	hud.queue_free()
+	var metrics:=upgrades.performance(row)
+	verify(is_equal_approx(metrics.power,1.18) and is_equal_approx(metrics.traction,1.1) and is_equal_approx(metrics.slope,0.7) and is_equal_approx(metrics.brake,1.3) and is_equal_approx(metrics.consumption,0.8),"all four upgrade factors")
+	row.components.engine=50.0
+	verify(upgrades.strength(row,"engine_tune")==0.5,"wear reduces upgrade effectiveness")
+	row.components.engine=100.0
+	var records:Dictionary={}
+	for id in Data.IDS: records[id]=Data.create(id,Vector3.ZERO)
+	records.sedan_0=row
+	verify(Data.valid(records),"upgraded fleet accepted")
+	var decoded:Dictionary=JSON.parse_string(JSON.stringify(records))
+	verify(Data.valid(decoded) and upgrades.installed(decoded.sedan_0,"eco_kit"),"JSON save retains upgrade")
+	decoded.sedan_0.upgrades.unknown=true
+	verify(not Data.valid(decoded),"unknown upgrade rejected")
+	decoded.sedan_0.upgrades.erase("unknown")
+	decoded.sedan_0.upgrades.eco_kit=1
+	verify(not Data.valid(decoded),"invalid upgrade type rejected")
+	var stockless:=Inventory.new()
+	verify(not Data.service(baseline,cargo,stockless,"upgrade","eco_kit") and baseline.upgrades.is_empty(),"no free upgrades")
+	var original:=Vehicle.new()
+	var improved:=Vehicle.new()
+	root.add_child(original)
+	root.add_child(improved)
+	baseline.position=[-15,10,0]
+	row.position=[15,10,0]
+	original.setup("sedan_0",baseline)
+	improved.setup("sedan_0",row)
+	verify(original.toggle_engine() and improved.toggle_engine(),"both engines start")
+	for step in 20:
+		await physics_frame
+		original.drive(0.016,1,0,false)
+		improved.drive(0.016,1,0,false)
+	verify(improved.speed>original.speed and row.fuel>baseline.fuel,"real driving: improved acceleration and economy")
+	original.speed=5
+	improved.speed=5
+	original.drive(0.1,0,0,true)
+	improved.drive(0.1,0,0,true)
+	verify(improved.speed<original.speed,"real driving: increased braking")
+	row.components.tire_fl=0.0
+	improved.speed=0.0
+	improved.drive(0.1,1,0,false)
+	verify(improved.speed==0.0 and Data.missing_wheels(row),"missing wheel prevents movement")
+	original.queue_free()
+	improved.queue_free()
+	await process_frame
+
 func run()->void:
+	await test_upgrades()
 	for id in Data.IDS:
 		var row:=Data.create(id,Vector3.ZERO)
 		var car:=Vehicle.new()
