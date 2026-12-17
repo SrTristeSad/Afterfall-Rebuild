@@ -252,14 +252,14 @@ func _physics_process(dt: float) -> void:
 				needs.receive_contact(animal_damage,inventory,equipment)
 				sync_equipment()
 				hud.notice(region.deer.animal_name()+" atacou você.")
-		if is_instance_valid(region.threat):
-			var before_mode:String=region.threat.mode
+		for actor in region.threats.values():
+			var before_mode:String=actor.mode
 			var visibility:float=clampf(1.0-float(stream.weather.fog)*24.0,0.55,1.0)
-			var damage: int=region.threat.step(dt,player,visibility,11.0 if noise_timer>0 else 0.0)
-			if region.threat.mode=="chase" and before_mode not in ["chase","attack"]:
-				audio.threat_effect("alert",region.threat.global_position)
+			var damage: int=actor.step(dt,player,visibility,11.0 if noise_timer>0 else 0.0)
+			if actor.mode=="chase" and before_mode not in ["chase","attack"]:
+				audio.threat_effect("alert",actor.global_position)
 			if damage>0:
-				audio.threat_effect("attack",region.threat.global_position)
+				audio.threat_effect("attack",actor.global_position)
 				var actual:=needs.receive_contact(damage,inventory,equipment) if driver_id=="" else 0
 				if driver_id!="":
 					var components:Dictionary=fleet.records[driver_id].components
@@ -542,7 +542,7 @@ func interact() -> void:
 		"rest":
 			if fleet.fire_near(player.position):
 				hud.notice("Incêndio próximo. Não é seguro descansar.")
-			elif is_instance_valid(region.threat) and region.threat.global_position.distance_to(player.global_position)<14.0:
+			elif region.threat_near(player.global_position,14.0):
 				hud.notice("Não é seguro descansar com uma ameaça por perto.")
 			elif needs.rest():
 				# Two in-game hours. Industry advances, time/weather remain deterministic.
@@ -997,7 +997,7 @@ func attack_target() -> bool:
 		hud.notice("Aproxime-se para atacar.")
 		return false
 	var owner:Node3D=stream.region_for_target(target)
-	if owner==null or owner.threat!=target:
+	if owner==null or owner.threats.get(str(target.get_meta("target_id","")))!=target:
 		return false
 	var damage:=8
 	var index:=inventory.best_usable_slot("axe")
@@ -1010,7 +1010,7 @@ func attack_target() -> bool:
 	attack_cooldown=0.75
 	if target.take_hit(damage):
 		audio.threat_effect("death",target.global_position)
-		owner.remove_threat()
+		owner.remove_threat(str(target.get_meta("target_id")))
 		current_target=null
 		hud.notice("Infectado neutralizado.")
 	else:
@@ -1684,7 +1684,7 @@ func rest_in_vehicle()->void:
 	if fleet.fire_near(player.position):
 		hud.notice("Incêndio próximo. Não é seguro descansar.")
 		return
-	if is_instance_valid(region.threat) and region.threat.global_position.distance_to(player.global_position)<14.0:
+	if region.threat_near(player.global_position,14.0):
 		hud.notice("Não é seguro descansar com uma ameaça por perto.")
 		return
 	if not needs.rest():

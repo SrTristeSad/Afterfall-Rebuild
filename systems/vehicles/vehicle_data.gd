@@ -7,7 +7,8 @@ const Inventory=preload("res://systems/inventory/inventory.gd")
 const Mechanics=preload("res://systems/vehicles/mechanics.gd")
 const Layout=preload("res://systems/world/world_layout.gd")
 const Farm=preload("res://systems/agriculture/farm.gd")
-const IDS=["sedan_0","pickup_0","sedan_1"]
+const LEGACY_IDS=["sedan_0","pickup_0","sedan_1"]
+const IDS=LEGACY_IDS+["sedan_ready","pickup_ready","sedan_dry","pickup_dry"]
 const MAX_BUILT=32
 const RECOVERABLE={"engine":"used_vehicle_engine","battery":"used_vehicle_battery","tank":"used_vehicle_tank","radiator":"used_vehicle_radiator","tire_fl":"used_vehicle_tire","tire_fr":"used_vehicle_tire","tire_rl":"used_vehicle_tire","tire_rr":"used_vehicle_tire"}
 const NAMES={"sedan":"Automóvel recuperável","pickup":"Caminhonete recuperável"}
@@ -22,11 +23,11 @@ const MISSING_PARTS=["engine","battery","tank","radiator","tire_fl","tire_fr","t
 const STRIP_OUTPUT={"tire_fl":"salvaged_tire","tire_fr":"salvaged_tire","tire_rl":"salvaged_tire","tire_rr":"salvaged_tire","doors":"scrap_iron","lights":"electronic_parts"}
 
 static func model_path(id:String)->String:
-	var model:String="rally_pickup_cuscuz" if id=="pickup_0" else ("street_wagon_rapadura" if id=="sedan_1" else "street_hatchback_brigadeiro")
+	var model:String="rally_pickup_cuscuz" if id.begins_with("pickup_") else ("street_wagon_rapadura" if id=="sedan_1" else "street_hatchback_brigadeiro")
 	return "res://assets/car/modular/"+model+".glb"
 
 static func kind(id:String)->String:
-	return "pickup" if id=="pickup_0" else "sedan"
+	return "pickup" if id.begins_with("pickup_") else "sedan"
 
 static func capacity(row:Dictionary)->int:
 	return 32 if row.module=="chest" else (24 if row.kind=="pickup" else 16)
@@ -35,6 +36,9 @@ static func create(id:String,at:Vector3)->Dictionary:
 	var c:=Mechanics.components_default()
 	c.merge({"engine":55.0 if id=="sedan_0" else 25.0,"battery":38.0 if id=="sedan_1" else 0.0,"tank":80.0,"tire_fl":75.0,"tire_fr":65.0,"tire_rl":85.0,"tire_rr":80.0,"chassis":75.0,"radiator":70.0,"suspension":70.0,"wheels":80.0,"doors":75.0,"lights":55.0,"windshield":65.0},true)
 	var row:={"kind":kind(id),"position":[at.x,at.y,at.z],"yaw":0.0,"fuel":20.0 if id=="sedan_0" else 8.0,"components":c,"module":"","upgrades":{},"finish":"original","scrapped":false,"fire_remaining":0.0,"panels":{"hood":true,"tailgate":true},"dents":[0.0,0.0,0.0,0.0],"cargo":[]}
+	if id.ends_with("_ready") or id.ends_with("_dry"):
+		for key in c: c[key]=85.0
+		row.fuel=35.0 if id.ends_with("_ready") else 0.0
 	row.cargo.resize(capacity(row))
 	return row
 
@@ -73,8 +77,8 @@ static func valid(records:Variant,driven:Variant="",position:Array=[])->bool:
 		return false
 	if records.is_empty():
 		return driven.is_empty()
-	if records.size()<IDS.size() or records.size()>IDS.size()+MAX_BUILT: return false
-	for original in IDS:
+	if records.size()<LEGACY_IDS.size() or records.size()>IDS.size()+MAX_BUILT: return false
+	for original in LEGACY_IDS:
 		if not records.has(original): return false
 	for id in records:
 		if not id is String or (not IDS.has(id) and not built_id(id)): return false

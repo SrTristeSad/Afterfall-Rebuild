@@ -416,7 +416,7 @@ func run() -> void:
 	verify(world.player.model!=null and world.player.animation!=null,"real animated character imported")
 	var accessories_hidden:=true
 	for mesh in world.player.model.find_children("*","MeshInstance3D",true,false):
-		if mesh.name!="Sam" and mesh.visible:
+		if mesh.name!="Body" and mesh.is_visible_in_tree():
 			accessories_hidden=false
 	verify(accessories_hidden,"unused imported character accessories hidden")
 	var start: Vector3=world.player.position
@@ -956,6 +956,14 @@ func run() -> void:
 	world.stream.set_focus(Vector3(0,0,244))
 	var threat_region:Node3D=world.stream.regions[threat_region_coord]
 	verify(is_instance_valid(threat_region.threat),"first threat instantiated away from origin")
+	verify(threat_region.threats.size()>=2,"populated sector contains multiple infected")
+	if threat_region.threats.has("zombie_1"):
+		var second_zombie:CharacterBody3D=threat_region.threats.zombie_1
+		second_zombie.take_hit(8)
+		var secondary_state:Dictionary=threat_region.state_snapshot()
+		verify(secondary_state.extra_threats.zombie_1.hp==46 and Save.valid_region_state(secondary_state),"second infected persists independently")
+		threat_region.remove_threat("zombie_1")
+		verify(threat_region.collected.has("zombie_1") and not threat_region.threats.has("zombie_1"),"secondary infected removal is finite")
 	if is_instance_valid(threat_region.threat):
 		var zombie:CharacterBody3D=threat_region.threat
 		verify(zombie.animation!=null and zombie.animation.get_animation_list().size()>=5,"animated zombie asset imported")

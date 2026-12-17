@@ -112,10 +112,12 @@ func pose(seconds:float)->void:
 	var wrist:Vector3=Vector3(center.x,character.global_position.y+height,center.z)+work_side*(0.11+sin(seconds*9.0)*0.12)
 	var elbow:Vector3=wrist-heading*0.22-Vector3.UP*0.10+work_side*0.22
 	aim_bone("UpperArm.R","LowerArm.R",elbow)
-	aim_bone("LowerArm.R","Middle1.R",wrist)
+	var right_hand: String="Fist.R" if skeleton.find_bone("Fist.R")>=0 else "Middle1.R"
+	var left_hand: String="Fist.L" if skeleton.find_bone("Fist.L")>=0 else "Middle1.L"
+	aim_bone("LowerArm.R",right_hand,wrist)
 	aim_bone("UpperArm.L","LowerArm.L",center-work_side*0.25-Vector3.UP*0.2)
-	aim_bone("LowerArm.L","Middle1.L",wrist-work_side*0.32)
-	var hand:=skeleton.find_bone("Middle1.R")
+	aim_bone("LowerArm.L",left_hand,wrist-work_side*0.32)
+	var hand:=skeleton.find_bone(right_hand)
 	if hand>=0:
 		tool.global_position=skeleton.to_global(skeleton.get_bone_global_pose(hand).origin)
 		var aim:Vector3=target-tool.global_position

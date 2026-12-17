@@ -68,7 +68,7 @@ func test_upgrades()->void:
 	verify(upgrades.strength(row,"engine_tune")==0.5,"wear reduces upgrade effectiveness")
 	row.components.engine=100.0
 	var records:Dictionary={}
-	for id in Data.IDS: records[id]=Data.create(id,Vector3.ZERO)
+	for id in Data.LEGACY_IDS: records[id]=Data.create(id,Vector3.ZERO)
 	records.sedan_0=row
 	verify(Data.valid(records),"upgraded fleet accepted")
 	var decoded:Dictionary=JSON.parse_string(JSON.stringify(records))
@@ -109,7 +109,7 @@ func test_upgrades()->void:
 
 func test_finish_and_details()->void:
 	var records:Dictionary={}
-	for id in Data.IDS: records[id]=Data.create(id,Vector3.ZERO)
+	for id in Data.LEGACY_IDS: records[id]=Data.create(id,Vector3.ZERO)
 	var row:Dictionary=records.sedan_0
 	var bag:=Inventory.new()
 	var cargo:=Inventory.new()
@@ -133,7 +133,7 @@ func test_finish_and_details()->void:
 	verify(row.finish=="olive" and bag.amount("plastic_sheet")==6 and bag.amount("cloth")==3,"paint applied via UI with exact cost")
 	verify(not Data.service(row,cargo,bag,"finish","olive"),"same coating not charged again")
 	hud.queue_free()
-	for id in Data.IDS:
+	for id in Data.LEGACY_IDS:
 		var data:Dictionary=records[id]
 		data.finish="olive"
 		var car:=Vehicle.new()
@@ -227,7 +227,7 @@ func test_repair_performance()->void:
 	await process_frame
 
 func test_inspection()->void:
-	for id in Data.IDS:
+	for id in Data.LEGACY_IDS:
 		var row:=Data.create(id,Vector3.ZERO)
 		row.components.battery=0.0
 		var car:=Vehicle.new()
@@ -283,7 +283,7 @@ func test_part_transfer_and_build()->void:
 	var donor:=Data.create("sedan_1",Vector3.ZERO)
 	donor.components.engine=43.27
 	var records:Dictionary={}
-	for id in Data.IDS: records[id]=Data.create(id,Vector3.ZERO)
+	for id in Data.LEGACY_IDS: records[id]=Data.create(id,Vector3.ZERO)
 	records.sedan_1=donor
 	var id:=Data.next_built_id(records)
 	var frame:=Data.create_chassis(id,Vector3(8,0.5,0),PI*0.5)
@@ -339,6 +339,14 @@ func test_prop_salvage()->void:
 		"deposito_estante_vazia":["res://assets/furniture/bookcaseOpen.glb",1.85,false,{"wood":2}],
 		"oficina_caminhao":["res://assets/car/truck.glb",5.8,true,{"scrap_iron":12}]
 	}
+	var new_sources:Dictionary={"salvage_switchboard":{"scrap_steel":2},"salvage_window":{"scrap_aluminum":3},"salvage_barrel":{"scrap_plastic":4},"salvage_pallet":{"wood":3},"salvage_seat":{"scrap_iron":3},"salvage_pump":{"scrap_steel":4},"salvage_rubble":{"recovered_rubble":3},"salvage_tires":{"salvaged_tire":2},"salvage_appliance":{"salvaged_appliance":1}}
+	var recovered:Dictionary={}
+	for id in new_sources:
+		models[id]=["res://assets/industry/"+id+".tscn",0.9,true,new_sources[id]]
+		for stage in rules.PROFILES[id].size():
+			for item in rules.reward(id,stage,new_sources[id]): recovered[item]=true
+	for item in ["scrap_iron","scrap_steel","scrap_aluminum","scrap_copper","scrap_plastic","scrap_glass","salvaged_appliance","salvaged_electronics","salvaged_tire","salvaged_motor","recovered_rubble","wood","cloth"]:
+		verify(recovered.has(item),"physical salvage source: "+item)
 	for id in models:
 		var config:Array=models[id]
 		var prop:Node3D=prop_class.new()
@@ -497,13 +505,23 @@ func test_station_slots()->void:
 func run()->void:
 	await test_station_slots()
 	await test_industry_visuals()
+	var old_fleet:Dictionary={}
+	for id in Data.LEGACY_IDS: old_fleet[id]=Data.create(id,Vector3.ZERO)
+	verify(Data.valid(old_fleet),"legacy three-car saves accepted")
+	for id in ["sedan_ready","pickup_ready","sedan_dry","pickup_dry"]:
+		var row:=Data.create(id,Vector3.ZERO)
+		if id.ends_with("_ready"): verify(Data.can_start(row),id+" ready to start")
+		else:
+			verify(Data.start_issues(row)==["Sem combustível"],id+" fuel is only fault")
+			row.fuel=25.0
+			verify(Data.can_start(row),id+" starts after refuel")
 	await test_prop_salvage()
 	await test_part_transfer_and_build()
 	await test_inspection()
 	await test_repair_performance()
 	await test_upgrades()
 	await test_finish_and_details()
-	for id in Data.IDS:
+	for id in Data.LEGACY_IDS:
 		var row:=Data.create(id,Vector3.ZERO)
 		var car:=Vehicle.new()
 		root.add_child(car)
@@ -644,7 +662,7 @@ func run()->void:
 	verify(not fleet.fire_near(Vector3.ZERO),"offscreen fire expires")
 	fleet.queue_free()
 	var records:Dictionary={}
-	for id in Data.IDS:
+	for id in Data.LEGACY_IDS:
 		records[id]=Data.create(id,Vector3.ZERO)
 		records[id].erase("panels")
 		records[id].erase("dents")

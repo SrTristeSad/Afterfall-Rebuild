@@ -72,6 +72,7 @@ var door_open: bool = false
 var tree_instances: Dictionary = {}
 var water_material:ShaderMaterial
 var threat: CharacterBody3D
+var threats:Dictionary={}
 var buildings:Dictionary={}
 var build_nodes:Dictionary={}
 var farm_art:RefCounted=CropArt.new()
@@ -144,13 +145,14 @@ func setup(world_seed: int, region_coord: Vector2i, profile: RefCounted, state: 
 	if state.get("door_open",false) and is_instance_valid(door):
 		toggle_door()
 	Sites.build(self,extra_site)
+	make_road_salvage()
 	for id in storage.drops:
 		spawn_drop(id)
 	make_bridges()
 	make_forest()
 	make_shrubs()
 	make_boundary()
-	make_threat(state.get("threat",{}))
+	make_threat(state.get("threat",{}),state.get("extra_threats",{}))
 	buildings=state.get("buildings",{}).duplicate(true)
 	for id in buildings:
 		spawn_build(id)
@@ -652,7 +654,7 @@ func state_snapshot() -> Dictionary:
 	for id in machines:
 		if id not in ["furnace","recycler"] or not Machine.pristine(machines[id]):
 			machine_states[id]=machines[id].duplicate(true)
-	if collected.is_empty() and not door_open and containers.is_empty() and storage.drops.is_empty() and buildings.is_empty() and machine_states.is_empty() and network.devices.is_empty() and network.repeat.is_empty() and plots.is_empty() and fish_cells.is_empty() and regrowth.is_empty() and woodland.day==0 and woodland.trees.is_empty() and animal_wait==0.0 and (not is_instance_valid(deer) or not deer.dirtied) and (not is_instance_valid(threat) or not threat.dirty):
+	if collected.is_empty() and not door_open and containers.is_empty() and storage.drops.is_empty() and buildings.is_empty() and machine_states.is_empty() and network.devices.is_empty() and network.repeat.is_empty() and plots.is_empty() and fish_cells.is_empty() and regrowth.is_empty() and woodland.day==0 and woodland.trees.is_empty() and animal_wait==0.0 and (not is_instance_valid(deer) or not deer.dirtied) and not dirty_threats():
 		return {}
 	var snapshot:={"collected":collected.duplicate(),"door_open":door_open,"containers":containers,"container_slots":container_slots,"drops":storage.drops.duplicate(true),"buildings":buildings.duplicate(true),"plots":plots.duplicate(true),"fish_cells":fish_cells.duplicate(true),"regrowth":regrowth.duplicate(true)}
 	if woodland.day>0 or not woodland.trees.is_empty():
@@ -661,8 +663,12 @@ func state_snapshot() -> Dictionary:
 		snapshot.machines=machine_states
 	if not network.devices.is_empty() or not network.repeat.is_empty():
 		snapshot.network=network.duplicate(true)
-	if is_instance_valid(threat) and threat.dirty:
-		snapshot.threat=threat.snapshot()
+	var extra:Dictionary={}
+	for id in threats:
+		if not threats[id].dirty: continue
+		if id=="zombie_0": snapshot.threat=threats[id].snapshot()
+		else: extra[id]=threats[id].snapshot()
+	if not extra.is_empty(): snapshot.extra_threats=extra
 	if animal_wait>0.0:
 		snapshot.animal={"wait":animal_wait}
 	elif is_instance_valid(deer) and deer.dirtied:
@@ -718,39 +724,85 @@ func toggle_door() -> void:
 	door_open = not door_open
 	door.rotation.y = -PI / 2 if door_open else 0
 
-func make_threat(saved: Dictionary) -> void:
-	# Origin remains a safe learning area; first threat lies beyond it.
-	if coord not in [Vector2i(0,1),Vector2i(2,0),Vector2i(-2,0),Vector2i(0,-2)] or collected.has("zombie_0"):
-		return
-	var at:=Vector3.ZERO
-	var found:=false
-	for z in [72.0,84.0,96.0,-72.0,-84.0]:
-		var p:=ground_at(road_x(z),z)
-		if p.y>Terrain.WATER_Y+0.15 and not site_near(Vector2(p.x,p.z),8.0):
-			at=p+Vector3.UP*0.2
-			found=true
+func make_road_salvage()->void:
+	# Fixed starter coverage and varied caches in the remaining sectors.
+	var stock=[
+		["salvage_switchboard","Painel elétrico",{"scrap_steel": 2}],
+		["salvage_window","Janela retirada",{"scrap_aluminum": 3}],
+		["salvage_barrel","Contentor plástico",{"scrap_plastic": 4}],
+		["salvage_pallet","Palete danificado",{"wood": 3}],
+		["salvage_seat","Banco abandonado",{"scrap_iron": 3}],
+		["salvage_pump","Bomba industrial",{"scrap_steel": 4}],
+		["salvage_rubble","Entulho de demolição",{"recovered_rubble": 3}],
+		["salvage_tires","Pilha de pneus",{"salvaged_tire": 2}],
+		["salvage_appliance","Aparelho descartado",{"salvaged_appliance": 1}],
+	]
+	var start:int=0 if coord==Vector2i.ZERO else posmod(seed_value,stock.size())
+	var count:int=stock.size() if coord==Vector2i.ZERO else 3
+	for i in count:
+		var entry:Array=stock[(start+i)%stock.size()]
+		var side:float=-1.0 if i%2==0 else 1.0
+		var z:float=38.0+float(i / 2)*9.5
+		for offset in [0.0,2.0,-2.0,4.0,-4.0]:
+			var x:float=road_x(z+offset)+side*4.1
+			var at:=ground_at(x,z+offset)
+			if not terrain.dry_area(Vector2(x,z+offset),0.65) or site_near(Vector2(x,z+offset),8.0) or Sites.near(extra_site,Vector2(x,z+offset),2.0): continue
+			var size:float=0.9 if entry[0] not in ["salvage_window","salvage_seat"] else 1.2
+			salvage_prop(self,entry[0],"res://assets/industry/"+entry[0]+".tscn",at,size,entry[1],entry[2],true)
 			break
-	if not found:
-		return
-	threat=Zombie.new()
-	add_child(threat)
-	threat.position=at
-	threat.home=threat.global_position
-	if not saved.is_empty():
-		threat.dirty=true
-		threat.hp=int(saved.hp)
-		var p: Array=saved.position
-		threat.position=Vector3(p[0],p[1],p[2])
-	register_target(threat,"zombie_0","Infectado","threat")
 
-func remove_threat() -> void:
-	if not is_instance_valid(threat):
-		return
-	collected.append("zombie_0")
-	targets.erase("zombie_0")
-	threat.remove_meta("target_id")
-	threat.queue_free()
-	threat=null
+func dirty_threats()->bool:
+	for actor in threats.values():
+		if actor.dirty: return true
+	return false
+
+func threat_near(point:Vector3,radius:float)->bool:
+	for actor in threats.values():
+		if actor.global_position.distance_to(point)<radius: return true
+	return false
+
+func make_threat(saved:Dictionary,extra:Dictionary)->void:
+	# Preserve the safe starter region and legacy zombie_0 placement.
+	if coord==Vector2i.ZERO: return
+	var number:int=3 if description.kind!="forest" or not extra_site.is_empty() else 1
+	for i in number:
+		var id:String="zombie_"+str(i)
+		if collected.has(id): continue
+		var points:Array=[72.0,84.0,96.0,-72.0,-84.0] if i==0 else ([-48.0,-58.0,-68.0,-78.0] if i==1 else [102.0,92.0,82.0,62.0])
+		var at:=Vector3.ZERO
+		var found:=false
+		for z:float in points:
+			var x:float=road_x(z)+(0.0 if i==0 else (-2.0 if i==1 else 2.0))
+			var p:=ground_at(x,z)
+			if terrain.dry_area(Vector2(p.x,p.z),0.45) and not site_near(Vector2(p.x,p.z),8.0) and not Sites.near(extra_site,Vector2(p.x,p.z),5.0):
+				at=p+Vector3.UP*0.2
+				found=true
+				break
+		if not found: continue
+		var actor:=Zombie.new()
+		actor.variant=posmod(seed_value+i,2)
+		add_child(actor)
+		actor.position=at
+		actor.home=actor.global_position
+		var row:Dictionary=saved if i==0 else extra.get(id,{})
+		if not row.is_empty():
+			actor.dirty=true
+			actor.hp=int(row.hp)
+			var p:Array=row.position
+			actor.position=Vector3(p[0],p[1],p[2])
+		threats[id]=actor
+		if i==0: threat=actor
+		register_target(actor,id,"Infectado","threat")
+
+func remove_threat(id:String="zombie_0")->void:
+	if not threats.has(id): return
+	var actor:Node3D=threats[id]
+	collected.append(id)
+	targets.erase(id)
+	threats.erase(id)
+	actor.remove_meta("target_id")
+	actor.queue_free()
+	if id=="zombie_0": threat=null
 
 func spawn_build(id:String)->void:
 	network_visual_dirty=true

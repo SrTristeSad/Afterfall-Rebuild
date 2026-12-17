@@ -1,0 +1,10 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://assets/industry/tire.tscn" id="1"]
+[node name="TireStack" type="Node3D"]
+[node name="Lower" type="Node3D" parent="."]
+[node name="Tire1" parent="Lower" instance=ExtResource("1")]
+[node name="Tire2" parent="Lower" instance=ExtResource("1")]
+position = Vector3(0, 0.13, 0)
+[node name="Upper" type="Node3D" parent="."]
+[node name="Tire3" parent="Upper" instance=ExtResource("1")]
+position = Vector3(0, 0.26, 0)

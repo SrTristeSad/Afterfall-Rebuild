@@ -51,3 +51,5 @@ Existência e licenças acima verificadas em páginas públicas/documentos do pr
 - 0.9.8: conceito de componente soltável de Go3DGoGodot (MIT), adaptado do Godot 3 ao Godot 4: `actors/vehicles/detachable_part.gd`. Deformação própria por quatro direções inspirada na técnica descrita pelo projeto [Car Crash Simulator](https://github.com/lightcodegit/carcrashsimulator), sem importar seu código.
 
 - 0.10.9: tema compartilhado `game/ui_identity.gd` e 11 ícones do acervo autorizado Dead Harvest (dirty_water, fish, fuel, glass, pipe_kit, stone, tool, vehicle_battery, vehicle_engine, vehicle_tank, vehicle_tire); reutilização sem novos recursos externos.
+
+- 0.10.11: Quaternius **Ultimate Animated Character Pack – Nov 2019**, ZIP fornecido pelo criador. Casual_Male, Zombie_Male e Zombie_Female derivados do glTF original via tools/compact_humanoids.py (nove clips, rig e malhas preservados). Licença original CC0 em licenses/Quaternius-Ultimate-Animated-Characters-CC0.txt. Nove novos objetos modulares em assets/industry/salvage_*.tscn são geometria original low-poly do projeto.

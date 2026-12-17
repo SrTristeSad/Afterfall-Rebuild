@@ -1,0 +1,79 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Mat_Lower0"]
+
+albedo_color = Color(0.5373, 0.5176, 0.4824, 1)
+
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="Mesh_Lower0"]
+
+material = SubResource("Mat_Lower0")
+
+size = Vector3(0.58, 0.17, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Lower1"]
+
+albedo_color = Color(0.4, 0.4039, 0.3765, 1)
+
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="Mesh_Lower1"]
+
+material = SubResource("Mat_Lower1")
+
+size = Vector3(0.75, 0.22, 0.44)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Upper0"]
+
+albedo_color = Color(0.5882, 0.5686, 0.5412, 1)
+
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="Mesh_Upper0"]
+
+material = SubResource("Mat_Upper0")
+
+size = Vector3(0.38, 0.22, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Upper1"]
+
+albedo_color = Color(0.4667, 0.4588, 0.4235, 1)
+
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="Mesh_Upper1"]
+
+material = SubResource("Mat_Upper1")
+
+size = Vector3(0.45, 0.28, 0.36)
+
+[node name="SalvageObject" type="Node3D"]
+
+[node name="Lower" type="Node3D" parent="."]
+
+[node name="Part0" type="MeshInstance3D" parent="Lower"]
+
+position = Vector3(-0.25, 0.09, 0)
+
+mesh = SubResource("Mesh_Lower0")
+
+[node name="Part1" type="MeshInstance3D" parent="Lower"]
+
+position = Vector3(0.25, 0.11, 0)
+
+mesh = SubResource("Mesh_Lower1")
+
+[node name="Upper" type="Node3D" parent="."]
+
+[node name="Part0" type="MeshInstance3D" parent="Upper"]
+
+position = Vector3(-0.21, 0.26, 0.07)
+
+mesh = SubResource("Mesh_Upper0")
+
+[node name="Part1" type="MeshInstance3D" parent="Upper"]
+
+position = Vector3(0.3, 0.32, -0.02)
+
+mesh = SubResource("Mesh_Upper1")

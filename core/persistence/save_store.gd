@@ -54,21 +54,20 @@ static func valid_region_state(value: Variant,elapsed:float=0.0,sector:String="0
 			return false
 		seen[id]=true
 	if not preload("res://systems/recycling/prop_salvage.gd").valid_markers(collected): return false
-	if value.has("threat"):
-		var threat: Variant=value.threat
-		if not threat is Dictionary or seen.has("zombie_0"):
-			return false
-		var hp: Variant=threat.get("hp")
-		if not (hp is int or hp is float) or not is_finite(float(hp)) or hp!=floorf(float(hp)) or hp<1 or hp>54:
-			return false
-		var pos: Variant=threat.get("position")
-		if not pos is Array or pos.size()!=3:
-			return false
-		for v in pos:
-			if not (v is int or v is float) or not is_finite(float(v)):
-				return false
-		if absf(float(pos[0]))>Layout.HALF or absf(float(pos[2]))>Layout.HALF or pos[1]<-10 or pos[1]>75:
-			return false
+	var extra:Variant=value.get("extra_threats",{})
+	if not extra is Dictionary or extra.size()>2: return false
+	var threats:Dictionary=extra.duplicate()
+	for id in extra:
+		if id not in ["zombie_1","zombie_2"]: return false
+	if value.has("threat"): threats["zombie_0"]=value.threat
+	for id in threats:
+		var threat:Variant=threats[id]
+		if not threat is Dictionary or seen.has(id): return false
+		var hp:Variant=threat.get("hp")
+		if not Farm.number(hp,1,54) or hp!=floorf(float(hp)): return false
+		var pos:Variant=threat.get("position")
+		if not pos is Array or pos.size()!=3: return false
+		if not Farm.number(pos[0],-Layout.HALF,Layout.HALF) or not Farm.number(pos[2],-Layout.HALF,Layout.HALF) or not Farm.number(pos[1],-10,75): return false
 	if not Farm.valid(value.get("plots",{}),elapsed) or not Fish.valid(value.get("fish_cells",{}),elapsed):
 		return false
 	if not Woodland.valid(value.get("woodland",Woodland.initial()),elapsed):

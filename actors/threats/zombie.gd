@@ -10,6 +10,7 @@ const MEMORY:=4.0
 const FIELD_DOT:=0.25
 const INVESTIGATE_SECONDS:=3.5
 const Terrain=preload("res://systems/world/terrain.gd")
+var variant:int=0
 var hp:int=MAX_HP
 var home:=Vector3.ZERO
 var last_seen:=Vector3.ZERO
@@ -33,7 +34,7 @@ func _ready() -> void:
 	col.shape=shape
 	col.position.y=0.85
 	add_child(col)
-	var art:=Model.attach(self,"res://assets/characters/Zombie_Basic.glb",Vector3.ZERO,1.75)
+	var art:=Model.attach(self,"res://assets/characters/Zombie_Male.glb" if variant==0 else "res://assets/characters/Zombie_Female.glb",Vector3.ZERO,1.75)
 	if art!=null:
 		art.rotation.y=PI
 		var players:=art.find_children("*","AnimationPlayer",true,false)
@@ -113,7 +114,7 @@ func step(dt: float,player: CharacterBody3D,visibility:float=1.0,noise_bonus:flo
 		mode="attack"
 		cooldown=1.5
 		hit_timer=0.65
-		play("Idle_Attack",true)
+		play("Punch",true)
 		return CONTACT_DAMAGE
 	if hit_timer<=0:
 		mode="chase" if memory>0 else ("investigate" if investigation>0 else ("return" if moving else "idle"))
@@ -125,7 +126,7 @@ func take_hit(amount: int) -> bool:
 	hp=maxi(0,hp-maxi(0,amount))
 	if hp>0:
 		hit_timer=0.35
-		play("HitReact",true)
+		play("RecieveHit",true)
 	return hp==0
 
 func snapshot() -> Dictionary:

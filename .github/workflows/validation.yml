@@ -55,6 +55,11 @@ jobs:
           set -euo pipefail
           timeout 45 godot --headless --path . -s tests/modular_vehicles.gd 2>&1 | tee "$RUNNER_TEMP/modular.log"
           if grep -Eq 'SCRIPT ERROR|Parse Error|Compile Error|FAIL:|^ERROR:' "$RUNNER_TEMP/modular.log"; then exit 1; fi
+      - name: Salvage world integration
+        run: |
+          set -o pipefail
+          timeout 45 godot --headless --path . -s tests/salvage_world.gd 2>&1 | tee "$RUNNER_TEMP/salvage.log"
+          ! grep -E 'SCRIPT ERROR|ERROR:' "$RUNNER_TEMP/salvage.log"
       - name: Run authentic new-world journey
         shell: bash
         run: |

@@ -13,17 +13,17 @@ var stream:Node3D
 func setup(world_stream:Node3D,stored:Dictionary)->void:
 	stream=world_stream
 	records=stored.duplicate(true)
-	if records.is_empty():
-		var sites=[Vector2(3.2,-30),Vector2(3.2,274),Vector2(247.2,-30)]
-		for i in Data.IDS.size():
-			var at:Vector2=sites[i]
-			# Keep the roadside position dry for every seed.
-			for offset in [0,8,-8,16,-16,24,-24,32,-32]:
-				if stream.profile.height_at(at.x,sites[i].y+offset)>0.45:
-					at.y=sites[i].y+offset
-					break
-			var p:Vector3=stream.ground_at(at.x,at.y)
-			records[Data.IDS[i]]=Data.create(Data.IDS[i],p+Vector3.UP*0.04)
+	# Existing records (including scrapped vehicles) are never recreated.
+	var sites=[Vector2(3.2,-30),Vector2(3.2,274),Vector2(247.2,-30),Vector2(-3.2,-76),Vector2(-240.8,-89),Vector2(3.2,-310),Vector2(247.2,-89)]
+	for i in Data.IDS.size():
+		if records.has(Data.IDS[i]): continue
+		var at:Vector2=sites[i]
+		for offset in [0,8,-8,16,-16,24,-24,32,-32,40,-40,48,-48]:
+			if stream.profile.height_at(at.x,sites[i].y+offset)>0.45:
+				at.y=sites[i].y+offset
+				break
+		var p:Vector3=stream.ground_at(at.x,at.y)
+		records[Data.IDS[i]]=Data.create(Data.IDS[i],p+Vector3.UP*0.04)
 	for id in records:
 		var inv:=Inventory.new()
 		inv.capacity=Data.capacity(records[id])

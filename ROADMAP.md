@@ -38,6 +38,7 @@ O planejamento e os trinta requisitos de Alfa permanecem integralmente em AGENTS
 | 0.10.8 Máquinas animadas | Seis mecanismos móveis com amostras de entrada/saída, efeitos, indicador e progresso real. Reconstrução visual ao retornar à região; áudio e avaliação em hardware pendentes. |
 | 0.10.9 Interface de estações | Mochila, entrada/combustível/saída por slots, retirada explícita, progresso aberto, tema original e ícones recuperados; revisão do HUD completo ainda em andamento. |
 | 0.10.10 HUD em partida | Mira, anéis, barra compacta e painel automotivo de três mostradores do legado, ligado aos dados reais; inventário novo preservado. |
+| 0.10.11 Recuperação de materiais e população | Nove objetos desmontáveis, fontes finitas de todos os insumos recicláveis básicos, quatro veículos adicionais, infectados persistentes e pacote humanoide CC0 aprovado. |
 | Alfa 1 | Não concluído. |
 
 Marcos representam sistemas conectados, e não mera quantidade de arquivos.

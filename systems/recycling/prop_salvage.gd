@@ -1,6 +1,15 @@
 extends RefCounted
 ## Ordered, finite recovery. The last step pays the original remainder.
 const PROFILES={
+	"salvage_appliance":[{"name": "Painel de controle", "nodes": ["Upper"], "reward": {"salvaged_electronics": 1}},{"name": "Eletrodoméstico", "nodes": [], "reward": {}}],
+	"salvage_tires":[{"name": "Pneu superior", "nodes": ["Upper"], "reward": {"salvaged_tire": 1}},{"name": "Pneus inferiores", "nodes": [], "reward": {}}],
+	"salvage_rubble":[{"name": "Fragmentos soltos", "nodes": ["Upper"], "reward": {"recovered_rubble": 3}},{"name": "Base quebrada", "nodes": [], "reward": {}}],
+	"salvage_pump":[{"name": "Motor", "nodes": ["Upper"], "reward": {"salvaged_motor": 1}},{"name": "Carcaça", "nodes": [], "reward": {}}],
+	"salvage_seat":[{"name": "Estofamento", "nodes": ["Upper"], "reward": {"cloth": 5}},{"name": "Estrutura", "nodes": [], "reward": {}}],
+	"salvage_pallet":[{"name": "Tábuas superiores", "nodes": ["Upper"], "reward": {"wood": 4}},{"name": "Base", "nodes": [], "reward": {}}],
+	"salvage_barrel":[{"name": "Tampa", "nodes": ["Upper"], "reward": {"scrap_plastic": 2}},{"name": "Corpo do recipiente", "nodes": [], "reward": {}}],
+	"salvage_window":[{"name": "Vidraça", "nodes": ["Upper"], "reward": {"scrap_glass": 4}},{"name": "Moldura", "nodes": [], "reward": {}}],
+	"salvage_switchboard":[{"name": "Fiação e componentes", "nodes": ["Upper"], "reward": {"scrap_copper": 3, "salvaged_electronics": 1}},{"name": "Caixa metálica", "nodes": [], "reward": {}}],
 	"casa_tv":[
 		{"name":"Tela de vidro","nodes":["Screen"],"reward":{"scrap_glass":1}},
 		{"name":"Eletrônica e gabinete","nodes":[],"reward":{}}

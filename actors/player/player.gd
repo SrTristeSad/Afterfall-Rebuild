@@ -26,7 +26,7 @@ var stamina_factor:float=1.0
 var capsule_shape:CapsuleShape3D
 var body_collision:CollisionShape3D
 var noise_radius:float=0.0
-var axe_visual: MeshInstance3D
+var axe_visual: Node3D
 var pack_visual: Node3D
 var equipped_hand: String=""
 var equipped_pack: String=""
@@ -60,20 +60,24 @@ func _ready() -> void:
 	arm.collision_mask = 1
 	arm.margin = 0.12
 	view.add_child(arm)
-	model = Model.attach(self, "res://assets/characters/Characters_Sam.gltf", Vector3.ZERO, 1.76,false,"Sam")
+	model = Model.attach(self, "res://assets/characters/Casual_Male.glb", Vector3.ZERO, 1.76)
 	if model != null:
 		model.rotation.y = PI
-		for child in model.find_children("*","MeshInstance3D",true,false):
-			if child.name!="Sam":
-				child.hide()
-				if child.name=="Axe":
-					axe_visual=child
+		var skeletons:=model.find_children("*","Skeleton3D",true,false)
+		if not skeletons.is_empty():
+			var skeleton:Skeleton3D=skeletons[0]
+			if skeleton.find_bone("Fist.R")>=0:
+				var anchor:=BoneAttachment3D.new()
+				anchor.bone_name="Fist.R"
+				skeleton.add_child(anchor)
+				axe_visual=Model.attach(anchor,"res://assets/survival/Axe.fbx",Vector3.ZERO,0.55)
+				axe_visual.hide()
 		model.hide()
 		var players := model.find_children("*", "AnimationPlayer", true, false)
 		if not players.is_empty():
 			animation = players[0] as AnimationPlayer
 			for key in animation.get_animation_list():
-				if str(key).get_file() in ["Idle", "Walk", "Run", "Jump_Idle", "Duck"]:
+				if str(key).get_file() in ["Idle", "Walk", "Run"]:
 					animation.get_animation(key).loop_mode = Animation.LOOP_LINEAR
 			play_animation("Idle")
 
@@ -138,7 +142,7 @@ func set_torso(torso: String) -> void:
 
 func animate_attack(axe: bool) -> void:
 	attack_animation_timer=0.55
-	play_animation("Slash" if axe else "Punch")
+	play_animation("SwordSlash" if axe else "Punch")
 
 var look_sensitivity:float=1.0
 
@@ -249,9 +253,9 @@ func _physics_process(dt: float) -> void:
 	if swimming:
 		play_animation("Walk" if direction.length() > 0.1 else "Idle")
 	elif crouching:
-		play_animation("Duck")
+		play_animation("Walk" if direction.length()>0.1 else "Idle")
 	elif not is_on_floor():
-		play_animation("Jump_Idle")
+		play_animation("Jump")
 	elif direction.length() > 0.1:
 		play_animation("Run" if is_exerting else "Walk")
 	else:
@@ -300,4 +304,4 @@ func update_posture(want:bool) -> void:
 	capsule_shape.height=1.16 if want else 1.76
 	body_collision.position.y=capsule_shape.height*0.5
 	view.position.y=1.03 if want else 1.60
-	# The imported Duck animation supplies the posture; no scaled humanoid.
+	# Gameplay posture remains independent of the imported animation set.
