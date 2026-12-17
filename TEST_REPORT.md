@@ -9,7 +9,7 @@ Godot 4.8 stable, Linux headless. **1.000 verificações de regressão e 77 de j
 - O teste fixed-fps inicialmente exibiu aviso de recursos restantes na saída rápida. Encerramento explícito das vozes e espera real de 150 ms ao final da jornada eliminaram o aviso na rodada confirmada.
 - Notificação de suspensão salva imediatamente e pausa mundo ativo; retorno pelo menu restaura inventário, relógio e coletas. Testada por callback de ciclo de vida, não por Android físico.
 - Importação, boot, PCK de 2.542.892 bytes e boot externo headless aprovados.
-- CI 49937604237: regressão e Windows aprovados, SDK instalado; Android interrompido porque ETC2/ASTC não estava habilitado. Configuração corrigida em 0.9.2; confirmar artefatos na nova execução. Ainda não há validação de instalação, FPS ou jogabilidade em hardware.
+- CI 49937604237: regressão e Windows aprovados, SDK instalado; Android interrompido porque ETC2/ASTC não estava habilitado. Configuração corrigida em 0.9.2. CI 49938837441 aprovou regressões, jornada, PCK e Windows; o APK foi exportado e assinado, mas a etapa estrita recusou o log por falta de ícone. Ícone provisório original integrado e importação/boot verificados; confirmar o novo artefato. Ainda não há validação de instalação, FPS ou jogabilidade em hardware.
 
 ## Histórico 0.9.1
 

@@ -6,7 +6,7 @@
 - Malha de água compacta: elimina vértices secos sem alterar triângulos usados, UVs ou a superfície física. Setores secos não geram superfície de água.
 - Salvamento e pausa ao suspender o aplicativo, mantendo painéis já abertos; liberação explícita das vozes de áudio ao trocar de mundo.
 - Jornada automatizada nova a partir do menu, sem alterar posição, estoques, necessidades ou relógio por fixture: coleta real, dois dias por descanso, escassez, persistência e recarga.
-- Importação ETC2/ASTC exigida pelo Godot na exportação Android habilitada; save continua v12.
+- Importação ETC2/ASTC exigida pelo Godot na exportação Android habilitada; ícone provisório original de aplicativo integrado. Save continua v12.
 
 ## 0.9.1 — 16/12/2026
 - Cinco perfis gráficos persistentes, ajuste personalizado e sensibilidade, menu principal e pausa; redução de vegetação somente decorativa.
