@@ -12,6 +12,8 @@ const Model = preload("res://components/model_fit.gd")
 const Catalog = preload("res://data/item_catalog.gd")
 const Storage = preload("res://systems/inventory/regional_storage.gd")
 const Sites = preload("res://systems/world/exploration_sites.gd")
+const Population=preload("res://systems/world/population_plan.gd")
+var population:Dictionary={}
 const Zombie=preload("res://actors/threats/zombie.gd")
 const Build=preload("res://systems/construction/build_layout.gd")
 const Piece=preload("res://systems/construction/build_piece.gd")
@@ -145,7 +147,10 @@ func setup(world_seed: int, region_coord: Vector2i, profile: RefCounted, state: 
 	if state.get("door_open",false) and is_instance_valid(door):
 		toggle_door()
 	Sites.build(self,extra_site)
+	buildings=state.get("buildings",{}).duplicate(true)
+	population=Population.make(seed_value,coord,terrain,description,extra_site)
 	make_road_salvage()
+	make_contextual_salvage()
 	for id in storage.drops:
 		spawn_drop(id)
 	make_bridges()
@@ -153,7 +158,6 @@ func setup(world_seed: int, region_coord: Vector2i, profile: RefCounted, state: 
 	make_shrubs()
 	make_boundary()
 	make_threat(state.get("threat",{}),state.get("extra_threats",{}))
-	buildings=state.get("buildings",{}).duplicate(true)
 	for id in buildings:
 		spawn_build(id)
 	plots=state.get("plots",{}).duplicate(true)
@@ -300,13 +304,13 @@ func salvage_prop(parent:Node3D,id:String,path:String,at:Vector3,size:float,titl
 	return prop
 
 func strip_prop(id:String,inventory:RefCounted)->Dictionary:
-	if not PropSalvage.PROFILES.has(id) or not targets.has(id) or collected.has(id): return {}
+	if PropSalvage.steps(id)==0 or not targets.has(id) or collected.has(id): return {}
 	var prop:Node3D=targets[id]
 	var index:int=prop.progress
 	var reward:Dictionary=prop.next_reward()
 	if reward.is_empty() or not inventory.change(reward): return {}
 	prop.detach_current()
-	if prop.progress>=PropSalvage.PROFILES[id].size():
+	if prop.progress>=PropSalvage.steps(id):
 		mark_collected(id)
 	else:
 		collected.append(PropSalvage.marker(id,index))
@@ -589,7 +593,7 @@ func make_forest() -> void:
 		var key := "%d_%d" % [int(pine), variant]
 		var angle := rng.randf_range(0, TAU)
 		var tree_id := "tree_%d" % i
-		if collected.has(tree_id) or road_near(Vector2(x,z),4.8) or Sites.near(extra_site,Vector2(x,z),4.8):
+		if Population.reserved_near(population,Vector2(x,z),1.1) or collected.has(tree_id) or road_near(Vector2(x,z),4.8) or Sites.near(extra_site,Vector2(x,z),4.8):
 			continue
 		if not groups.has(key):
 			groups[key] = {"mesh": vegetation.tree(pine, variant), "poses": [], "ids": []}
@@ -626,7 +630,9 @@ func make_shrubs() -> void:
 			if not terrain.dry_area(point, 0.9):
 				continue
 			var size := rng.randf_range(0.45,1.05)
-			poses.append(Transform3D(Basis(Vector3.UP,rng.randf_range(0,TAU)).scaled(Vector3.ONE*size),ground_at(point.x,point.y)))
+			var yaw:=rng.randf_range(0,TAU)
+			if Population.reserved_near(population,point,0.9): continue
+			poses.append(Transform3D(Basis(Vector3.UP,yaw).scaled(Vector3.ONE*size),ground_at(point.x,point.y)))
 		var multi := MultiMesh.new()
 		multi.transform_format = MultiMesh.TRANSFORM_3D
 		multi.mesh = vegetation.shrub(variant)
@@ -751,6 +757,20 @@ func make_road_salvage()->void:
 			salvage_prop(self,entry[0],"res://assets/industry/"+entry[0]+".tscn",at,size,entry[1],entry[2],true)
 			break
 
+func population_building_near(point:Vector2,radius:float)->bool:
+	for row in buildings.values():
+		var p:Vector3=Build.position_of(row)
+		if point.distance_to(Vector2(p.x,p.z))<radius+3.0: return true
+	return false
+
+func make_contextual_salvage()->void:
+	for row in population.salvage:
+		var at:Vector2=row.at
+		if population_building_near(at,1.2): continue
+		var info:Array=Population.STOCK[row.profile]
+		var size:float=1.2 if row.profile in ["salvage_window","salvage_seat"] else 0.9
+		salvage_prop(self,row.id,"res://assets/industry/"+row.profile+".tscn",ground_at(at.x,at.y),size,info[0],info[1],true,row.yaw)
+
 func dirty_threats()->bool:
 	for actor in threats.values():
 		if actor.dirty: return true
@@ -779,20 +799,30 @@ func make_threat(saved:Dictionary,extra:Dictionary)->void:
 				found=true
 				break
 		if not found: continue
-		var actor:=Zombie.new()
-		actor.variant=posmod(seed_value+i,2)
-		add_child(actor)
-		actor.position=at
-		actor.home=actor.global_position
-		var row:Dictionary=saved if i==0 else extra.get(id,{})
-		if not row.is_empty():
-			actor.dirty=true
-			actor.hp=int(row.hp)
-			var p:Array=row.position
-			actor.position=Vector3(p[0],p[1],p[2])
-		threats[id]=actor
-		if i==0: threat=actor
-		register_target(actor,id,"Infectado","threat")
+		spawn_infected(id,at,saved if i==0 else extra.get(id,{}),0.0)
+	for plan in population.infected:
+		var id:String=plan.id
+		if collected.has(id): continue
+		var p:Vector2=plan.at
+		var row:Dictionary=extra.get(id,{})
+		if row.is_empty() and population_building_near(p,1.0): continue
+		spawn_infected(id,ground_at(p.x,p.y)+Vector3.UP*0.2,row,plan.yaw)
+
+func spawn_infected(id:String,at:Vector3,row:Dictionary,yaw:float)->void:
+	var actor:=Zombie.new()
+	actor.variant=posmod(seed_value+int(id.trim_prefix("zombie_")),2)
+	add_child(actor)
+	actor.position=at
+	actor.rotation.y=yaw
+	actor.home=actor.global_position
+	if not row.is_empty():
+		actor.dirty=true
+		actor.hp=int(row.hp)
+		var p:Array=row.position
+		actor.position=Vector3(p[0],p[1],p[2])
+	threats[id]=actor
+	if id=="zombie_0": threat=actor
+	register_target(actor,id,"Infectado","threat")
 
 func remove_threat(id:String="zombie_0")->void:
 	if not threats.has(id): return

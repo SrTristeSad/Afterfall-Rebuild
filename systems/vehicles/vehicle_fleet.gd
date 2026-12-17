@@ -9,9 +9,11 @@ var records:Dictionary={}
 var cars:Dictionary={}
 var cargo:Dictionary={}
 var stream:Node3D
+var planned_regions:Dictionary={}
 
 func setup(world_stream:Node3D,stored:Dictionary)->void:
 	stream=world_stream
+	planned_regions.clear()
 	records=stored.duplicate(true)
 	# Existing records (including scrapped vehicles) are never recreated.
 	var sites=[Vector2(3.2,-30),Vector2(3.2,274),Vector2(247.2,-30),Vector2(-3.2,-76),Vector2(-240.8,-89),Vector2(3.2,-310),Vector2(247.2,-89)]
@@ -31,7 +33,37 @@ func setup(world_stream:Node3D,stored:Dictionary)->void:
 		cargo[id]=inv
 	reconcile()
 
+func ensure_region_fleet()->void:
+	# Only the streamed regions generate new persistent cars. Saved vehicles
+	# retain their exact position, even if driven into another region.
+	for coord in stream.regions:
+		if planned_regions.has(coord): continue
+		var region:Node3D=stream.regions[coord]
+		planned_regions[coord]=true
+		for entry in region.population.cars:
+			var id:=Data.field_id(coord,entry.slot)
+			if records.has(id): continue
+			var point:Vector2=entry.at
+			var at:Vector3=region.to_global(region.ground_at(point.x,point.y))+Vector3.UP*0.04
+			# Older saves may contain player buildings or a parked car on this
+			# newly introduced shoulder. Suppress the spawn permanently.
+			var occupied:bool=region.population_building_near(point,3.2)
+			for existing in records.values():
+				if not existing.scrapped and Vector2(existing.position[0],existing.position[2]).distance_to(Vector2(at.x,at.z))<5.5:
+					occupied=true
+					break
+			var row:=Data.create_field(id,at,entry)
+			if occupied:
+				row.scrapped=true
+				row.fuel=0.0
+			records[id]=row
+			var inv:=Inventory.new()
+			inv.capacity=Data.capacity(row)
+			inv.restore_slots(row.cargo)
+			cargo[id]=inv
+
 func reconcile(driver:String="")->void:
+	ensure_region_fleet()
 	for id in records:
 		var row:Dictionary=records[id]
 		var coord:=Layout.coord_for(row.position[0],row.position[2])

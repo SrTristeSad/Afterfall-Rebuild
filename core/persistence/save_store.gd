@@ -1,5 +1,6 @@
 extends RefCounted
 const FORMAT := 12
+const Population=preload("res://systems/world/population_plan.gd")
 const Woodland=preload("res://systems/ecosystem/woodland.gd")
 const Vehicles=preload("res://systems/vehicles/vehicle_data.gd")
 const Network=preload("res://systems/automation/network.gd")
@@ -55,10 +56,10 @@ static func valid_region_state(value: Variant,elapsed:float=0.0,sector:String="0
 		seen[id]=true
 	if not preload("res://systems/recycling/prop_salvage.gd").valid_markers(collected): return false
 	var extra:Variant=value.get("extra_threats",{})
-	if not extra is Dictionary or extra.size()>2: return false
+	if not extra is Dictionary or extra.size()>Population.MAX_THREATS-1: return false
 	var threats:Dictionary=extra.duplicate()
 	for id in extra:
-		if id not in ["zombie_1","zombie_2"]: return false
+		if not id is String or id=="zombie_0" or not Population.valid_infected_id(id): return false
 	if value.has("threat"): threats["zombie_0"]=value.threat
 	for id in threats:
 		var threat:Variant=threats[id]

@@ -40,33 +40,48 @@ const PROFILES={
 		{"name":"Carroceria e chassi","nodes":[],"reward":{}}
 	]
 }
+# Suffix identifies a deterministic distinct field placement of a reusable profile.
+static func profile_id(id:String)->String:
+	if PROFILES.has(id): return id
+	var base:=id.get_slice("@",0)
+	var suffix:=id.get_slice("@",1)
+	if not base.begins_with("salvage_") or not PROFILES.has(base) or not suffix.is_valid_int(): return ""
+	if int(suffix)<0 or int(suffix)>5 or id!=base+"@"+str(int(suffix)): return ""
+	return base
+
+static func steps(id:String)->int:
+	var key:=profile_id(id)
+	return PROFILES[key].size() if not key.is_empty() else 0
+
 static func marker(id:String,index:int)->String:
 	return id+":salvage_"+str(index)
 
 static func count(id:String,collected:Array)->int:
-	if not PROFILES.has(id): return 0
-	if collected.has(id): return PROFILES[id].size()
-	for i in PROFILES[id].size()-1:
+	var total:=steps(id)
+	if total==0: return 0
+	if collected.has(id): return total
+	for i in total-1:
 		if not collected.has(marker(id,i)): return i
-	return PROFILES[id].size()-1
+	return total-1
 
 static func reward(id:String,index:int,base:Dictionary)->Dictionary:
-	if not PROFILES.has(id) or index<0 or index>=PROFILES[id].size(): return {}
-	if index==PROFILES[id].size()-1:
+	var key:=profile_id(id)
+	if key.is_empty() or index<0 or index>=PROFILES[key].size(): return {}
+	if index==PROFILES[key].size()-1:
 		var result:=base.duplicate(true)
 		# Preserve the original two wood units of the shelf across both steps.
 		if id=="deposito_estante_vazia": result.wood=1
 		return result
-	return PROFILES[id][index].reward.duplicate(true)
+	return PROFILES[key][index].reward.duplicate(true)
 
 static func valid_markers(collected:Array)->bool:
 	for tag:String in collected:
 		if not tag.contains(":salvage_"): continue
 		var id:=tag.get_slice(":salvage_",0)
 		var suffix:=tag.get_slice(":salvage_",1)
-		if not PROFILES.has(id) or not suffix.is_valid_int(): return false
+		if steps(id)==0 or not suffix.is_valid_int(): return false
 		var index:=int(suffix)
-		if index<0 or index>=PROFILES[id].size()-1 or tag!=marker(id,index): return false
+		if index<0 or index>=steps(id)-1 or tag!=marker(id,index): return false
 		for earlier in index:
 			if not collected.has(marker(id,earlier)): return false
 	return true

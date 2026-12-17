@@ -11,7 +11,7 @@ var base_reward:Dictionary
 var collision:CollisionShape3D
 
 func setup(id:String,path:String,size:float,by_width:bool,title:String,base:Dictionary,steps:int)->void:
-	profile_id=id
+	profile_id=Salvage.profile_id(id)
 	prop_title=title
 	base_reward=base
 	progress=steps

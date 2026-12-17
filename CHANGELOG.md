@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.13 — distribuição contextual do mundo
+- Recicláveis adicionais por tipo de local, com duas etapas e IDs individuais.
+- Veículos de campo determinísticos, com modelos modulares existentes e quatro condições mecânicas; surgem ao visitar setores, permanecem deslocados ou desmontados.
+- Maior densidade de infectados nos destinos habitados, grupos menores nos bosques e origem segura.
+- Solo seco, inclinação e afastamento de acessos, construções e objetos considerados. Saves v12 e recursos anteriores preservados.
+
 ## 0.10.10 — recuperação do HUD em partida e condução
 - Reaproveitada a mira original do Dead Harvest (ponto contextual/crosshair), bússola, disposição de anéis, relógio, equipamento e barra de atalhos compacta. Alertas de vida, fome, sede, oxigênio, energia, sangramento e desgaste usam dados reais.
 - Painel automotivo original de três mostradores: combustível, velocidade/marcha e RPM, estado de faróis/chassi, avisos mecânicos e indicação da câmera. Retrovisor central com moldura responsiva, somente na primeira pessoa.

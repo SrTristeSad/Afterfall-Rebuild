@@ -10,6 +10,8 @@ const Farm=preload("res://systems/agriculture/farm.gd")
 const LEGACY_IDS=["sedan_0","pickup_0","sedan_1"]
 const IDS=LEGACY_IDS+["sedan_ready","pickup_ready","sedan_dry","pickup_dry"]
 const MAX_BUILT=32
+const Population=preload("res://systems/world/population_plan.gd")
+const MAX_FIELD=Layout.MAX_REGIONS*Population.MAX_FIELD_CARS
 const RECOVERABLE={"engine":"used_vehicle_engine","battery":"used_vehicle_battery","tank":"used_vehicle_tank","radiator":"used_vehicle_radiator","tire_fl":"used_vehicle_tire","tire_fr":"used_vehicle_tire","tire_rl":"used_vehicle_tire","tire_rr":"used_vehicle_tire"}
 const NAMES={"sedan":"Automóvel recuperável","pickup":"Caminhonete recuperável"}
 const PARTS={"engine":"vehicle_engine","battery":"vehicle_battery","tank":"vehicle_tank","tire_fl":"vehicle_tire","tire_fr":"vehicle_tire","tire_rl":"vehicle_tire","tire_rr":"vehicle_tire","chassis":"steel_bar","radiator":"iron_pipe","suspension":"mechanical_parts","wheels":"steel_bar","doors":"iron_plate","lights":"circuit","windshield":"glass_panel"}
@@ -23,11 +25,11 @@ const MISSING_PARTS=["engine","battery","tank","radiator","tire_fl","tire_fr","t
 const STRIP_OUTPUT={"tire_fl":"salvaged_tire","tire_fr":"salvaged_tire","tire_rl":"salvaged_tire","tire_rr":"salvaged_tire","doors":"scrap_iron","lights":"electronic_parts"}
 
 static func model_path(id:String)->String:
-	var model:String="rally_pickup_cuscuz" if id.begins_with("pickup_") else ("street_wagon_rapadura" if id=="sedan_1" else "street_hatchback_brigadeiro")
+	var model:String="rally_pickup_cuscuz" if kind(id)=="pickup" else ("street_wagon_rapadura" if id=="sedan_1" or (field_valid(id) and posmod(id.hash(),2)==0) else "street_hatchback_brigadeiro")
 	return "res://assets/car/modular/"+model+".glb"
 
 static func kind(id:String)->String:
-	return "pickup" if id.begins_with("pickup_") else "sedan"
+	return "pickup" if id.begins_with("pickup_") or (field_valid(id) and posmod(id.hash(),3)==0) else "sedan"
 
 static func capacity(row:Dictionary)->int:
 	return 32 if row.module=="chest" else (24 if row.kind=="pickup" else 16)
@@ -40,6 +42,43 @@ static func create(id:String,at:Vector3)->Dictionary:
 		for key in c: c[key]=85.0
 		row.fuel=35.0 if id.ends_with("_ready") else 0.0
 	row.cargo.resize(capacity(row))
+	return row
+
+static func field_id(coord:Vector2i,slot:int)->String:
+	return "field_%d_%d_%d"%[coord.x,coord.y,slot]
+
+static func field_valid(id:String)->bool:
+	var parts:=id.split("_")
+	if parts.size()!=4 or parts[0]!="field": return false
+	for i in range(1,4):
+		if not parts[i].is_valid_int(): return false
+	var coord:=Vector2i(int(parts[1]),int(parts[2]))
+	var slot:=int(parts[3])
+	return coord!=Vector2i.ZERO and Layout.inside(coord) and slot>=0 and slot<Population.MAX_FIELD_CARS and id==field_id(coord,slot)
+
+static func create_field(id:String,at:Vector3,plan:Dictionary)->Dictionary:
+	var row:=create(id,at)
+	var rng:=RandomNumberGenerator.new()
+	rng.seed=int(plan.seed)
+	row.yaw=float(plan.yaw)
+	for key in row.components:
+		row.components[key]=float(rng.randi_range(65,95))
+	row.fuel=float(rng.randi_range(18,45)) if plan.condition=="ready" else 0.0
+	if plan.condition=="damaged":
+		# Each stopped car has an identifiable fault or missing component.
+		var failed:Array=["battery","engine","tank","tire_fl","radiator"]
+		row.components[failed[rng.randi_range(0,failed.size()-1)]]=0.0
+		row.components.chassis=float(rng.randi_range(25,75))
+		row.components.battery=minf(row.components.battery,3.0)
+		row.dents=[0.15,0.0,0.2,0.0]
+	elif plan.condition=="wreck":
+		row.components.chassis=0.0
+		for key in row.components:
+			if key!="chassis": row.components[key]=float(rng.randi_range(0,45))
+		row.components.engine=0.0
+		row.components.battery=0.0
+		row.panels.hood=false
+		row.dents=[0.55,0.35,0.4,0.6]
 	return row
 
 static func built_id(id:String)->bool:
@@ -77,11 +116,11 @@ static func valid(records:Variant,driven:Variant="",position:Array=[])->bool:
 		return false
 	if records.is_empty():
 		return driven.is_empty()
-	if records.size()<LEGACY_IDS.size() or records.size()>IDS.size()+MAX_BUILT: return false
+	if records.size()<LEGACY_IDS.size() or records.size()>IDS.size()+MAX_BUILT+MAX_FIELD: return false
 	for original in LEGACY_IDS:
 		if not records.has(original): return false
 	for id in records:
-		if not id is String or (not IDS.has(id) and not built_id(id)): return false
+		if not id is String or (not IDS.has(id) and not built_id(id) and not field_valid(id)): return false
 		var row:Variant=records.get(id)
 		if not row is Dictionary or row.get("kind")!=kind(id) or not row.get("scrapped") is bool:
 			return false
