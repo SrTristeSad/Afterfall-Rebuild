@@ -1,6 +1,6 @@
-# Auditoria dos critérios de Alfa — marco 0.9.2
+# Auditoria dos critérios de Alfa — marco 0.9.3
 
-Fonte: AGENTS.md, seção 36. Esta tabela não altera o planejamento autoral. Trata-se de evidência por sistema, **não** de uma certificação de Alfa nem substitui uma partida completa. A versão 0.8 foi aprovada no GitHub; 0.9 teve 966 e 0.9.1 teve 986 e 0.9.2 teve 1.077 verificações locais (regressão e jornada) sem falhas. Ver TEST_REPORT.md.
+Fonte: AGENTS.md, seção 36. Esta tabela não altera o planejamento autoral. Trata-se de evidência por sistema, **não** de uma certificação de Alfa nem substitui uma partida completa. A versão 0.8 foi aprovada no GitHub; 0.9 teve 966 e 0.9.1 teve 986 e 0.9.2 teve 1.077 verificações locais (regressão e jornada) sem falhas. Na 0.9.3, 1.124 verificações locais sem falhas; a jornada foi ampliada para indústria, corte, construção e plantio. Ver TEST_REPORT.md.
 
 | # | Critério | Situação / evidência |
 |---|---|---|
@@ -20,7 +20,7 @@ Fonte: AGENTS.md, seção 36. Esta tabela não altera o planejamento autoral. Tr
 | 30 | Sobrevivência sandbox contínua sem missões obrigatórias | Sem missões obrigatórias; jornada de dois dias por entradas e descanso, falta de água bloqueia repouso. Cinco dias integrados com fixtures; falta jornada completa sem fixtures e balanceamento em hardware. |
 
 ## Portões restantes para Alfa
-- Jornada de dois dias desde o menu e escassez validadas sem fixtures; ampliar a trajetória para construção, cultivo, indústria, automação e veículo sem injeção de recursos. Jogar em hardware.
+- Jornada de dois dias desde o menu e escassez validadas sem fixtures; indústria, fundação e cultivo inicial agora integrados à mesma trajetória. Ampliar para automação, colheita madura e veículo sem injeção de recursos. Jogar em hardware.
 - Telemetria CPU headless incorporada; reduzir picos de geração e medir quadro/memória/FPS em hardware, streaming e saves grandes.
-- Perfis gráficos e entradas multi-toque implementados; cache de terreno e pipeline nativo adicionados. Validar controles e legibilidade, câmeras, animações, sons e desempenho no hardware-alvo (Windows/Android); confirmar artefatos de cada execução e instalação real.
+- Perfis gráficos e entradas multi-toque implementados; cache de terreno e pipeline nativo adicionados. Validar controles e legibilidade, câmeras, animações, sons e desempenho no hardware-alvo (Windows/Android); CI 0.9.2 aprovou Windows e APK assinado; confirmar artefatos de cada nova execução e instalação real.
 - Corrigir regressões e reavaliar cada critério. Não declarar Alfa apenas por existência dos subsistemas.

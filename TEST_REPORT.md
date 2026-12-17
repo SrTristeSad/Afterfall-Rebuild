@@ -1,4 +1,14 @@
-# Testes — 0.9.2 (16/12/2026)
+# Testes — 0.9.3 (16/12/2026)
+
+Godot 4.8 stable, Linux headless. **Regressão: 1.000 verificações; jornada: 124 verificações; zero falhas no total.** O teste ampliado partiu de um mundo novo criado pelo menu e detectou a barreira física da oficina; a rampa resolveu a caminhada sem alterar posição por código de teste.
+
+- Coleta de madeira e sucata por mira; oficina alcançada por movimento normal e rampa; fundição aguardada por 510 quadros físicos (8,5 s) sem avançar o relógio artificialmente; duas barras moldadas para machado e mais uma para enxada; ferramentas fabricadas e equipadas.
+- Duas árvores cortadas, desgaste verificado, fundação construída com custo real; macieira plantada com semente recuperada de alimento. Crescimento positivo pelo relógio de repouso, não maturidade/colheita.
+- Após 24 repousos: 1.482,68 s de relógio, 100 HP, 54,9 fome e 14,1 sede. Recarga confirma terreno, cultivo, inventário, ferramentas, sucata finita e fundição; falta de água impede repouso adicional.
+- Exportação PCK de 2.547.980 bytes e boot externo headless aprovados. Logs finais de regressão, jornada, pacote e boot sem erros ou avisos.
+- CI 49939348034 da 0.9.2 aprovou regressões, jornada, Windows, PCK e APK assinado (artefatos 17063637751, 17063204004 e 17063772893). Não equivale a instalação em hardware; assinatura é de teste e pode variar entre builds.
+
+## Histórico 0.9.2
 
 Godot 4.8 stable, Linux headless. **1.000 verificações de regressão e 77 de jornada, zero falhas na rodada final.** Save v12 preservado.
 
@@ -9,7 +19,7 @@ Godot 4.8 stable, Linux headless. **1.000 verificações de regressão e 77 de j
 - O teste fixed-fps inicialmente exibiu aviso de recursos restantes na saída rápida. Encerramento explícito das vozes e espera real de 150 ms ao final da jornada eliminaram o aviso na rodada confirmada.
 - Notificação de suspensão salva imediatamente e pausa mundo ativo; retorno pelo menu restaura inventário, relógio e coletas. Testada por callback de ciclo de vida, não por Android físico.
 - Importação, boot, PCK de 2.542.892 bytes e boot externo headless aprovados.
-- CI 49937604237: regressão e Windows aprovados, SDK instalado; Android interrompido porque ETC2/ASTC não estava habilitado. Configuração corrigida em 0.9.2. CI 49938837441 aprovou regressões, jornada, PCK e Windows; o APK foi exportado e assinado, mas a etapa estrita recusou o log por falta de ícone. Ícone provisório original integrado e importação/boot verificados; confirmar o novo artefato. Ainda não há validação de instalação, FPS ou jogabilidade em hardware.
+- CI 49937604237: regressão e Windows aprovados, SDK instalado; Android interrompido porque ETC2/ASTC não estava habilitado. Configuração corrigida em 0.9.2. CI 49938837441 aprovou regressões, jornada, PCK e Windows; o APK foi exportado e assinado, mas a etapa estrita recusou o log por falta de ícone. Ícone provisório original integrado e importação/boot verificados; a CI 49939348034 confirmou os novos artefatos Windows e Android. Ainda não há validação de instalação, FPS ou jogabilidade em hardware.
 
 ## Histórico 0.9.1
 

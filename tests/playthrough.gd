@@ -5,6 +5,8 @@ extends SceneTree
 const Save=preload("res://core/persistence/save_store.gd")
 const Audio=preload("res://systems/audio/world_audio.gd")
 const Prefs=preload("res://core/settings/preferences.gd")
+const Building=preload("res://systems/construction/build_layout.gd")
+const Farm=preload("res://systems/agriculture/farm.gd")
 const SEED=638412
 var checks:int=0
 var failures:int=0
@@ -73,6 +75,106 @@ func eat_or_drink(id:String)->bool:
 	await frames(2)
 	return check(world.inventory.amount(id)==previous-1,"consume collected "+id)
 
+func industry_route()->bool:
+	if not await walk(Vector2(2.3,0.6)) or not await interact("casa_madeira"):
+		return false
+	if not check(world.inventory.amount("wood")==3,"wood gathered from house"):
+		return false
+	for at in [Vector2(0,0.0),Vector2(0,4.7),Vector2(0,13),Vector2(4.3,15.5)]:
+		if not await walk(at):
+			return false
+	if not await interact("carro_sucata") or not check(world.inventory.amount("scrap_iron")==6,"finite salvage recovered on foot"):
+		return false
+	for at in [Vector2(5.0,8.0),Vector2(8.5,3.6),Vector2(10.65,1.5)]:
+		if not await walk(at):
+			return false
+	if not await interact("furnace") or not check(world.foundry.charge==4 and world.inventory.amount("scrap_iron")==2 and world.inventory.amount("wood")==2,"furnace accepts actual scrap and fuel"):
+		return false
+	await frames(510)
+	if not check(world.foundry.liquid==4 and world.foundry.charge==0,"furnace completes in ordinary game time"):
+		return false
+	if not await walk(Vector2(12.0,1.5)):
+		return false
+	for i in range(2):
+		if not await interact("recycler"):
+			return false
+	if not check(world.inventory.amount("iron_bar")==2 and world.foundry.liquid==2,"two bars molded from recovered metal"):
+		return false
+	if not await interact("bench") or not check(world.hud.selected_panel=="workbench","workbench opened through physical ray"):
+		return false
+	world.hud.workbench_requested.emit("craft","axe",-1)
+	await frames(2)
+	if not check(world.inventory.amount("axe")==1 and world.inventory.amount("iron_bar")==0 and world.equipment.hand=="axe","axe crafted and equipped from recovered metal"):
+		return false
+	world.hud.close_requested.emit()
+	await frames(2)
+	# The new axe must acquire renewable stock, rather than granting wood.
+	for at in [Vector2(12,3.6),Vector2(18,5),Vector2(23,5)]:
+		if not await walk(at):
+			return false
+	if not await interact("tree_257") or not await walk(Vector2(23,3.4)) or not await interact("tree_91"):
+		return false
+	if not check(world.inventory.amount("wood")==9 and world.inventory.slot(world.inventory.best_usable_slot("axe")).condition==84,"wood from two trees and axe wear"):
+		return false
+	if not await walk(Vector2(20,4.5)):
+		return false
+	var floor_at:Vector3=world.region.ground_at(20,8)
+	var delta:Vector3=floor_at-world.player.view.global_position
+	turn(atan2(-delta.x,-delta.z),atan2(delta.y,Vector2(delta.x,delta.z).length()))
+	world.hud.build_menu_requested.emit()
+	world.hud.build_selected.emit("floor")
+	await frames(3)
+	if not check(world.build_candidate.get("reason","")=="" and world.build_kind=="floor","foundation preview valid: "+str(world.build_candidate.get("reason",""))):
+		return false
+	world.hud.interact_requested.emit()
+	await frames(3)
+	if not check(world.region.buildings.has(Building.key(Vector2i(5,2),"floor",0)) and world.inventory.amount("wood")==3,"physical foundation consumes six gathered wood"):
+		return false
+	world.hud.close_requested.emit()
+	await frames(2)
+	for at in [Vector2(18,4.5),Vector2(12,3.6),Vector2(12,1.5)]:
+		if not await walk(at):
+			return false
+	if not await interact("recycler") or not await interact("bench"):
+		return false
+	world.hud.workbench_requested.emit("craft","hoe",-1)
+	world.hud.workbench_requested.emit("craft","seed_apple",-1)
+	await frames(2)
+	if not check(world.inventory.amount("hoe")==1 and world.inventory.amount("seed_apple")==1 and world.inventory.amount("apple")==1,"hoe and apple seed crafted from real supplies"):
+		return false
+	world.hud.close_requested.emit()
+	await frames(2)
+	world.hud.inventory_requested.emit()
+	world.hud.inventory_command.emit("equip",{"side":"bag","index":world.inventory.best_usable_slot("hoe"),"id":"hoe"})
+	world.hud.inventory_requested.emit()
+	await frames(2)
+	if not check(world.equipment.hand=="hoe","hoe equipped through inventory panel"):
+		return false
+	for at in [Vector2(12,3.6),Vector2(16,5.6)]:
+		if not await walk(at):
+			return false
+	var soil:Vector3=world.region.ground_at(16,8)
+	var toward:Vector3=soil-world.player.view.global_position
+	turn(atan2(-toward.x,-toward.z),atan2(toward.y,Vector2(toward.x,toward.z).length()))
+	await frames(2)
+	world.hud.interact_requested.emit()
+	await frames(2)
+	var plot_id:=Farm.id(Vector2i(8,4))
+	if not check(world.region.plots.has(plot_id),"real soil prepared with hoe and camera ray"):
+		return false
+	if not await interact(plot_id):
+		return false
+	world.hud.farm_action.emit("plant:apple")
+	await frames(2)
+	if not check(world.region.plots[plot_id].kind=="apple" and world.inventory.amount("seed_apple")==0,"plant recovered seed through farm panel"):
+		return false
+	world.hud.close_requested.emit()
+	await frames(2)
+	for at in [Vector2(8.5,3.6),Vector2(0,4.7),Vector2(0,-1.65)]:
+		if not await walk(at):
+			return false
+	return true
+
 func run()->void:
 	var token:="%d_%d"%[OS.get_process_id(),Time.get_ticks_usec()]
 	Save.directory="user://afterfall_journey_"+token
@@ -96,7 +198,7 @@ func run()->void:
 			await finish()
 			return
 	check(world.inventory.amount("apple")==2 and world.inventory.amount("canned_food")==2 and world.inventory.amount("clean_water")==3,"finite house supplies collected")
-	if not await walk(Vector2(0,-1.65)) or not await interact("casa_cama"):
+	if not await industry_route() or not await interact("casa_cama"):
 		await finish()
 		return
 	# Use the ordinary two-hour rest action until food/water require attention.
@@ -135,6 +237,10 @@ func run()->void:
 	world=main.game
 	if check(world!=null,"continue from menu"):
 		check(world.region.door_open and not world.region.targets.has("casa_maca") and not world.region.targets.has("casa_conserva") and not world.region.targets.has("casa_agua"),"collected supplies and door persist")
+		check(world.inventory.amount("axe")==1 and world.equipment.hand=="hoe" and world.foundry.liquid==1 and not world.region.targets.has("carro_sucata"),"tool, equipment, salvaged vehicle and foundry state persisted")
+		check(world.region.buildings.has(Building.key(Vector2i(5,2),"floor",0)) and world.region.collected.has("tree_257") and world.region.collected.has("tree_91"),"construction and tree removal persist")
+		var plot:Dictionary=world.region.plots.get(Farm.id(Vector2i(8,4)),{})
+		check(plot.get("kind","")=="apple" and float(plot.get("progress",0.0))>0.0,"planted apple tree grows through ordinary rest clock and persists")
 		check(world.inventory.contents==before_save.inventory and world.elapsed>=float(before_save.elapsed) and world.elapsed-float(before_save.elapsed)<2.0,"inventory and clock persisted")
 		print("Journey: %.2f seconds game time, %d rests, %.1f HP, %.1f food, %.1f water."%[world.elapsed,sleep_count,world.needs.hp,world.needs.food,world.needs.water])
 		# Scarcity is enforced rather than permitting unlimited rest.

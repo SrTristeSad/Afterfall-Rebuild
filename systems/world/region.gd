@@ -360,6 +360,11 @@ func make_workshop() -> void:
 	add_child(workshop)
 	workshop.position = ground_at(12, 0)
 	box(workshop, Vector3(0, 0.065, 0), Vector3(5.3, 0.13, 4.6), Color("#77766a"))
+	# The raised slab has a step larger than the walker's collision can
+	# traverse. Integrate a shallow, solid approach across the front opening.
+	var ramp_angle:=atan2(0.13,1.2)
+	var approach:=box(workshop,Vector3(0,0.065-0.05*cos(ramp_angle),2.88),Vector3(4.5,0.10,sqrt(1.2*1.2+0.13*0.13)+0.05),Color("#77766a"))
+	approach.rotation.x=ramp_angle
 	for x in [-2.4, 2.4]:
 		for z in [-2.0, 2.0]:
 			box(workshop, Vector3(x, 1.45, z), Vector3(0.16, 2.9, 0.16), Color("#645744"))

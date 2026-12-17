@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.3 — 16/12/2026
+- Rampa física de acesso à oficina inicial elimina o degrau que impedia entrada por caminhada normal; colisor e cobertura mantidos.
+- Corte de árvore bem-sucedido reproduz a animação de ataque com ferramenta.
+- Jornada nova desde o menu ampliada: recuperar sucata, caminhar até a oficina, fundir pelo tempo normal, moldar, fabricar/equipar machado e enxada, cortar árvores, construir fundação e plantar macieira; crescimento e persistência conferidos. Save v12 mantido.
+- CI da 0.9.2 confirmou Windows x86_64 e APK de teste ARMv7/ARM64 assinado, além do PCK: execução 49939348034.
+
 ## 0.9.2 — 16/12/2026
 - Otimização da grade de altura por linha e interior de setor; avaliador canônico preservado nas bordas e nos testes de equivalência.
 - Máscaras de estradas comuns reaproveitadas; acessos locais independentes. Escolha de locais reutilizada quando revisitando um setor.

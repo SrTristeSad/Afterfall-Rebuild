@@ -1,4 +1,4 @@
-# Afterfall: Rebuild — 0.9.2
+# Afterfall: Rebuild — 0.9.3
 
 Sobrevivência sandbox pós-apocalíptica 3D, single-player e offline. Projeto autoral de SrTristeSad, construído em Godot 4/GDScript. **Marco pré-alfa**: mundo regional explorável e cadeia inicial de reaproveitamento, não o Alfa 1.
 
@@ -69,6 +69,6 @@ Nenhuma jazida, mineração, multiplayer, dependência de servidor ou compra. As
 
 ## Desenvolvimento e testes
 
-`test.bat` importa e executa a regressão e a jornada de dois dias (o agente caminha, coleta e usa a cama); `update.bat` atualiza sem apagar alterações locais; `diagnostics.bat` identifica dependências; `build.bat` e `build_android.bat` preparam exportações de teste com templates da engine e SDK Android quando disponíveis. Android ainda não validado em aparelho. Use Godot 4.8 para reproduzir a validação local.
+`test.bat` importa e executa a regressão e a jornada de dois dias (caminhada, recuperação, fundição, fabricação, corte, fundação, plantio e repouso sem injeção de recursos); `update.bat` atualiza sem apagar alterações locais; `diagnostics.bat` identifica dependências; `build.bat` e `build_android.bat` preparam exportações de teste com templates da engine e SDK Android quando disponíveis. Windows e APK de teste aprovados na [CI da 0.9.2](https://github.com/SrTristeSad/Afterfall-Rebuild/actions/runs/49939348034); instalação e desempenho em aparelho ainda não validados. Use Godot 4.8 para reproduzir a validação local.
 
 Consulte [ALPHA_CHECKLIST.md](ALPHA_CHECKLIST.md) para a auditoria dos 30 critérios. Leia [AGENTS.md](AGENTS.md), [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md), [ROADMAP.md](ROADMAP.md), [MIGRATION_REPORT.md](MIGRATION_REPORT.md) e [TEST_REPORT.md](TEST_REPORT.md).

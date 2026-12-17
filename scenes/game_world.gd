@@ -368,6 +368,7 @@ func interact() -> void:
 			if added:
 				if action=="harvest_tree":
 					owner.note_tree_cut(id,elapsed)
+					player.animate_attack(true)
 					inventory.wear(inventory.best_usable_slot("axe"),8)
 					audio.effect("impact")
 					noise_timer=0.8
